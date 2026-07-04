@@ -458,7 +458,12 @@ severe & $(0.5, 1.0]$ & $(10, 20]$ \\
 \begin{itemize}
   \item \textbf{扰动对象}：所有 6 个相机的外参（sensor2lidar transformation）各自独立施加扰动。每个相机有自己独立的 $\delta_i$，不同相机之间不共享扰动。
   \item \textbf{坐标系}：$\delta$ 定义在 camera 坐标系下。旋转绕 camera 的 x/y/z 轴（x 向右、y 向下、z 向前，与 nuScenes 一致），平移沿 camera 坐标系各轴。
-  \item \textbf{合成方式}：$T_i^0 = \delta_i \cdot T_i^{\text{ref}}$（左乘，$\delta_i$ 先施加于参考外参）。等价于先在 camera 坐标系下施加扰动，再变换到 LiDAR 坐标系。
+  \item \textbf{变换约定}：本项目采用列向量约定，$T_{\text{cam}\to\text{lidar}}$ 表示从 camera 坐标系到 LiDAR 坐标系的刚性变换（即对 camera 坐标系下的点 $p_C$，其在 LiDAR 坐标系下的坐标为 $p_L = T_{\text{cam}\to\text{lidar}} \cdot p_C$）。nuScenes 的 \texttt{sensor2lidar} 即为 $T_{\text{cam}\to\text{lidar}}$。
+  \item \textbf{合成方式}：$\delta_i$ 是 camera 坐标系下的扰动变换。先在 camera 坐标系施加扰动，再变换到 LiDAR 坐标系。因此：
+  \[
+  T_i^0 = T_i^{\text{ref}} \cdot \delta_i.
+  \]
+  即 $\delta_i$ \textbf{右乘}于参考外参。等价于：$p_L' = T_i^{\text{ref}} \cdot \delta_i \cdot p_C$。代码实现必须与此一致，\texttt{out/perturb/manifest.csv} 中记录 \texttt{composition\_rule = "Tref * delta" (right-multiply)}。
   \item \textbf{标定后端输入输出}：BEV calib 和 I2P calib 接收扰动后的 camera-LiDAR 外参和传感器数据，输出修正后的整套 camera-LiDAR rig 外参。
   \item \textbf{扰动参数记录}：每个 scene 的扰动等级、每个相机的 $\delta$ 参数（6-DOF）、seed 和坐标系约定记录在 \texttt{out/perturb/manifest.csv}。
 \end{itemize}
