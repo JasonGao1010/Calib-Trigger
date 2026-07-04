@@ -650,7 +650,7 @@ Confidence & 检测器输出的该框置信度 & 检测器对该框的确信程�
 \midrule
 主检验：ATE 位移检验 & 成对 GT 的 ATE$^0$ vs ATE$^b$ & Wilcoxon signed-rank test & ATE$^b <$ ATE$^0$ 为改善 \\
 检验 2：IoU 检验 & 成对 GT 的 IoU$^0$ vs IoU$^b$ & Wilcoxon signed-rank test & IoU$^b >$ IoU$^0$ 为改善 \\
-检验 3：漏检率检验 & 漏检 GT 数量$^0$ vs 漏检 GT 数量$^b$ & McNemar test & 漏检减少为改善 \\
+检验 3：漏检率检验 & 每 GT 在 $T^0$ 和 $T^b$ 下的检出/漏检二元配对结果，构造 $2\times 2$ 列联表 & McNemar test & 漏检减少为改善 \\
 \bottomrule
 \end{longtable}
 
@@ -688,8 +688,8 @@ U & 信息不足以判定 & 不参与 Gate 训练，或在 loss 中权重置零�
 \toprule
 字段 & 含义 \\
 \midrule
-\texttt{label} & +, -, 0 \\
-\texttt{confidence} & 通过检验的指标数 / 3，范围 $\{0, 0.33, 0.67, 1.0\}$ \\
+\texttt{label} & +, -, 0, U \\
+\texttt{confidence} & 仅对 +, -, 0 有效：通过检验的指标数 / 3，范围 $\{0.33, 0.67, 1.0\}$（$U$ 的 confidence 固定为 0.0） \\
 \texttt{ate\_pvalue} & ATE 检验的 $p$ 值 \\
 \texttt{iou\_pvalue} & IoU 检验的 $p$ 值 \\
 \texttt{miss\_pvalue} & 漏检率检验的 $p$ 值 \\
@@ -1099,7 +1099,7 @@ tmp\_ego\_motion\_change & 当前帧与窗口平均运动状态的差异 \\
 
 \paragraph{相机重叠区域一致性}
 
-nuScenes 6 相机布局存在 5 组重叠对：FRONT-FRONT\_LEFT、FRONT-FRONT\_RIGHT、FRONT\_LEFT-BACK\_LEFT、FRONT\_RIGHT-BACK\_RIGHT、BACK\_LEFT-BACK、BACK\_RIGHT-BACK。
+nuScenes 6 相机环形布局存在 6 组相邻重叠对：FRONT-FRONT\_LEFT、FRONT-FRONT\_RIGHT、FRONT\_LEFT-BACK\_LEFT、FRONT\_RIGHT-BACK\_RIGHT、BACK\_LEFT-BACK、BACK\_RIGHT-BACK。
 
 在重叠区域中，两个相机投影的 LiDAR 点应对应相同的 3D 结构。计算：
 
@@ -1459,8 +1459,8 @@ Rescue-first 要求：
 \textbf{标签生成通过线}（在进入 Obs 之前）：
 \begin{itemize}
   \item 检测器敏感性校验：多模态检测器在外参扰动下指标退化超 2 倍自然波动。
-  \item 标签分布：每个后端每类标签至少占 3\%。
-  \item 合理性检查：投影异常 top-5\% 样本的 beneficial 占比应高于全局 beneficial 占比（方向性检查，非硬阻断：若不成立需分析原因，但不自动判定标签无效——投影差也可能由场景因素而非外参漂移导致）。
+  \item 标签分布：beneficial 和 harmful 至少各占 3\%（若 harmful 不足 3\%，报告 rare-risk setting，HR 使用 bootstrap CI；risk head 结果不作为强 claim 主体，但不因此阻断流程）。U 标签占比不做硬性要求，但需在 audit 中报告。
+  \item 合理性检查：投影异常 top-5\% 样本的 beneficial 占比应高于全局 beneficial 占比（方向性检查，非硬阻断：若不成立需分析原因，但不自动判定标签无效）。
   \item 跨后端一致性：Cohen's $\kappa > 0.2$。
   \item 时序一致性：同场景相邻帧标签一致率 LAR $> 0.6$，$+ \leftrightarrow -$ 直接翻转 $< 5\%$。
   \item \texttt{label\_manifest.json} 信息完整，标签生成全链路可复现。
