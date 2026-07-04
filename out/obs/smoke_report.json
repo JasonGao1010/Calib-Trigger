@@ -1,0 +1,10 @@
+{
+  "schema_version": "calibneed.obs_smoke.v1",
+  "n_samples": 100,
+  "calib_only_auc": null,
+  "geo_only_auc": null,
+  "det_only_auc": null,
+  "nocalib_auc": null,
+  "all_auc": null,
+  "nocalib_vs_rand": 0.0
+}
