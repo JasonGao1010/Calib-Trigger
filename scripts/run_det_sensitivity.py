@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Detector sensitivity analysis using smoke test results.
+Checks whether BEVFusion detection quality degrades with perturbation level.
+"""
+
+from __future__ import annotations
+
+import json
+import pickle
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT_DIR = ROOT / "out" / "det"
+DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
+TRAIN_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_train.pkl"
+VAL_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_val.pkl"
+SMOKE_PRED = OUT_DIR / "smoke_pred.parquet"
+
+
+def load_gt_infos() -> dict[str, dict[str, Any]]:
+    infos: dict[str, dict[str, Any]] = {}
+    for pkl_path in (TRAIN_INFO, VAL_INFO):
+        if not pkl_path.exists():
+            continue
+        data = pickle.loads(pkl_path.read_bytes())
+        for info in data:
+            if isinstance(info, dict) and "token" in info:
+                infos[info["token"]] = info
+    return infos
+
+
+def compute_per_sample_quality(
+    pred_df: pd.DataFrame, gt_infos: dict[str, dict[str, Any]], match_distance_m: float = 2.0
+) -> list[dict[str, Any]]:
+    """Match predicted boxes to GT and compute per-sample detection quality."""
+    results = []
+    for _, row in pred_df.iterrows():
+        token = row["sample_token"]
+        info = gt_infos.get(token)
+        if info is None:
+            continue
+        gt_boxes = np.asarray(info.get("gt_boxes", []), dtype=np.float64)
+        gt_names = np.asarray(info.get("gt_names", []))
+        pred_boxes_list = row["boxes_lidar"]
+        pred_names_list = row["class_names"]
+        pred_scores_list = row["scores"]
+
+        if isinstance(pred_boxes_list, list) and len(pred_boxes_list) > 0:
+            pred_boxes = np.asarray(pred_boxes_list, dtype=np.float64)
+            pred_names = np.asarray(pred_names_list)
+            pred_scores = np.asarray(pred_scores_list, dtype=np.float64)
+        else:
+            pred_boxes = np.zeros((0, 9), dtype=np.float64)
+            pred_names = np.array([], dtype=str)
+            pred_scores = np.array([], dtype=np.float64)
+
+        n_gt = len(gt_boxes)
+        n_pred = len(pred_boxes)
+
+        if n_gt == 0:
+            results.append({
+                "sample_token": token, "level": row["level"],
+                "n_gt": 0, "n_pred": n_pred, "recall": 0.0,
+                "mean_score": float(np.mean(pred_scores)) if n_pred else 0.0,
+            })
+            continue
+
+        # Match predictions to GT (greedy, by score order)
+        used_gt: set[int] = set()
+        order = np.argsort(-pred_scores) if n_pred else np.array([], dtype=int)
+        for pred_idx in order:
+            same_class = np.flatnonzero(gt_names == pred_names[pred_idx])
+            candidates = [int(i) for i in same_class if int(i) not in used_gt]
+            if not candidates:
+                continue
+            distances = np.linalg.norm(gt_boxes[candidates, :2] - pred_boxes[pred_idx, :2], axis=1)
+            best = int(np.argmin(distances))
+            if float(distances[best]) <= match_distance_m:
+                used_gt.add(candidates[best])
+
+        matched = len(used_gt)
+        recall = matched / max(1, n_gt)
+        mean_score = float(np.mean(pred_scores)) if n_pred else 0.0
+
+        results.append({
+            "sample_token": token, "level": row["level"],
+            "n_gt": n_gt, "n_pred": n_pred,
+            "matched": matched, "recall": recall, "mean_score": mean_score,
+        })
+
+    return results
+
+
+def main() -> None:
+    pred_df = pd.read_parquet(SMOKE_PRED)
+    print(f"Loading GT infos...")
+    gt_infos = load_gt_infos()
+    print(f"Loaded {len(gt_infos)} GT infos")
+
+    quality = compute_per_sample_quality(pred_df, gt_infos)
+    qdf = pd.DataFrame(quality)
+
+    # Per-level statistics
+    print("\n=== Detection Quality by Perturbation Level ===")
+    print(f"{'Level':<10} {'N':>6} {'Recall':>8} {'MeanScore':>10} {'nGT':>6} {'nPred':>6} {'Matched':>8}")
+    print("-" * 60)
+    level_stats = {}
+    for level in ["nominal", "mild", "medium", "severe"]:
+        sub = qdf[qdf["level"] == level]
+        if len(sub) == 0:
+            continue
+        stats = {
+            "n": int(len(sub)),
+            "recall_mean": float(sub["recall"].mean()),
+            "recall_std": float(sub["recall"].std()),
+            "mean_score": float(sub["mean_score"].mean()),
+            "n_gt_mean": float(sub["n_gt"].mean()),
+            "n_pred_mean": float(sub["n_pred"].mean()),
+            "matched_mean": float(sub["matched"].mean()),
+        }
+        level_stats[level] = stats
+        print(f"{level:<10} {stats['n']:>6} {stats['recall_mean']:>8.4f} {stats['mean_score']:>10.4f} {stats['n_gt_mean']:>6.1f} {stats['n_pred_mean']:>6.1f} {stats['matched_mean']:>8.1f}")
+
+    # Sensitivity check: recall should degrade from nominal → severe
+    recalls = [level_stats[l]["recall_mean"] for l in ["nominal", "mild", "medium", "severe"] if l in level_stats]
+    monotonic_degradation = all(recalls[i] >= recalls[i+1] - 0.01 for i in range(len(recalls)-1))
+
+    nominal_recall = level_stats.get("nominal", {}).get("recall_mean", 0)
+    severe_recall = level_stats.get("severe", {}).get("recall_mean", 0)
+    degradation = nominal_recall - severe_recall
+
+    report = {
+        "schema_version": "calibneed.det_sensitivity.v1",
+        "detector": "BEVFusion (OpenPCDet)",
+        "n_samples": len(qdf),
+        "monotonic_degradation": monotonic_degradation,
+        "nominal_to_severe_recall_degradation": round(degradation, 6),
+        "level_stats": level_stats,
+        "sensitive": degradation > 0.01,  # >1% recall degradation across levels
+    }
+
+    (OUT_DIR / "sensitivity_report.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+
+    print(f"\nSensitivity check: {'PASS' if report['sensitive'] else 'WEAK'} (recall degradation: {degradation:.4f})")
+    print(f"Monotonic: {monotonic_degradation}")
+    print(f"Report → out/det/sensitivity_report.json")
+
+
+if __name__ == "__main__":
+    main()
