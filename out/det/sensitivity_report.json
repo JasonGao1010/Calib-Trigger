@@ -1,0 +1,46 @@
+{
+  "schema_version": "calibneed.det_sensitivity.v1",
+  "detector": "BEVFusion (OpenPCDet)",
+  "n_samples": 500,
+  "monotonic_degradation": false,
+  "nominal_to_severe_recall_degradation": 0.013676,
+  "level_stats": {
+    "nominal": {
+      "n": 138,
+      "recall_mean": 0.879300921487999,
+      "recall_std": 0.1465209889305264,
+      "mean_score": 0.07211541194692563,
+      "n_gt_mean": 27.63768115942029,
+      "n_pred_mean": 200.0,
+      "matched_mean": 25.115942028985508
+    },
+    "mild": {
+      "n": 113,
+      "recall_mean": 0.9134092887635493,
+      "recall_std": 0.08161532666756532,
+      "mean_score": 0.08029789869078093,
+      "n_gt_mean": 31.24778761061947,
+      "n_pred_mean": 199.97345132743362,
+      "matched_mean": 28.371681415929203
+    },
+    "medium": {
+      "n": 135,
+      "recall_mean": 0.8828591034178522,
+      "recall_std": 0.09229225511339098,
+      "mean_score": 0.07282903584438305,
+      "n_gt_mean": 29.355555555555554,
+      "n_pred_mean": 199.9925925925926,
+      "matched_mean": 26.133333333333333
+    },
+    "severe": {
+      "n": 114,
+      "recall_mean": 0.8656249644514796,
+      "recall_std": 0.17031501519832845,
+      "mean_score": 0.07867343774671794,
+      "n_gt_mean": 31.07017543859649,
+      "n_pred_mean": 199.99122807017545,
+      "matched_mean": 27.526315789473685
+    }
+  },
+  "sensitive": true
+}

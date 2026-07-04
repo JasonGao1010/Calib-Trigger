@@ -49,10 +49,14 @@ def compute_per_sample_quality(
         pred_names_list = row["class_names"]
         pred_scores_list = row["scores"]
 
-        if isinstance(pred_boxes_list, list) and len(pred_boxes_list) > 0:
-            pred_boxes = np.asarray(pred_boxes_list, dtype=np.float64)
-            pred_names = np.asarray(pred_names_list)
-            pred_scores = np.asarray(pred_scores_list, dtype=np.float64)
+        if hasattr(pred_boxes_list, '__len__') and len(pred_boxes_list) > 0:
+            # Handle object array of 9-element arrays
+            if isinstance(pred_boxes_list, np.ndarray):
+                pred_boxes = np.stack(pred_boxes_list.tolist()).astype(np.float64) if len(pred_boxes_list) > 0 else np.zeros((0, 9), dtype=np.float64)
+            else:
+                pred_boxes = np.asarray(pred_boxes_list, dtype=np.float64)
+            pred_names = np.asarray(list(pred_names_list) if hasattr(pred_names_list, 'tolist') else pred_names_list)
+            pred_scores = np.asarray(list(pred_scores_list) if hasattr(pred_scores_list, 'tolist') else pred_scores_list, dtype=np.float64)
         else:
             pred_boxes = np.zeros((0, 9), dtype=np.float64)
             pred_names = np.array([], dtype=str)
