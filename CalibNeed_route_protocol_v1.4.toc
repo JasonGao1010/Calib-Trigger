@@ -74,31 +74,31 @@
 \contentsline {subsection}{\numberline {8.5}Base：基线}{30}{subsection.8.5}%
 \contentsline {subsection}{\numberline {8.6}Gate：触发器}{31}{subsection.8.6}%
 \contentsline {subsection}{\numberline {8.7}Eval：主评价}{33}{subsection.8.7}%
-\contentsline {subsection}{\numberline {8.8}Abl：消融}{34}{subsection.8.8}%
-\contentsline {subsection}{\numberline {8.9}Paper：论文包}{35}{subsection.8.9}%
-\contentsline {subsection}{\numberline {8.10}Bank：后端选择，顶会增强项}{36}{subsection.8.10}%
-\contentsline {subsection}{\numberline {8.11}D2：第二下游，顶会增强项}{37}{subsection.8.11}%
-\contentsline {section}{\numberline {9}Rescue-first 规则}{37}{section.9}%
+\contentsline {subsection}{\numberline {8.8}Abl：消融}{35}{subsection.8.8}%
+\contentsline {subsection}{\numberline {8.9}Paper：论文包}{36}{subsection.8.9}%
+\contentsline {subsection}{\numberline {8.10}Bank：后端选择，顶会增强项}{37}{subsection.8.10}%
+\contentsline {subsection}{\numberline {8.11}D2：第二下游，顶会增强项}{38}{subsection.8.11}%
+\contentsline {section}{\numberline {9}Rescue-first 规则}{38}{section.9}%
 \contentsline {subsection}{\numberline {9.1}Evid rescue}{38}{subsection.9.1}%
 \contentsline {subsection}{\numberline {9.2}Obs rescue}{38}{subsection.9.2}%
-\contentsline {subsection}{\numberline {9.3}Gate rescue}{38}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.3}Gate rescue}{39}{subsection.9.3}%
 \contentsline {subsection}{\numberline {9.4}Eval rescue}{39}{subsection.9.4}%
 \contentsline {subsection}{\numberline {9.5}Paper rescue}{39}{subsection.9.5}%
-\contentsline {section}{\numberline {10}顶会投稿口径}{39}{section.10}%
-\contentsline {subsection}{\numberline {10.1}AAAI 口径}{39}{subsection.10.1}%
+\contentsline {section}{\numberline {10}顶会投稿口径}{40}{section.10}%
+\contentsline {subsection}{\numberline {10.1}AAAI 口径}{40}{subsection.10.1}%
 \contentsline {subsection}{\numberline {10.2}CVPR 口径}{40}{subsection.10.2}%
 \contentsline {subsection}{\numberline {10.3}ICRA / IROS 口径}{40}{subsection.10.3}%
-\contentsline {section}{\numberline {11}论文图表清单}{40}{section.11}%
-\contentsline {subsection}{\numberline {11.1}图}{40}{subsection.11.1}%
+\contentsline {section}{\numberline {11}论文图表清单}{41}{section.11}%
+\contentsline {subsection}{\numberline {11.1}图}{41}{subsection.11.1}%
 \contentsline {subsection}{\numberline {11.2}表}{41}{subsection.11.2}%
 \contentsline {section}{\numberline {12}最终 claim 层级}{41}{section.12}%
 \contentsline {subsection}{\numberline {12.1}Claim 1：任务贡献}{41}{subsection.12.1}%
 \contentsline {subsection}{\numberline {12.2}Claim 2：证据贡献}{41}{subsection.12.2}%
-\contentsline {subsection}{\numberline {12.3}Claim 3：方法贡献}{41}{subsection.12.3}%
-\contentsline {subsection}{\numberline {12.4}Claim 4：风险控制}{41}{subsection.12.4}%
+\contentsline {subsection}{\numberline {12.3}Claim 3：方法贡献}{42}{subsection.12.3}%
+\contentsline {subsection}{\numberline {12.4}Claim 4：风险控制}{42}{subsection.12.4}%
 \contentsline {subsection}{\numberline {12.5}Claim 5：机制解释}{42}{subsection.12.5}%
 \contentsline {section}{\numberline {13}风险控制附录}{42}{section.13}%
 \contentsline {subsection}{\numberline {13.1}边界写法触发条件}{42}{subsection.13.1}%
 \contentsline {subsection}{\numberline {13.2}边界写法}{42}{subsection.13.2}%
 \contentsline {subsection}{\numberline {13.3}禁止心态}{42}{subsection.13.3}%
-\contentsline {section}{\numberline {14}一句话主线}{42}{section.14}%
+\contentsline {section}{\numberline {14}一句话主线}{43}{section.14}%

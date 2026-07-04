@@ -1782,6 +1782,27 @@ a_i =
   \item 禁止 \(D_{\mathrm{te}}\rightarrow \tau\)。
 \end{itemize}
 
+训练目标与损失：
+
+\begin{itemize}
+  \item $s$ head：预测样本是否 beneficial。监督信号 $y_i^b = + \rightarrow 1$，其余 $\rightarrow 0$。
+  \item $r$ head：预测样本是否 harmful。监督信号 $y_i^b = - \rightarrow 1$，其余 $\rightarrow 0$。
+  \item $w$ head：预测样本是否 no-risk。监督信号 $y_i^b = 0 \rightarrow 1$，其余 $\rightarrow 0$。
+  \item 三个 head 共享输入 $x_i$ 和底层特征提取器，各自独立输出。
+  \item 每个 head 使用 binary cross-entropy loss，总 loss 为三 loss 之和。
+  \item 标签置信度 $c_i^{\text{label}}$ 作为样本权重：$c_i^{\text{label}} \ge 0.67$ 的样本权重为 1，$c_i^{\text{label}} < 0.67$ 的样本权重为 0.5。
+\end{itemize}
+
+阈值搜索（在 $D_{\mathrm{dev}}$ 上）：
+
+\begin{itemize}
+  \item 三维 grid search，每维搜索范围 $[0.1, 0.9]$，步长 0.1，约 729 组组合。
+  \item 优化目标：$\BPC$。
+  \item 约束：$\HR \le \HR_{\mathrm{All}}$ 且 $n_{\mathrm{trig}} \ge 0.05 \cdot N$。
+  \item 若约束无法同时满足，优先保证 HR 约束，放宽 trigger 数量下限。
+  \item 搜索到的 $\tau_s, \tau_r, \tau_w$ 在 test 上冻结，不再调整。
+\end{itemize}
+
 模型顺序：
 
 \begin{enumerate}
