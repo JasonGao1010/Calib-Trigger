@@ -1,0 +1,17 @@
+{
+  "schema_version": "calibneed.pipeline_1k.v1",
+  "n_samples": 500,
+  "n_features": 14,
+  "label_distribution": {
+    "+": 500
+  },
+  "auc_results": {
+    "Calib-only": 0.5,
+    "Geo-only": 0.5,
+    "Det-only": 0.5,
+    "NoCalib": 0.5,
+    "All": 0.5
+  },
+  "nocalib_vs_random": 0.0,
+  "calib_only_auc": 0.5
+}
