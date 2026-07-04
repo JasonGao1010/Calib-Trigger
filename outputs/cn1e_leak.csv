@@ -1,0 +1,2 @@
+feature_name,severity,reason,action
+__source_jsonl_fields__,ok,"Current retained multicamera rows contain cohort/selection_label/selection_source, but this script ignores them and extracts only current projection/semantic fields.",keep_ignored_and_audited

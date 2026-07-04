@@ -1,0 +1,8 @@
+group,registered,obs_final_features,missing_or_not_used,ready_for_gate_feature_sufficiency,blocker,note
+geo,4,4,0,false,,
+sup,4,4,0,false,,
+det,11,0,11,false,no_clean_current_detector_output,critical group still missing
+unc,2,2,0,false,,
+tmp,6,0,6,false,no_pure_precalib_temporal_source,critical group still missing
+cam,4,4,0,false,,
+nil,3,3,0,false,,

@@ -1,0 +1,15 @@
+{
+  "schema_version": "calibneed.cn2f.obs_final.v2",
+  "ready": true,
+  "result_level": "ObsFinalFeatureStillInsufficient",
+  "pairwise_rows": 816,
+  "group_rows": 7,
+  "dev_beneficial_vs_no_risk_auc_upper_bound": 0.61012,
+  "heldout_beneficial_vs_no_risk_auc_upper_bound": 0.606614,
+  "dev_feature_ready": false,
+  "feature_sufficient_ready": false,
+  "gate_ready": false,
+  "trigger_training_started": false,
+  "threshold_selected": false,
+  "te_audit_only": true
+}

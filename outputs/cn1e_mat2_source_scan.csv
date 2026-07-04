@@ -1,0 +1,5 @@
+source,kind,rows,usable_for_executable_features,reason
+outputs/cn1e_evid_plus_table.csv,current_evidence_table,34149,true,retained_current_state_features
+outputs/cn1e_feature_registry.csv,feature_registry,17,true,registered_gt_free_features
+outputs/raw_proj_sample.csv,raw_projection_sample_table,34149,true,current_projection_edge_evidence
+outputs/raw2_det_report.json,detector_support_status,1,false,no_current_detector_prediction_cache

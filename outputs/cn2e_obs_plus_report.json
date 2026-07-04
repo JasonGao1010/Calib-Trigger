@@ -1,0 +1,13 @@
+{
+  "schema_version": "calibneed.cn2e.obs_plus.v2",
+  "ready": true,
+  "result_level": "ObsPlusPartialFeatureSignalStillBlocked",
+  "pairwise_rows": 816,
+  "feature_profile_rows": 17,
+  "group_gap_rows": 7,
+  "heldout_beneficial_vs_no_risk_auc_upper_bound": 0.606614,
+  "feature_sufficient_ready": false,
+  "gate_ready": false,
+  "no_training_done": true,
+  "no_threshold_selected": true
+}

@@ -1,0 +1,3 @@
+field,table,reason,severity,action
+has_bev_label,cn1_evid_table.csv,"Required label-availability key only; it stores availability, not beneficial/harmful/no-risk outcome.",ok,keep_required_key_not_counted_as_feature
+has_i2p_label,cn1_evid_table.csv,"Required label-availability key only; it stores availability, not beneficial/harmful/no-risk outcome.",ok,keep_required_key_not_counted_as_feature

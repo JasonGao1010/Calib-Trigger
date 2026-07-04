@@ -1,0 +1,2 @@
+prediction_cache_path,prediction_cache_sha256,prediction_rows,covered_samples,covers_34149_samples,sample_key,score_field,class_field,box_fields,gt_free,pre_calib,post_calibration,contains_eval_metric_fields
+,,0,0,false,,,,,false,false,false,false

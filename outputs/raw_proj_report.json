@@ -1,0 +1,18 @@
+{
+  "schema_version": "calibneed.cnraw1.projection_edge.v2",
+  "ready": true,
+  "result_level": "RawProjectionEdgeEvidenceMaterializedNoTrainingNoGate",
+  "projection_camera_rows": 204894,
+  "projection_sample_rows": 34149,
+  "edge_camera_rows": 204894,
+  "edge_sample_rows": 34149,
+  "time_offset_rows": 204894,
+  "registry_rows": 17,
+  "leak_rows": 63,
+  "blocking_leakage_count": 0,
+  "max_abs_camera_lidar_offset_ms": null,
+  "trigger_training_started": false,
+  "threshold_selected": false,
+  "cn3_base_run": false,
+  "cn4_gate_run": false
+}

@@ -1,0 +1,8 @@
+group,registered_features,executable_materialized,missing_or_staged,group_ready_for_obs,note
+geo,4,4,0,true,
+sup,4,4,0,true,
+det,4,0,4,false,detector/temporal remain missing if no pure current-state source exists
+unc,2,2,0,true,
+tmp,4,0,4,false,detector/temporal remain missing if no pure current-state source exists
+cam,4,4,0,true,
+nil,3,3,0,true,

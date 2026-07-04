@@ -1,0 +1,16 @@
+{
+  "schema_version": "calibneed.cnraw0.raw_asset.v2",
+  "ready": true,
+  "result_level": "RawAssetSubstrateReadyNoFeatureNoGate",
+  "manifest_rows": 34149,
+  "sensor_rows": 204894,
+  "scene_rows": 850,
+  "lidar_rows": 34149,
+  "sweep_rows": 307341,
+  "calib_rows": 204894,
+  "pose_rows": 34149,
+  "trigger_training_started": false,
+  "threshold_selected": false,
+  "cn3_base_run": false,
+  "cn4_gate_run": false
+}

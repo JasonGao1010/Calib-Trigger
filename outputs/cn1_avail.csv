@@ -1,0 +1,59 @@
+feature,group,available,source_file,source_column,time_boundary,missing_count,missing_rate,note
+sup_sem_support,sup,true,outputs/cn1_relation_source_table.csv,both_semantic_cache_available,pre_calib,0,0.0,Semantic cache availability proxy from current-state artifacts; not an outcome field.
+sup_lidar_box_support,sup,true,outputs/cn1_relation_source_table.csv,both_dense_token_available,pre_calib,0,0.0,Dense-token availability proxy from current-state artifacts; not a backend outcome.
+cam_missing_count,cam,true,outputs/cn1_relation_source_table.csv,both_dense_token_available;both_semantic_cache_available,pre_calib,0,0.0,Count of missing current-state cache channels among dense-token and semantic-cache availability flags.
+ctx_scene_type_id,ctx,true,outputs/cn1_label_source_table.csv,scene_name,pre_calib,0,0.0,Scene metadata parsed from the existing scene name.
+geo_projection_valid_ratio,geo,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+geo_projection_oob_ratio,geo,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+geo_projection_shift_proxy,geo,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+geo_depth_mean,geo,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+geo_depth_std,geo,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+geo_foreground_ratio,geo,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+geo_background_ratio,geo,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+geo_empty_region_ratio,geo,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+geo_box_point_ratio,geo,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+geo_point_sparsity,geo,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+geo_outlier_ratio,geo,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+sup_struct_support,sup,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+sup_det_support,sup,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+sup_support_entropy,sup,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+sup_support_conc,sup,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+sup_support_conflict,sup,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+det_conf_mean,det,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+det_conf_std,det,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+det_conf_top1,det,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+det_conf_topk,det,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+det_low_conf_ratio,det,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+det_box_size_mean,det,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+det_box_depth_mean,det,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+det_box_yaw_stability,det,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+det_class_entropy,det,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+unc_score_entropy,unc,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+unc_box_jitter,unc,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+unc_conf_support_gap,unc,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+unc_mean,unc,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+unc_topk,unc,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+tmp_prev_support_gap,tmp,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+tmp_next_support_gap,tmp,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+tmp_support_drift,tmp,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+tmp_conf_drift,tmp,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+tmp_projection_drift,tmp,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+tmp_persist_conflict,tmp,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+tmp_spike_flag,tmp,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+cam_front_support,cam,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+cam_nonfront_support,cam,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+cam_support_var,cam,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+cam_conflict_count,cam,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+cam_single_cam_anom,cam,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+ctx_is_night,ctx,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+ctx_is_rain,ctx,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+ctx_is_wet,ctx,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+ctx_ego_motion_proxy,ctx,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+ctx_density_proxy,ctx,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+ctx_object_count_proxy,ctx,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+nil_det_stable,nil,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+nil_sup_high,nil,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+nil_tmp_stable,nil,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+nil_cam_agree,nil,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+nil_geo_low,nil,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.
+nil_unc_low,nil,false,,,unknown,34149,1.0,No clean CN-1 pre-calibration source was found in the current retained CalibNeed assets; left out of cn1_evid_table.csv.

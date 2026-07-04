@@ -1,0 +1,22 @@
+{
+  "schema_version": "calibneed.cn1e.mat1_materialization.v2",
+  "ready": true,
+  "result_level": "Mat1ExecutableCurrentEvidencePartial",
+  "sample_rows": 34149,
+  "feature_rows": 25,
+  "group_rows": 7,
+  "groups": [
+    "cam",
+    "det",
+    "geo",
+    "nil",
+    "sup",
+    "tmp",
+    "unc"
+  ],
+  "blocking_leakage_count": 0,
+  "det_ready": false,
+  "tmp_ready": false,
+  "trigger_training_started": false,
+  "threshold_selected": false
+}

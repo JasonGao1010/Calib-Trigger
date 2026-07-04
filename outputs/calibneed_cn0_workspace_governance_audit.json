@@ -1,0 +1,53 @@
+{
+  "schema_version": "calibneed.cn0.workspace_governance.v2",
+  "ready": true,
+  "branch": "main",
+  "remote": "git@github.com:JasonGao1010/CalibNeed.git",
+  "root_files": [
+    "AGENTS.md",
+    "README.md",
+    "artifact_index.md",
+    "worklog.md"
+  ],
+  "docs": {
+    "docs/calibneed_problem_definition.md": true,
+    "docs/calibneed_information_boundary.md": true,
+    "docs/calibneed_claim_evidence_map.md": true,
+    "docs/calibneed_cn1e_evid_plus_protocol.md": true,
+    "docs/calibneed_cn1e_mat1_feature_materialization.md": true,
+    "docs/calibneed_cn1e_mat2_final_evidence_materialization.md": true,
+    "docs/calibneed_cnraw0_raw_asset.md": true,
+    "docs/calibneed_cnraw1_projection_edge.md": true,
+    "docs/calibneed_cnraw2_detector_support.md": true
+  },
+  "outputs": {
+    "outputs/cn1_report.json": true,
+    "outputs/cn2_obs_report.json": true,
+    "outputs/cn1e_materialization_report.json": true,
+    "outputs/cn2e_obs_plus_report.json": true,
+    "outputs/cn1e_mat2_report.json": true,
+    "outputs/cn2f_obs_report.json": true,
+    "outputs/raw_asset_report.json": true,
+    "outputs/raw_proj_report.json": true,
+    "outputs/raw1_proj_sanity_report.json": true,
+    "outputs/raw2_det_report.json": true
+  },
+  "checks": {
+    "root_files_are_calibneed_only": true,
+    "required_docs_present": true,
+    "required_outputs_present": true,
+    "project_name_is_calibneed": true,
+    "raw2_detector_blocker_preserved": true
+  },
+  "boundary": {
+    "online_actions": [
+      "trigger_calibration",
+      "defer"
+    ],
+    "trigger_training_started": false,
+    "threshold_selected": false,
+    "cn3_base_run": false,
+    "cn4_gate_run": false,
+    "benefit_compute_pareto_established": false
+  }
+}

@@ -1,0 +1,241 @@
+backend,split,task,meaning,feature,positive,negative,unique_scores,rankable,auc_signed,auc_orientation_free_upper,ap_signed,ap_orientation_free_upper,note
+BEV,all,beneficial_vs_no_risk,strict utility separability,sup_sem_support,2609,29373,1,false,0.5,0.5,0.081577,0.081577,diagnostic only; no threshold or gate was trained
+BEV,all,beneficial_vs_no_risk,strict utility separability,sup_lidar_box_support,2609,29373,2,true,0.500458,0.500458,0.081646,0.081646,diagnostic only; no threshold or gate was trained
+BEV,all,beneficial_vs_no_risk,strict utility separability,cam_missing_count,2609,29373,2,true,0.499542,0.500458,0.08151,0.081646,diagnostic only; no threshold or gate was trained
+BEV,all,beneficial_vs_no_risk,strict utility separability,ctx_scene_type_id,2609,29373,850,true,0.476393,0.523607,0.072319,0.08272,diagnostic only; no threshold or gate was trained
+BEV,all,beneficial_vs_no_risk,strict utility separability,obs0_cache_proxy_score,2609,29373,2,true,0.500458,0.500458,0.081646,0.081646,diagnostic only; no threshold or gate was trained
+BEV,all,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_sem_support,2609,31540,1,false,0.5,0.5,0.0764,0.0764,diagnostic only; no threshold or gate was trained
+BEV,all,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_lidar_box_support,2609,31540,2,true,0.500771,0.500771,0.076509,0.076509,diagnostic only; no threshold or gate was trained
+BEV,all,beneficial_vs_non_beneficial,trigger benefit precision pressure,cam_missing_count,2609,31540,2,true,0.499229,0.500771,0.076295,0.076509,diagnostic only; no threshold or gate was trained
+BEV,all,beneficial_vs_non_beneficial,trigger benefit precision pressure,ctx_scene_type_id,2609,31540,850,true,0.477585,0.522415,0.068036,0.077552,diagnostic only; no threshold or gate was trained
+BEV,all,beneficial_vs_non_beneficial,trigger benefit precision pressure,obs0_cache_proxy_score,2609,31540,2,true,0.500771,0.500771,0.076509,0.076509,diagnostic only; no threshold or gate was trained
+BEV,all,harmful_vs_safe,risk veto observability,sup_sem_support,2167,31982,1,false,0.5,0.5,0.063457,0.063457,diagnostic only; no threshold or gate was trained
+BEV,all,harmful_vs_safe,risk veto observability,sup_lidar_box_support,2167,31982,2,true,0.495418,0.504582,0.062917,0.064094,diagnostic only; no threshold or gate was trained
+BEV,all,harmful_vs_safe,risk veto observability,cam_missing_count,2167,31982,2,true,0.504582,0.504582,0.064094,0.064094,diagnostic only; no threshold or gate was trained
+BEV,all,harmful_vs_safe,risk veto observability,ctx_scene_type_id,2167,31982,850,true,0.483886,0.516114,0.057267,0.062365,diagnostic only; no threshold or gate was trained
+BEV,all,harmful_vs_safe,risk veto observability,obs0_cache_proxy_score,2167,31982,2,true,0.495418,0.504582,0.062917,0.064094,diagnostic only; no threshold or gate was trained
+BEV,all,effect_vs_no_risk,any calibration effect vs no gain,sup_sem_support,4776,29373,1,false,0.5,0.5,0.139858,0.139858,diagnostic only; no threshold or gate was trained
+BEV,all,effect_vs_no_risk,any calibration effect vs no gain,sup_lidar_box_support,4776,29373,2,true,0.498188,0.501812,0.139423,0.14032,diagnostic only; no threshold or gate was trained
+BEV,all,effect_vs_no_risk,any calibration effect vs no gain,cam_missing_count,4776,29373,2,true,0.501812,0.501812,0.14032,0.14032,diagnostic only; no threshold or gate was trained
+BEV,all,effect_vs_no_risk,any calibration effect vs no gain,ctx_scene_type_id,4776,29373,850,true,0.478891,0.521109,0.125186,0.13975,diagnostic only; no threshold or gate was trained
+BEV,all,effect_vs_no_risk,any calibration effect vs no gain,obs0_cache_proxy_score,4776,29373,2,true,0.498188,0.501812,0.139423,0.14032,diagnostic only; no threshold or gate was trained
+BEV,tr,beneficial_vs_no_risk,strict utility separability,sup_sem_support,1598,17574,1,false,0.5,0.5,0.083351,0.083351,diagnostic only; no threshold or gate was trained
+BEV,tr,beneficial_vs_no_risk,strict utility separability,sup_lidar_box_support,1598,17574,2,true,0.499295,0.500705,0.083243,0.083461,diagnostic only; no threshold or gate was trained
+BEV,tr,beneficial_vs_no_risk,strict utility separability,cam_missing_count,1598,17574,2,true,0.500705,0.500705,0.083461,0.083461,diagnostic only; no threshold or gate was trained
+BEV,tr,beneficial_vs_no_risk,strict utility separability,ctx_scene_type_id,1598,17574,510,true,0.481583,0.518417,0.075017,0.083991,diagnostic only; no threshold or gate was trained
+BEV,tr,beneficial_vs_no_risk,strict utility separability,obs0_cache_proxy_score,1598,17574,2,true,0.499295,0.500705,0.083243,0.083461,diagnostic only; no threshold or gate was trained
+BEV,tr,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_sem_support,1598,18925,1,false,0.5,0.5,0.077864,0.077864,diagnostic only; no threshold or gate was trained
+BEV,tr,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_lidar_box_support,1598,18925,2,true,0.499521,0.500479,0.077795,0.077934,diagnostic only; no threshold or gate was trained
+BEV,tr,beneficial_vs_non_beneficial,trigger benefit precision pressure,cam_missing_count,1598,18925,2,true,0.500479,0.500479,0.077934,0.077934,diagnostic only; no threshold or gate was trained
+BEV,tr,beneficial_vs_non_beneficial,trigger benefit precision pressure,ctx_scene_type_id,1598,18925,510,true,0.483662,0.516338,0.070543,0.078335,diagnostic only; no threshold or gate was trained
+BEV,tr,beneficial_vs_non_beneficial,trigger benefit precision pressure,obs0_cache_proxy_score,1598,18925,2,true,0.499521,0.500479,0.077795,0.077934,diagnostic only; no threshold or gate was trained
+BEV,tr,harmful_vs_safe,risk veto observability,sup_sem_support,1351,19172,1,false,0.5,0.5,0.065829,0.065829,diagnostic only; no threshold or gate was trained
+BEV,tr,harmful_vs_safe,risk veto observability,sup_lidar_box_support,1351,19172,2,true,0.496883,0.503117,0.065448,0.066256,diagnostic only; no threshold or gate was trained
+BEV,tr,harmful_vs_safe,risk veto observability,cam_missing_count,1351,19172,2,true,0.503117,0.503117,0.066256,0.066256,diagnostic only; no threshold or gate was trained
+BEV,tr,harmful_vs_safe,risk veto observability,ctx_scene_type_id,1351,19172,510,true,0.47381,0.52619,0.058605,0.066998,diagnostic only; no threshold or gate was trained
+BEV,tr,harmful_vs_safe,risk veto observability,obs0_cache_proxy_score,1351,19172,2,true,0.496883,0.503117,0.065448,0.066256,diagnostic only; no threshold or gate was trained
+BEV,tr,effect_vs_no_risk,any calibration effect vs no gain,sup_sem_support,2949,17574,1,false,0.5,0.5,0.143692,0.143692,diagnostic only; no threshold or gate was trained
+BEV,tr,effect_vs_no_risk,any calibration effect vs no gain,sup_lidar_box_support,2949,17574,2,true,0.498163,0.501837,0.143242,0.144173,diagnostic only; no threshold or gate was trained
+BEV,tr,effect_vs_no_risk,any calibration effect vs no gain,cam_missing_count,2949,17574,2,true,0.501837,0.501837,0.144173,0.144173,diagnostic only; no threshold or gate was trained
+BEV,tr,effect_vs_no_risk,any calibration effect vs no gain,ctx_scene_type_id,2949,17574,510,true,0.477377,0.522623,0.128931,0.145151,diagnostic only; no threshold or gate was trained
+BEV,tr,effect_vs_no_risk,any calibration effect vs no gain,obs0_cache_proxy_score,2949,17574,2,true,0.498163,0.501837,0.143242,0.144173,diagnostic only; no threshold or gate was trained
+BEV,dev,beneficial_vs_no_risk,strict utility separability,sup_sem_support,498,5921,1,false,0.5,0.5,0.077582,0.077582,diagnostic only; no threshold or gate was trained
+BEV,dev,beneficial_vs_no_risk,strict utility separability,sup_lidar_box_support,498,5921,2,true,0.498638,0.501362,0.077388,0.077787,diagnostic only; no threshold or gate was trained
+BEV,dev,beneficial_vs_no_risk,strict utility separability,cam_missing_count,498,5921,2,true,0.501362,0.501362,0.077787,0.077787,diagnostic only; no threshold or gate was trained
+BEV,dev,beneficial_vs_no_risk,strict utility separability,ctx_scene_type_id,498,5921,170,true,0.471096,0.528904,0.068462,0.079593,diagnostic only; no threshold or gate was trained
+BEV,dev,beneficial_vs_no_risk,strict utility separability,obs0_cache_proxy_score,498,5921,2,true,0.498638,0.501362,0.077388,0.077787,diagnostic only; no threshold or gate was trained
+BEV,dev,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_sem_support,498,6318,1,false,0.5,0.5,0.073063,0.073063,diagnostic only; no threshold or gate was trained
+BEV,dev,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_lidar_box_support,498,6318,2,true,0.498903,0.501097,0.072915,0.073218,diagnostic only; no threshold or gate was trained
+BEV,dev,beneficial_vs_non_beneficial,trigger benefit precision pressure,cam_missing_count,498,6318,2,true,0.501097,0.501097,0.073218,0.073218,diagnostic only; no threshold or gate was trained
+BEV,dev,beneficial_vs_non_beneficial,trigger benefit precision pressure,ctx_scene_type_id,498,6318,170,true,0.470051,0.529949,0.064443,0.07543,diagnostic only; no threshold or gate was trained
+BEV,dev,beneficial_vs_non_beneficial,trigger benefit precision pressure,obs0_cache_proxy_score,498,6318,2,true,0.498903,0.501097,0.072915,0.073218,diagnostic only; no threshold or gate was trained
+BEV,dev,harmful_vs_safe,risk veto observability,sup_sem_support,397,6419,1,false,0.5,0.5,0.058245,0.058245,diagnostic only; no threshold or gate was trained
+BEV,dev,harmful_vs_safe,risk veto observability,sup_lidar_box_support,397,6419,2,true,0.495881,0.504119,0.057797,0.058767,diagnostic only; no threshold or gate was trained
+BEV,dev,harmful_vs_safe,risk veto observability,cam_missing_count,397,6419,2,true,0.504119,0.504119,0.058767,0.058767,diagnostic only; no threshold or gate was trained
+BEV,dev,harmful_vs_safe,risk veto observability,ctx_scene_type_id,397,6419,170,true,0.513322,0.513322,0.055943,0.055943,diagnostic only; no threshold or gate was trained
+BEV,dev,harmful_vs_safe,risk veto observability,obs0_cache_proxy_score,397,6419,2,true,0.495881,0.504119,0.057797,0.058767,diagnostic only; no threshold or gate was trained
+BEV,dev,effect_vs_no_risk,any calibration effect vs no gain,sup_sem_support,895,5921,1,false,0.5,0.5,0.131309,0.131309,diagnostic only; no threshold or gate was trained
+BEV,dev,effect_vs_no_risk,any calibration effect vs no gain,sup_lidar_box_support,895,5921,2,true,0.497368,0.502632,0.130711,0.131964,diagnostic only; no threshold or gate was trained
+BEV,dev,effect_vs_no_risk,any calibration effect vs no gain,cam_missing_count,895,5921,2,true,0.502632,0.502632,0.131964,0.131964,diagnostic only; no threshold or gate was trained
+BEV,dev,effect_vs_no_risk,any calibration effect vs no gain,ctx_scene_type_id,895,5921,170,true,0.488624,0.511376,0.119843,0.128085,diagnostic only; no threshold or gate was trained
+BEV,dev,effect_vs_no_risk,any calibration effect vs no gain,obs0_cache_proxy_score,895,5921,2,true,0.497368,0.502632,0.130711,0.131964,diagnostic only; no threshold or gate was trained
+BEV,te,beneficial_vs_no_risk,strict utility separability,sup_sem_support,513,5878,1,false,0.5,0.5,0.080269,0.080269,diagnostic only; no threshold or gate was trained
+BEV,te,beneficial_vs_no_risk,strict utility separability,sup_lidar_box_support,513,5878,2,true,0.505856,0.505856,0.081144,0.081144,diagnostic only; no threshold or gate was trained
+BEV,te,beneficial_vs_no_risk,strict utility separability,cam_missing_count,513,5878,2,true,0.494144,0.505856,0.079592,0.081144,diagnostic only; no threshold or gate was trained
+BEV,te,beneficial_vs_no_risk,strict utility separability,ctx_scene_type_id,513,5878,170,true,0.467632,0.532368,0.07046,0.083594,diagnostic only; no threshold or gate was trained
+BEV,te,beneficial_vs_no_risk,strict utility separability,obs0_cache_proxy_score,513,5878,2,true,0.505856,0.505856,0.081144,0.081144,diagnostic only; no threshold or gate was trained
+BEV,te,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_sem_support,513,6297,1,false,0.5,0.5,0.07533,0.07533,diagnostic only; no threshold or gate was trained
+BEV,te,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_lidar_box_support,513,6297,2,true,0.506472,0.506472,0.076243,0.076243,diagnostic only; no threshold or gate was trained
+BEV,te,beneficial_vs_non_beneficial,trigger benefit precision pressure,cam_missing_count,513,6297,2,true,0.493528,0.506472,0.074641,0.076243,diagnostic only; no threshold or gate was trained
+BEV,te,beneficial_vs_non_beneficial,trigger benefit precision pressure,ctx_scene_type_id,513,6297,170,true,0.468531,0.531469,0.066335,0.078556,diagnostic only; no threshold or gate was trained
+BEV,te,beneficial_vs_non_beneficial,trigger benefit precision pressure,obs0_cache_proxy_score,513,6297,2,true,0.506472,0.506472,0.076243,0.076243,diagnostic only; no threshold or gate was trained
+BEV,te,harmful_vs_safe,risk veto observability,sup_sem_support,419,6391,1,false,0.5,0.5,0.061527,0.061527,diagnostic only; no threshold or gate was trained
+BEV,te,harmful_vs_safe,risk veto observability,sup_lidar_box_support,419,6391,2,true,0.490273,0.509727,0.060425,0.063053,diagnostic only; no threshold or gate was trained
+BEV,te,harmful_vs_safe,risk veto observability,cam_missing_count,419,6391,2,true,0.509727,0.509727,0.063053,0.063053,diagnostic only; no threshold or gate was trained
+BEV,te,harmful_vs_safe,risk veto observability,ctx_scene_type_id,419,6391,170,true,0.485339,0.514661,0.055989,0.06096,diagnostic only; no threshold or gate was trained
+BEV,te,harmful_vs_safe,risk veto observability,obs0_cache_proxy_score,419,6391,2,true,0.490273,0.509727,0.060425,0.063053,diagnostic only; no threshold or gate was trained
+BEV,te,effect_vs_no_risk,any calibration effect vs no gain,sup_sem_support,932,5878,1,false,0.5,0.5,0.136858,0.136858,diagnostic only; no threshold or gate was trained
+BEV,te,effect_vs_no_risk,any calibration effect vs no gain,sup_lidar_box_support,932,5878,2,true,0.499061,0.500939,0.136636,0.137086,diagnostic only; no threshold or gate was trained
+BEV,te,effect_vs_no_risk,any calibration effect vs no gain,cam_missing_count,932,5878,2,true,0.500939,0.500939,0.137086,0.137086,diagnostic only; no threshold or gate was trained
+BEV,te,effect_vs_no_risk,any calibration effect vs no gain,ctx_scene_type_id,932,5878,170,true,0.474277,0.525723,0.121967,0.138967,diagnostic only; no threshold or gate was trained
+BEV,te,effect_vs_no_risk,any calibration effect vs no gain,obs0_cache_proxy_score,932,5878,2,true,0.499061,0.500939,0.136636,0.137086,diagnostic only; no threshold or gate was trained
+I2P,all,beneficial_vs_no_risk,strict utility separability,sup_sem_support,2521,27780,1,false,0.5,0.5,0.083199,0.083199,diagnostic only; no threshold or gate was trained
+I2P,all,beneficial_vs_no_risk,strict utility separability,sup_lidar_box_support,2521,27780,2,true,0.500785,0.500785,0.083318,0.083318,diagnostic only; no threshold or gate was trained
+I2P,all,beneficial_vs_no_risk,strict utility separability,cam_missing_count,2521,27780,2,true,0.499215,0.500785,0.083082,0.083318,diagnostic only; no threshold or gate was trained
+I2P,all,beneficial_vs_no_risk,strict utility separability,ctx_scene_type_id,2521,27780,850,true,0.476344,0.523656,0.073652,0.082895,diagnostic only; no threshold or gate was trained
+I2P,all,beneficial_vs_no_risk,strict utility separability,obs0_cache_proxy_score,2521,27780,2,true,0.500785,0.500785,0.083318,0.083318,diagnostic only; no threshold or gate was trained
+I2P,all,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_sem_support,2521,31628,1,false,0.5,0.5,0.073824,0.073824,diagnostic only; no threshold or gate was trained
+I2P,all,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_lidar_box_support,2521,31628,2,true,0.500915,0.500915,0.073949,0.073949,diagnostic only; no threshold or gate was trained
+I2P,all,beneficial_vs_non_beneficial,trigger benefit precision pressure,cam_missing_count,2521,31628,2,true,0.499085,0.500915,0.073703,0.073949,diagnostic only; no threshold or gate was trained
+I2P,all,beneficial_vs_non_beneficial,trigger benefit precision pressure,ctx_scene_type_id,2521,31628,850,true,0.476487,0.523513,0.065576,0.073918,diagnostic only; no threshold or gate was trained
+I2P,all,beneficial_vs_non_beneficial,trigger benefit precision pressure,obs0_cache_proxy_score,2521,31628,2,true,0.500915,0.500915,0.073949,0.073949,diagnostic only; no threshold or gate was trained
+I2P,all,harmful_vs_safe,risk veto observability,sup_sem_support,3848,30301,1,false,0.5,0.5,0.112683,0.112683,diagnostic only; no threshold or gate was trained
+I2P,all,harmful_vs_safe,risk veto observability,sup_lidar_box_support,3848,30301,2,true,0.498867,0.501133,0.112457,0.112918,diagnostic only; no threshold or gate was trained
+I2P,all,harmful_vs_safe,risk veto observability,cam_missing_count,3848,30301,2,true,0.501133,0.501133,0.112918,0.112918,diagnostic only; no threshold or gate was trained
+I2P,all,harmful_vs_safe,risk veto observability,ctx_scene_type_id,3848,30301,850,true,0.497665,0.502335,0.105219,0.107799,diagnostic only; no threshold or gate was trained
+I2P,all,harmful_vs_safe,risk veto observability,obs0_cache_proxy_score,3848,30301,2,true,0.498867,0.501133,0.112457,0.112918,diagnostic only; no threshold or gate was trained
+I2P,all,effect_vs_no_risk,any calibration effect vs no gain,sup_sem_support,6369,27780,1,false,0.5,0.5,0.186506,0.186506,diagnostic only; no threshold or gate was trained
+I2P,all,effect_vs_no_risk,any calibration effect vs no gain,sup_lidar_box_support,6369,27780,2,true,0.499666,0.500334,0.186405,0.186609,diagnostic only; no threshold or gate was trained
+I2P,all,effect_vs_no_risk,any calibration effect vs no gain,cam_missing_count,6369,27780,2,true,0.500334,0.500334,0.186609,0.186609,diagnostic only; no threshold or gate was trained
+I2P,all,effect_vs_no_risk,any calibration effect vs no gain,ctx_scene_type_id,6369,27780,850,true,0.487865,0.512135,0.170563,0.181528,diagnostic only; no threshold or gate was trained
+I2P,all,effect_vs_no_risk,any calibration effect vs no gain,obs0_cache_proxy_score,6369,27780,2,true,0.499666,0.500334,0.186405,0.186609,diagnostic only; no threshold or gate was trained
+I2P,tr,beneficial_vs_no_risk,strict utility separability,sup_sem_support,1517,16659,1,false,0.5,0.5,0.083462,0.083462,diagnostic only; no threshold or gate was trained
+I2P,tr,beneficial_vs_no_risk,strict utility separability,sup_lidar_box_support,1517,16659,2,true,0.502979,0.502979,0.08392,0.08392,diagnostic only; no threshold or gate was trained
+I2P,tr,beneficial_vs_no_risk,strict utility separability,cam_missing_count,1517,16659,2,true,0.497021,0.502979,0.083055,0.08392,diagnostic only; no threshold or gate was trained
+I2P,tr,beneficial_vs_no_risk,strict utility separability,ctx_scene_type_id,1517,16659,510,true,0.481443,0.518557,0.074894,0.082473,diagnostic only; no threshold or gate was trained
+I2P,tr,beneficial_vs_no_risk,strict utility separability,obs0_cache_proxy_score,1517,16659,2,true,0.502979,0.502979,0.08392,0.08392,diagnostic only; no threshold or gate was trained
+I2P,tr,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_sem_support,1517,19006,1,false,0.5,0.5,0.073917,0.073917,diagnostic only; no threshold or gate was trained
+I2P,tr,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_lidar_box_support,1517,19006,2,true,0.503027,0.503027,0.074334,0.074334,diagnostic only; no threshold or gate was trained
+I2P,tr,beneficial_vs_non_beneficial,trigger benefit precision pressure,cam_missing_count,1517,19006,2,true,0.496973,0.503027,0.073549,0.074334,diagnostic only; no threshold or gate was trained
+I2P,tr,beneficial_vs_non_beneficial,trigger benefit precision pressure,ctx_scene_type_id,1517,19006,510,true,0.481673,0.518327,0.066559,0.073244,diagnostic only; no threshold or gate was trained
+I2P,tr,beneficial_vs_non_beneficial,trigger benefit precision pressure,obs0_cache_proxy_score,1517,19006,2,true,0.503027,0.503027,0.074334,0.074334,diagnostic only; no threshold or gate was trained
+I2P,tr,harmful_vs_safe,risk veto observability,sup_sem_support,2347,18176,1,false,0.5,0.5,0.114359,0.114359,diagnostic only; no threshold or gate was trained
+I2P,tr,harmful_vs_safe,risk veto observability,sup_lidar_box_support,2347,18176,2,true,0.499365,0.500635,0.114231,0.114491,diagnostic only; no threshold or gate was trained
+I2P,tr,harmful_vs_safe,risk veto observability,cam_missing_count,2347,18176,2,true,0.500635,0.500635,0.114491,0.114491,diagnostic only; no threshold or gate was trained
+I2P,tr,harmful_vs_safe,risk veto observability,ctx_scene_type_id,2347,18176,510,true,0.496921,0.503079,0.107612,0.111681,diagnostic only; no threshold or gate was trained
+I2P,tr,harmful_vs_safe,risk veto observability,obs0_cache_proxy_score,2347,18176,2,true,0.499365,0.500635,0.114231,0.114491,diagnostic only; no threshold or gate was trained
+I2P,tr,effect_vs_no_risk,any calibration effect vs no gain,sup_sem_support,3864,16659,1,false,0.5,0.5,0.188277,0.188277,diagnostic only; no threshold or gate was trained
+I2P,tr,effect_vs_no_risk,any calibration effect vs no gain,sup_lidar_box_support,3864,16659,2,true,0.500935,0.500935,0.188563,0.188563,diagnostic only; no threshold or gate was trained
+I2P,tr,effect_vs_no_risk,any calibration effect vs no gain,cam_missing_count,3864,16659,2,true,0.499065,0.500935,0.187999,0.188563,diagnostic only; no threshold or gate was trained
+I2P,tr,effect_vs_no_risk,any calibration effect vs no gain,ctx_scene_type_id,3864,16659,510,true,0.489751,0.510249,0.17385,0.184643,diagnostic only; no threshold or gate was trained
+I2P,tr,effect_vs_no_risk,any calibration effect vs no gain,obs0_cache_proxy_score,3864,16659,2,true,0.500935,0.500935,0.188563,0.188563,diagnostic only; no threshold or gate was trained
+I2P,dev,beneficial_vs_no_risk,strict utility separability,sup_sem_support,477,5554,1,false,0.5,0.5,0.079091,0.079091,diagnostic only; no threshold or gate was trained
+I2P,dev,beneficial_vs_no_risk,strict utility separability,sup_lidar_box_support,477,5554,2,true,0.493908,0.506092,0.078214,0.08018,diagnostic only; no threshold or gate was trained
+I2P,dev,beneficial_vs_no_risk,strict utility separability,cam_missing_count,477,5554,2,true,0.506092,0.506092,0.08018,0.08018,diagnostic only; no threshold or gate was trained
+I2P,dev,beneficial_vs_no_risk,strict utility separability,ctx_scene_type_id,477,5554,170,true,0.480062,0.519938,0.071287,0.07833,diagnostic only; no threshold or gate was trained
+I2P,dev,beneficial_vs_no_risk,strict utility separability,obs0_cache_proxy_score,477,5554,2,true,0.493908,0.506092,0.078214,0.08018,diagnostic only; no threshold or gate was trained
+I2P,dev,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_sem_support,477,6339,1,false,0.5,0.5,0.069982,0.069982,diagnostic only; no threshold or gate was trained
+I2P,dev,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_lidar_box_support,477,6339,2,true,0.49429,0.50571,0.069247,0.070883,diagnostic only; no threshold or gate was trained
+I2P,dev,beneficial_vs_non_beneficial,trigger benefit precision pressure,cam_missing_count,477,6339,2,true,0.50571,0.50571,0.070883,0.070883,diagnostic only; no threshold or gate was trained
+I2P,dev,beneficial_vs_non_beneficial,trigger benefit precision pressure,ctx_scene_type_id,477,6339,170,true,0.477928,0.522072,0.063076,0.070185,diagnostic only; no threshold or gate was trained
+I2P,dev,beneficial_vs_non_beneficial,trigger benefit precision pressure,obs0_cache_proxy_score,477,6339,2,true,0.49429,0.50571,0.069247,0.070883,diagnostic only; no threshold or gate was trained
+I2P,dev,harmful_vs_safe,risk veto observability,sup_sem_support,785,6031,1,false,0.5,0.5,0.11517,0.11517,diagnostic only; no threshold or gate was trained
+I2P,dev,harmful_vs_safe,risk veto observability,sup_lidar_box_support,785,6031,2,true,0.4974,0.5026,0.114643,0.115749,diagnostic only; no threshold or gate was trained
+I2P,dev,harmful_vs_safe,risk veto observability,cam_missing_count,785,6031,2,true,0.5026,0.5026,0.115749,0.115749,diagnostic only; no threshold or gate was trained
+I2P,dev,harmful_vs_safe,risk veto observability,ctx_scene_type_id,785,6031,170,true,0.514639,0.514639,0.110905,0.110905,diagnostic only; no threshold or gate was trained
+I2P,dev,harmful_vs_safe,risk veto observability,obs0_cache_proxy_score,785,6031,2,true,0.4974,0.5026,0.114643,0.115749,diagnostic only; no threshold or gate was trained
+I2P,dev,effect_vs_no_risk,any calibration effect vs no gain,sup_sem_support,1262,5554,1,false,0.5,0.5,0.185153,0.185153,diagnostic only; no threshold or gate was trained
+I2P,dev,effect_vs_no_risk,any calibration effect vs no gain,sup_lidar_box_support,1262,5554,2,true,0.495781,0.504219,0.183889,0.1866,diagnostic only; no threshold or gate was trained
+I2P,dev,effect_vs_no_risk,any calibration effect vs no gain,cam_missing_count,1262,5554,2,true,0.504219,0.504219,0.1866,0.1866,diagnostic only; no threshold or gate was trained
+I2P,dev,effect_vs_no_risk,any calibration effect vs no gain,ctx_scene_type_id,1262,5554,170,true,0.500366,0.500366,0.173466,0.173879,diagnostic only; no threshold or gate was trained
+I2P,dev,effect_vs_no_risk,any calibration effect vs no gain,obs0_cache_proxy_score,1262,5554,2,true,0.495781,0.504219,0.183889,0.1866,diagnostic only; no threshold or gate was trained
+I2P,te,beneficial_vs_no_risk,strict utility separability,sup_sem_support,527,5567,1,false,0.5,0.5,0.086479,0.086479,diagnostic only; no threshold or gate was trained
+I2P,te,beneficial_vs_no_risk,strict utility separability,sup_lidar_box_support,527,5567,2,true,0.50075,0.50075,0.086597,0.086597,diagnostic only; no threshold or gate was trained
+I2P,te,beneficial_vs_no_risk,strict utility separability,cam_missing_count,527,5567,2,true,0.49925,0.50075,0.086363,0.086597,diagnostic only; no threshold or gate was trained
+I2P,te,beneficial_vs_no_risk,strict utility separability,ctx_scene_type_id,527,5567,170,true,0.461628,0.538372,0.074848,0.090235,diagnostic only; no threshold or gate was trained
+I2P,te,beneficial_vs_no_risk,strict utility separability,obs0_cache_proxy_score,527,5567,2,true,0.50075,0.50075,0.086597,0.086597,diagnostic only; no threshold or gate was trained
+I2P,te,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_sem_support,527,6283,1,false,0.5,0.5,0.077386,0.077386,diagnostic only; no threshold or gate was trained
+I2P,te,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_lidar_box_support,527,6283,2,true,0.500877,0.500877,0.077512,0.077512,diagnostic only; no threshold or gate was trained
+I2P,te,beneficial_vs_non_beneficial,trigger benefit precision pressure,cam_missing_count,527,6283,2,true,0.499123,0.500877,0.077265,0.077512,diagnostic only; no threshold or gate was trained
+I2P,te,beneficial_vs_non_beneficial,trigger benefit precision pressure,ctx_scene_type_id,527,6283,170,true,0.463866,0.536134,0.067415,0.080719,diagnostic only; no threshold or gate was trained
+I2P,te,beneficial_vs_non_beneficial,trigger benefit precision pressure,obs0_cache_proxy_score,527,6283,2,true,0.500877,0.500877,0.077512,0.077512,diagnostic only; no threshold or gate was trained
+I2P,te,harmful_vs_safe,risk veto observability,sup_sem_support,716,6094,1,false,0.5,0.5,0.10514,0.10514,diagnostic only; no threshold or gate was trained
+I2P,te,harmful_vs_safe,risk veto observability,sup_lidar_box_support,716,6094,2,true,0.498816,0.501184,0.104917,0.105371,diagnostic only; no threshold or gate was trained
+I2P,te,harmful_vs_safe,risk veto observability,cam_missing_count,716,6094,2,true,0.501184,0.501184,0.105371,0.105371,diagnostic only; no threshold or gate was trained
+I2P,te,harmful_vs_safe,risk veto observability,ctx_scene_type_id,716,6094,170,true,0.481555,0.518445,0.094436,0.104988,diagnostic only; no threshold or gate was trained
+I2P,te,harmful_vs_safe,risk veto observability,obs0_cache_proxy_score,716,6094,2,true,0.498816,0.501184,0.104917,0.105371,diagnostic only; no threshold or gate was trained
+I2P,te,effect_vs_no_risk,any calibration effect vs no gain,sup_sem_support,1243,5567,1,false,0.5,0.5,0.182526,0.182526,diagnostic only; no threshold or gate was trained
+I2P,te,effect_vs_no_risk,any calibration effect vs no gain,sup_lidar_box_support,1243,5567,2,true,0.499673,0.500327,0.182428,0.182624,diagnostic only; no threshold or gate was trained
+I2P,te,effect_vs_no_risk,any calibration effect vs no gain,cam_missing_count,1243,5567,2,true,0.500327,0.500327,0.182624,0.182624,diagnostic only; no threshold or gate was trained
+I2P,te,effect_vs_no_risk,any calibration effect vs no gain,ctx_scene_type_id,1243,5567,170,true,0.47108,0.52892,0.161491,0.185074,diagnostic only; no threshold or gate was trained
+I2P,te,effect_vs_no_risk,any calibration effect vs no gain,obs0_cache_proxy_score,1243,5567,2,true,0.499673,0.500327,0.182428,0.182624,diagnostic only; no threshold or gate was trained
+ALL,all,beneficial_vs_no_risk,strict utility separability,sup_sem_support,5130,57153,1,false,0.5,0.5,0.082366,0.082366,diagnostic only; no threshold or gate was trained
+ALL,all,beneficial_vs_no_risk,strict utility separability,sup_lidar_box_support,5130,57153,2,true,0.500618,0.500618,0.082459,0.082459,diagnostic only; no threshold or gate was trained
+ALL,all,beneficial_vs_no_risk,strict utility separability,cam_missing_count,5130,57153,2,true,0.499382,0.500618,0.082275,0.082459,diagnostic only; no threshold or gate was trained
+ALL,all,beneficial_vs_no_risk,strict utility separability,ctx_scene_type_id,5130,57153,850,true,0.476341,0.523659,0.072922,0.082738,diagnostic only; no threshold or gate was trained
+ALL,all,beneficial_vs_no_risk,strict utility separability,obs0_cache_proxy_score,5130,57153,2,true,0.500618,0.500618,0.082459,0.082459,diagnostic only; no threshold or gate was trained
+ALL,all,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_sem_support,5130,63168,1,false,0.5,0.5,0.075112,0.075112,diagnostic only; no threshold or gate was trained
+ALL,all,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_lidar_box_support,5130,63168,2,true,0.500842,0.500842,0.075229,0.075229,diagnostic only; no threshold or gate was trained
+ALL,all,beneficial_vs_non_beneficial,trigger benefit precision pressure,cam_missing_count,5130,63168,2,true,0.499158,0.500842,0.074999,0.075229,diagnostic only; no threshold or gate was trained
+ALL,all,beneficial_vs_non_beneficial,trigger benefit precision pressure,ctx_scene_type_id,5130,63168,850,true,0.477045,0.522955,0.066767,0.075674,diagnostic only; no threshold or gate was trained
+ALL,all,beneficial_vs_non_beneficial,trigger benefit precision pressure,obs0_cache_proxy_score,5130,63168,2,true,0.500842,0.500842,0.075229,0.075229,diagnostic only; no threshold or gate was trained
+ALL,all,harmful_vs_safe,risk veto observability,sup_sem_support,6015,62283,1,false,0.5,0.5,0.08807,0.08807,diagnostic only; no threshold or gate was trained
+ALL,all,harmful_vs_safe,risk veto observability,sup_lidar_box_support,6015,62283,2,true,0.497599,0.502401,0.087686,0.088489,diagnostic only; no threshold or gate was trained
+ALL,all,harmful_vs_safe,risk veto observability,cam_missing_count,6015,62283,2,true,0.502401,0.502401,0.088489,0.088489,diagnostic only; no threshold or gate was trained
+ALL,all,harmful_vs_safe,risk veto observability,ctx_scene_type_id,6015,62283,850,true,0.492584,0.507416,0.081177,0.085025,diagnostic only; no threshold or gate was trained
+ALL,all,harmful_vs_safe,risk veto observability,obs0_cache_proxy_score,6015,62283,2,true,0.497599,0.502401,0.087686,0.088489,diagnostic only; no threshold or gate was trained
+ALL,all,effect_vs_no_risk,any calibration effect vs no gain,sup_sem_support,11145,57153,1,false,0.5,0.5,0.163182,0.163182,diagnostic only; no threshold or gate was trained
+ALL,all,effect_vs_no_risk,any calibration effect vs no gain,sup_lidar_box_support,11145,57153,2,true,0.499016,0.500984,0.162914,0.163459,diagnostic only; no threshold or gate was trained
+ALL,all,effect_vs_no_risk,any calibration effect vs no gain,cam_missing_count,11145,57153,2,true,0.500984,0.500984,0.163459,0.163459,diagnostic only; no threshold or gate was trained
+ALL,all,effect_vs_no_risk,any calibration effect vs no gain,ctx_scene_type_id,11145,57153,850,true,0.48396,0.51604,0.147824,0.160583,diagnostic only; no threshold or gate was trained
+ALL,all,effect_vs_no_risk,any calibration effect vs no gain,obs0_cache_proxy_score,11145,57153,2,true,0.499016,0.500984,0.162914,0.163459,diagnostic only; no threshold or gate was trained
+ALL,tr,beneficial_vs_no_risk,strict utility separability,sup_sem_support,3115,34233,1,false,0.5,0.5,0.083405,0.083405,diagnostic only; no threshold or gate was trained
+ALL,tr,beneficial_vs_no_risk,strict utility separability,sup_lidar_box_support,3115,34233,2,true,0.501089,0.501089,0.083572,0.083572,diagnostic only; no threshold or gate was trained
+ALL,tr,beneficial_vs_no_risk,strict utility separability,cam_missing_count,3115,34233,2,true,0.498911,0.501089,0.083245,0.083572,diagnostic only; no threshold or gate was trained
+ALL,tr,beneficial_vs_no_risk,strict utility separability,ctx_scene_type_id,3115,34233,510,true,0.481473,0.518527,0.074876,0.083173,diagnostic only; no threshold or gate was trained
+ALL,tr,beneficial_vs_no_risk,strict utility separability,obs0_cache_proxy_score,3115,34233,2,true,0.501089,0.501089,0.083572,0.083572,diagnostic only; no threshold or gate was trained
+ALL,tr,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_sem_support,3115,37931,1,false,0.5,0.5,0.07589,0.07589,diagnostic only; no threshold or gate was trained
+ALL,tr,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_lidar_box_support,3115,37931,2,true,0.501232,0.501232,0.076064,0.076064,diagnostic only; no threshold or gate was trained
+ALL,tr,beneficial_vs_non_beneficial,trigger benefit precision pressure,cam_missing_count,3115,37931,2,true,0.498768,0.501232,0.075725,0.076064,diagnostic only; no threshold or gate was trained
+ALL,tr,beneficial_vs_non_beneficial,trigger benefit precision pressure,ctx_scene_type_id,3115,37931,510,true,0.482692,0.517308,0.06848,0.075712,diagnostic only; no threshold or gate was trained
+ALL,tr,beneficial_vs_non_beneficial,trigger benefit precision pressure,obs0_cache_proxy_score,3115,37931,2,true,0.501232,0.501232,0.076064,0.076064,diagnostic only; no threshold or gate was trained
+ALL,tr,harmful_vs_safe,risk veto observability,sup_sem_support,3698,37348,1,false,0.5,0.5,0.090094,0.090094,diagnostic only; no threshold or gate was trained
+ALL,tr,harmful_vs_safe,risk veto observability,sup_lidar_box_support,3698,37348,2,true,0.498439,0.501561,0.089839,0.090364,diagnostic only; no threshold or gate was trained
+ALL,tr,harmful_vs_safe,risk veto observability,cam_missing_count,3698,37348,2,true,0.501561,0.501561,0.090364,0.090364,diagnostic only; no threshold or gate was trained
+ALL,tr,harmful_vs_safe,risk veto observability,ctx_scene_type_id,3698,37348,510,true,0.488275,0.511725,0.082965,0.089209,diagnostic only; no threshold or gate was trained
+ALL,tr,harmful_vs_safe,risk veto observability,obs0_cache_proxy_score,3698,37348,2,true,0.498439,0.501561,0.089839,0.090364,diagnostic only; no threshold or gate was trained
+ALL,tr,effect_vs_no_risk,any calibration effect vs no gain,sup_sem_support,6813,34233,1,false,0.5,0.5,0.165985,0.165985,diagnostic only; no threshold or gate was trained
+ALL,tr,effect_vs_no_risk,any calibration effect vs no gain,sup_lidar_box_support,6813,34233,2,true,0.4997,0.5003,0.165901,0.166068,diagnostic only; no threshold or gate was trained
+ALL,tr,effect_vs_no_risk,any calibration effect vs no gain,cam_missing_count,6813,34233,2,true,0.5003,0.5003,0.166068,0.166068,diagnostic only; no threshold or gate was trained
+ALL,tr,effect_vs_no_risk,any calibration effect vs no gain,ctx_scene_type_id,6813,34233,510,true,0.484288,0.515712,0.151296,0.164805,diagnostic only; no threshold or gate was trained
+ALL,tr,effect_vs_no_risk,any calibration effect vs no gain,obs0_cache_proxy_score,6813,34233,2,true,0.4997,0.5003,0.165901,0.166068,diagnostic only; no threshold or gate was trained
+ALL,dev,beneficial_vs_no_risk,strict utility separability,sup_sem_support,975,11475,1,false,0.5,0.5,0.078313,0.078313,diagnostic only; no threshold or gate was trained
+ALL,dev,beneficial_vs_no_risk,strict utility separability,sup_lidar_box_support,975,11475,2,true,0.496326,0.503674,0.077787,0.078916,diagnostic only; no threshold or gate was trained
+ALL,dev,beneficial_vs_no_risk,strict utility separability,cam_missing_count,975,11475,2,true,0.503674,0.503674,0.078916,0.078916,diagnostic only; no threshold or gate was trained
+ALL,dev,beneficial_vs_no_risk,strict utility separability,ctx_scene_type_id,975,11475,170,true,0.475469,0.524531,0.069689,0.078792,diagnostic only; no threshold or gate was trained
+ALL,dev,beneficial_vs_no_risk,strict utility separability,obs0_cache_proxy_score,975,11475,2,true,0.496326,0.503674,0.077787,0.078916,diagnostic only; no threshold or gate was trained
+ALL,dev,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_sem_support,975,12657,1,false,0.5,0.5,0.071523,0.071523,diagnostic only; no threshold or gate was trained
+ALL,dev,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_lidar_box_support,975,12657,2,true,0.496643,0.503357,0.07108,0.072024,diagnostic only; no threshold or gate was trained
+ALL,dev,beneficial_vs_non_beneficial,trigger benefit precision pressure,cam_missing_count,975,12657,2,true,0.503357,0.503357,0.072024,0.072024,diagnostic only; no threshold or gate was trained
+ALL,dev,beneficial_vs_non_beneficial,trigger benefit precision pressure,ctx_scene_type_id,975,12657,170,true,0.473912,0.526088,0.063619,0.072644,diagnostic only; no threshold or gate was trained
+ALL,dev,beneficial_vs_non_beneficial,trigger benefit precision pressure,obs0_cache_proxy_score,975,12657,2,true,0.496643,0.503357,0.07108,0.072024,diagnostic only; no threshold or gate was trained
+ALL,dev,harmful_vs_safe,risk veto observability,sup_sem_support,1182,12450,1,false,0.5,0.5,0.086708,0.086708,diagnostic only; no threshold or gate was trained
+ALL,dev,harmful_vs_safe,risk veto observability,sup_lidar_box_support,1182,12450,2,true,0.4969,0.5031,0.08622,0.087254,diagnostic only; no threshold or gate was trained
+ALL,dev,harmful_vs_safe,risk veto observability,cam_missing_count,1182,12450,2,true,0.5031,0.5031,0.087254,0.087254,diagnostic only; no threshold or gate was trained
+ALL,dev,harmful_vs_safe,risk veto observability,ctx_scene_type_id,1182,12450,170,true,0.514033,0.514033,0.083282,0.083282,diagnostic only; no threshold or gate was trained
+ALL,dev,harmful_vs_safe,risk veto observability,obs0_cache_proxy_score,1182,12450,2,true,0.4969,0.5031,0.08622,0.087254,diagnostic only; no threshold or gate was trained
+ALL,dev,effect_vs_no_risk,any calibration effect vs no gain,sup_sem_support,2157,11475,1,false,0.5,0.5,0.158231,0.158231,diagnostic only; no threshold or gate was trained
+ALL,dev,effect_vs_no_risk,any calibration effect vs no gain,sup_lidar_box_support,2157,11475,2,true,0.496483,0.503517,0.1573,0.159278,diagnostic only; no threshold or gate was trained
+ALL,dev,effect_vs_no_risk,any calibration effect vs no gain,cam_missing_count,2157,11475,2,true,0.503517,0.503517,0.159278,0.159278,diagnostic only; no threshold or gate was trained
+ALL,dev,effect_vs_no_risk,any calibration effect vs no gain,ctx_scene_type_id,2157,11475,170,true,0.495336,0.504664,0.146525,0.150751,diagnostic only; no threshold or gate was trained
+ALL,dev,effect_vs_no_risk,any calibration effect vs no gain,obs0_cache_proxy_score,2157,11475,2,true,0.496483,0.503517,0.1573,0.159278,diagnostic only; no threshold or gate was trained
+ALL,te,beneficial_vs_no_risk,strict utility separability,sup_sem_support,1040,11445,1,false,0.5,0.5,0.0833,0.0833,diagnostic only; no threshold or gate was trained
+ALL,te,beneficial_vs_no_risk,strict utility separability,sup_lidar_box_support,1040,11445,2,true,0.503267,0.503267,0.083802,0.083802,diagnostic only; no threshold or gate was trained
+ALL,te,beneficial_vs_no_risk,strict utility separability,cam_missing_count,1040,11445,2,true,0.496733,0.503267,0.082861,0.083802,diagnostic only; no threshold or gate was trained
+ALL,te,beneficial_vs_no_risk,strict utility separability,ctx_scene_type_id,1040,11445,170,true,0.464631,0.535369,0.072443,0.086613,diagnostic only; no threshold or gate was trained
+ALL,te,beneficial_vs_no_risk,strict utility separability,obs0_cache_proxy_score,1040,11445,2,true,0.503267,0.503267,0.083802,0.083802,diagnostic only; no threshold or gate was trained
+ALL,te,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_sem_support,1040,12580,1,false,0.5,0.5,0.076358,0.076358,diagnostic only; no threshold or gate was trained
+ALL,te,beneficial_vs_non_beneficial,trigger benefit precision pressure,sup_lidar_box_support,1040,12580,2,true,0.50364,0.50364,0.076875,0.076875,diagnostic only; no threshold or gate was trained
+ALL,te,beneficial_vs_non_beneficial,trigger benefit precision pressure,cam_missing_count,1040,12580,2,true,0.49636,0.50364,0.075913,0.076875,diagnostic only; no threshold or gate was trained
+ALL,te,beneficial_vs_non_beneficial,trigger benefit precision pressure,ctx_scene_type_id,1040,12580,170,true,0.46617,0.53383,0.066722,0.079424,diagnostic only; no threshold or gate was trained
+ALL,te,beneficial_vs_non_beneficial,trigger benefit precision pressure,obs0_cache_proxy_score,1040,12580,2,true,0.50364,0.50364,0.076875,0.076875,diagnostic only; no threshold or gate was trained
+ALL,te,harmful_vs_safe,risk veto observability,sup_sem_support,1135,12485,1,false,0.5,0.5,0.083333,0.083333,diagnostic only; no threshold or gate was trained
+ALL,te,harmful_vs_safe,risk veto observability,sup_lidar_box_support,1135,12485,2,true,0.495595,0.504405,0.082666,0.084113,diagnostic only; no threshold or gate was trained
+ALL,te,harmful_vs_safe,risk veto observability,cam_missing_count,1135,12485,2,true,0.504405,0.504405,0.084113,0.084113,diagnostic only; no threshold or gate was trained
+ALL,te,harmful_vs_safe,risk veto observability,ctx_scene_type_id,1135,12485,170,true,0.4831,0.5169,0.075102,0.082778,diagnostic only; no threshold or gate was trained
+ALL,te,harmful_vs_safe,risk veto observability,obs0_cache_proxy_score,1135,12485,2,true,0.495595,0.504405,0.082666,0.084113,diagnostic only; no threshold or gate was trained
+ALL,te,effect_vs_no_risk,any calibration effect vs no gain,sup_sem_support,2175,11445,1,false,0.5,0.5,0.159692,0.159692,diagnostic only; no threshold or gate was trained
+ALL,te,effect_vs_no_risk,any calibration effect vs no gain,sup_lidar_box_support,2175,11445,2,true,0.499405,0.500595,0.159532,0.159854,diagnostic only; no threshold or gate was trained
+ALL,te,effect_vs_no_risk,any calibration effect vs no gain,cam_missing_count,2175,11445,2,true,0.500595,0.500595,0.159854,0.159854,diagnostic only; no threshold or gate was trained
+ALL,te,effect_vs_no_risk,any calibration effect vs no gain,ctx_scene_type_id,2175,11445,170,true,0.472599,0.527401,0.141646,0.161922,diagnostic only; no threshold or gate was trained
+ALL,te,effect_vs_no_risk,any calibration effect vs no gain,obs0_cache_proxy_score,2175,11445,2,true,0.499405,0.500595,0.159532,0.159854,diagnostic only; no threshold or gate was trained

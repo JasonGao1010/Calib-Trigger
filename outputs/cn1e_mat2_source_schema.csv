@@ -1,0 +1,8 @@
+source,field,pre_calib,gt_free,executable,group,leakage_risk
+outputs/cn1e_evid_plus_table.csv,geo_projection_valid_ratio_mean,true,true,true,geo,low
+outputs/cn1e_evid_plus_table.csv,sup_current_support_fraction_mean,true,true,true,sup,low
+outputs/cn1e_evid_plus_table.csv,unc_confidence_gap_mean,true,true,true,unc,low
+outputs/cn1e_evid_plus_table.csv,cam_available_camera_count,true,true,true,cam,low
+outputs/cn1e_evid_plus_table.csv,nil_low_anomaly_agreement,true,true,true,nil,low
+outputs/raw_proj_sample.csv,raw_projection_edge_summary,true,true,true,geo,low
+outputs/raw2_det_report.json,current_t0_detector_prediction_cache_found,true,true,false,det,blocked

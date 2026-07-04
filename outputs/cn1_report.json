@@ -1,0 +1,18 @@
+{
+  "schema_version": "calibneed.cn1.evidence_contract.v2",
+  "ready": true,
+  "sample_rows": 34149,
+  "label_rows": 68298,
+  "split_rows": 34149,
+  "cost_rows": 2,
+  "availability_rows": 58,
+  "split_counts": {
+    "dev": 6816,
+    "te": 6810,
+    "tr": 20523
+  },
+  "blocking_leakage_count": 0,
+  "feature_available": false,
+  "trigger_training_started": false,
+  "threshold_selected": false
+}
