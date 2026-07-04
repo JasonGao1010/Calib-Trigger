@@ -457,7 +457,12 @@ severe & $(0.5, 1.0]$ & $(10, 20]$ \\
 
 \begin{itemize}
   \item \textbf{扰动对象}：所有 6 个相机的外参（sensor2lidar transformation）各自独立施加扰动。每个相机有自己独立的 $\delta_i$，不同相机之间不共享扰动。主线实验采用 per-camera independent perturbation：每个相机独立采样 $\delta$。
-  \item \textbf{后端输出范围}：标定后端对每个相机输出各自的修正外参 $T_i^b$。标签在 per-camera 级别生成，然后聚合为 sample 级标签（取 6 相机中多数票或最差情况，具体聚合规则在 LabelGen 实现中确定并在 manifest 中记录）。若某后端仅支持 rig-level 输出（单一共享修正），则仅对单个主要相机（FRONT）施加独立扰动，其余相机扰动设为与该相机相同。
+  \item \textbf{主线相机范围}：主线实验采用方案 A（单相机主线）：仅对 FRONT camera 施加独立扰动，标定后端输出 FRONT camera 的修正外参。标签在 per-camera 级别直接使用 FRONT 的标签作为 sample 级标签，无需聚合。6 相机全量实验作为扩展（方案 B），仅在主线成功且资源允许时执行。
+  \item \textbf{Sample-level 标签聚合规则（方案 B 或多相机扩展时）}：若使用多相机独立扰动，per-camera 标签聚合为 sample 标签的规则固定为 utility-sum：
+  \[
+  U_{\text{sample}} = \sum_{c \in \text{cameras}} \big[ \mathbb{1}(y_c = +) - \lambda_h \mathbb{1}(y_c = -) - \lambda_w \mathbb{1}(y_c = 0) - \lambda_u \mathbb{1}(y_c = U) \big]
+  \]
+  其中 $\lambda_u = 0.5$（unknown 惩罚权重）。$U_{\text{sample}} > 0 \rightarrow +$，$U_{\text{sample}} < -\tau_{\text{harm}} \rightarrow -$，$|U_{\text{sample}}| \le \tau_{\text{harm}}$ 且各相机多数为 $0 \rightarrow 0$，其余 $\rightarrow U$。此规则在协议中固定，不留给实现阶段决定。
   \item \textbf{坐标系}：$\delta$ 定义在 camera 坐标系下。旋转绕 camera 的 x/y/z 轴（x 向右、y 向下、z 向前，与 nuScenes 一致），平移沿 camera 坐标系各轴。
   \item \textbf{变换约定}：本项目采用列向量约定，$T_{\text{cam}\to\text{lidar}}$ 表示从 camera 坐标系到 LiDAR 坐标系的刚性变换（即对 camera 坐标系下的点 $p_C$，其在 LiDAR 坐标系下的坐标为 $p_L = T_{\text{cam}\to\text{lidar}} \cdot p_C$）。nuScenes 的 \texttt{sensor2lidar} 即为 $T_{\text{cam}\to\text{lidar}}$。
   \item \textbf{合成方式}：$\delta_i$ 是 camera 坐标系下的扰动变换。先在 camera 坐标系施加扰动，再变换到 LiDAR 坐标系。因此：
@@ -705,7 +710,7 @@ Wilcoxon signed-rank test 的优势：不假设数据服从正态分布，对 pe
 \begin{enumerate}
   \item 成对 GT 数量 $\ge 5$ 且至少 2/3 检验 $p < 0.05$ 且所有显著检验的方向一致为改善 $\rightarrow$ \textbf{beneficial (+)}。
   \item 成对 GT 数量 $\ge 5$ 且至少 2/3 检验 $p < 0.05$ 且所有显著检验的方向一致为恶化 $\rightarrow$ \textbf{harmful (-)}。
-  \item 成对 GT 数量 $\ge 5$，且 Wilcoxon 检验的效应量 $|\text{Cliff's delta}| < 0.1$（ATE 和 IoU 两个检验均接近零）$\rightarrow$ \textbf{no-risk (0)}。要求统计效力充足且效应量确实接近零，即"有把握说基本没区别"。
+  \item 成对 GT 数量 $\ge 5$，且 ATE 和 IoU 的效应量 $|\text{Cliff's delta}| < 0.1$（均接近零），同时 miss-rate 变化幅度低于 5 个百分点 $\rightarrow$ \textbf{no-observed-effect (0)}。此标签语义为"观测到的影响小到可以忽略"，不等价于严格证明"无影响"。等价性证据强度记录为 \texttt{equivalence\_strength}。
   \item 成对 GT 数量 $\ge 5$，但 2+ 检验显著而方向矛盾（如 ATE 改善但 IoU 恶化）$\rightarrow$ \textbf{unknown (U)}。
   \item 成对 GT 数量 $< 5$ $\rightarrow$ \textbf{unknown (U)}。统计效力过低，不可判定。
   \item 0 或 1 个检验显著，且效应量在 $[0.1, 0.3]$ 之间（有微弱信号但不够显著）$\rightarrow$ \textbf{unknown (U)}。
@@ -825,9 +830,17 @@ out/evid/c.csv
 
 后续若得到稳定 runtime，可以替换 proxy cost，但必须在 report 中记录替换规则。
 
+成本拆分为三级：
+
+\begin{itemize}
+  \item $\Cost_{\mathrm{calib}}$：标定后端运行成本（$c_{\mathrm{BEV}}$, $c_{\mathrm{I2P}}$）。
+  \item $\Cost_{\mathrm{evid}}$：证据提取成本。默认假设 $\text{DET}_A$ 输出 $D_i^0$ 是感知模块正常运行的产物（\textbf{$D_i^0$ is assumed available from the normal perception stack}），因此 $\Cost_{\mathrm{evid}} \approx 0$。若某些证据组（如 edge alignment、temporal features）需要额外计算，必须在 manifest 中记录额外成本并纳入 $\Cost_{\mathrm{evid}}$。
+  \item $\Cost_{\mathrm{total}} = \Cost_{\mathrm{calib}} + \Cost_{\mathrm{evid}}$。
+\end{itemize}
+
 论文中的 cost 报告分两级：
 \begin{itemize}
-  \item 实验阶段允许 proxy cost（$c=1$），用于验证排序能力。此时 BPC 解释为"under equal trigger budget"，论文用语为 \textbf{benefit-per-trigger}。
+  \item 实验阶段允许 proxy cost（$c_{\mathrm{BEV}} = c_{\mathrm{I2P}} = 1$），用于验证排序能力。此时 BPC 解释为 \textbf{benefit-per-trigger}。
   \item 论文主表必须至少补一种真实成本近似（mean latency、GPU memory、失败率或后端调用次数）。替换后 BPC 方可称为 \textbf{compute-aware}。若确无 runtime 数据，claim 降级为"under proxy cost"并明确讨论局限性。
 \end{itemize}
 
