@@ -724,8 +724,8 @@ Wilcoxon signed-rank test 的优势：不假设数据服从正态分布，对 pe
 \midrule
 + & 有把握说标定改善了检测 & 正常训练 benefit head \\
 - & 有把握说标定恶化了检测 & 正常训练 harm head \\
-0 & 有把握说标定基本无影响 & 正常训练 waste head \\
-U & 信息不足以判定 & 不参与 Gate 训练，或在 loss 中权重置零，或在论文中单独报告 \\
+0 & no-observed-effect：有把握说标定影响小到可忽略 & 正常训练 waste head \\
+U & 信息不足以判定 & 权重为 0，不参与 Gate 训练。触发 U 时在 Eval 中报告 UR \\
 \bottomrule
 \end{longtable}
 
@@ -1873,20 +1873,20 @@ Rescue-first 要求：
 
 目标：训练 \Need{} trigger。
 
-推荐三头模型：
+推荐四头模型：
 
 \[
-s_i=f_s(x_i), \qquad r_i=f_r(x_i), \qquad w_i=f_w(x_i).
+s_i=f_s(x_i), \qquad r_i=f_r(x_i), \qquad w_i=f_w(x_i), \qquad u_i=f_u(x_i).
 \]
 
-其中 \(s_i\) 是 benefit score，\(r_i\) 是 risk score，\(w_i\) 是 waste score。
+其中 \(s_i\) 是 benefit score，\(r_i\) 是 risk score，\(w_i\) 是 waste score，\(u_i\) 是 unknown-risk score。
 
-主决策：
+主决策（第四头阻止在低信息量样本上触发）：
 
 \[
 a_i =
 \mathbb{1}
-[s_i \ge \tau_s \wedge r_i \le \tau_r \wedge w_i \le \tau_w].
+[s_i \ge \tau_s \wedge r_i \le \tau_r \wedge w_i \le \tau_w \wedge u_i \le \tau_u].
 \]
 
 简化决策可作为 ablation：
@@ -1911,21 +1911,22 @@ a_i =
 \begin{itemize}
   \item $s$ head：预测样本是否 beneficial。监督信号 $y_i^b = + \rightarrow 1$，其余 $\rightarrow 0$。
   \item $r$ head：预测样本是否 harmful。监督信号 $y_i^b = - \rightarrow 1$，其余 $\rightarrow 0$。
-  \item $w$ head：预测样本是否 no-risk。监督信号 $y_i^b = 0 \rightarrow 1$，其余 $\rightarrow 0$。
-  \item 三个 head 共享输入 $x_i$ 和底层特征提取器，各自独立输出。
-  \item 每个 head 使用 binary cross-entropy loss，总 loss 为三 loss 之和。
-  \item 标签为 $U$ 的样本不参与训练（权重为 0），但在 Eval 阶段需单独报告其数量和分布。
-  \item 标签置信度 $c_i^{\text{label}}$ 作为样本权重：$c_i^{\text{label}} \ge 0.67$ 的样本权重为 1，$c_i^{\text{label}} < 0.67$ 的样本权重为 0.5。$U$ 标签样本的 confidence 固定为 0，权重为 0。
+  \item $w$ head：预测样本是否 no-observed-effect。监督信号 $y_i^b = 0 \rightarrow 1$，其余 $\rightarrow 0$。
+  \item $u$ head：预测样本是否 unknown（$U$）。监督信号 $y_i^b = U \rightarrow 1$，其余 $\rightarrow 0$。
+  \item 四个 head 共享输入 $x_i$ 和底层特征提取器，各自独立输出。
+  \item 每个 head 使用 binary cross-entropy loss，总 loss 为四 loss 之和。
+  \item 标签为 $U$ 的样本在 $s, r, w$ head 中权重为 0，仅在 $u$ head 中正常参与训练（作为正例）。
+  \item 标签置信度 $c_i^{\text{label}}$ 作为样本权重：$c_i^{\text{label}} \ge 0.67$ 的样本权重为 1，$c_i^{\text{label}} < 0.67$ 的样本权重为 0.5。$U$ 标签样本的 confidence 固定为 0。
 \end{itemize}
 
 阈值搜索（在 $D_{\mathrm{dev}}$ 上）：
 
 \begin{itemize}
-  \item 三维 grid search，每维搜索范围 $[0.1, 0.9]$，步长 0.1，约 729 组组合。
+  \item 四维 grid search，每维搜索范围 $[0.1, 0.9]$，步长 0.1。$\tau_u$ 粗搜后精细调整。
   \item 优化目标：$\BPC$。
-  \item 约束：$\HR \le \HR_{\mathrm{All}}$ 且 $n_{\mathrm{trig}} \ge 0.05 \cdot N$。
-  \item 若约束无法同时满足，优先保证 HR 约束，放宽 trigger 数量下限。
-  \item 搜索到的 $\tau_s, \tau_r, \tau_w$ 在 test 上冻结，不再调整。
+  \item 约束：$\HR \le \HR_{\mathrm{All}}$，$\WR \le \WR_{\mathrm{All}}$，$\UR \le \UR_{\mathrm{All}}$，且 $n_{\mathrm{trig}} \ge 0.05 \cdot N$。
+  \item 若约束无法同时满足，优先级：$\HR$ > $\UR$ > $\WR$ > $n_{\mathrm{trig}}$。
+  \item 搜索到的 $\tau_s, \tau_r, \tau_w, \tau_u$ 在 test 上冻结，不再调整。
 \end{itemize}
 
 模型顺序：
