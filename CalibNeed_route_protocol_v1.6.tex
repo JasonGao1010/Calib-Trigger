@@ -342,7 +342,7 @@ out/abl/main.csv
 
 标签短名：
 \[
-y_i^b \in \{+, -, 0\},
+y_i^b \in \{+, -, 0, U\},
 \]
 其中 \(+\) 表示 beneficial，\(-\) 表示 harmful，\(0\) 表示 no-risk，\(U\) 表示 unknown（统计效力不足以判定）。
 
@@ -408,7 +408,7 @@ y_i^b = h(T_i^0, T_i^b, GT_i),
 \begin{itemize}
   \item 冻结检测器在不同外参下的 per-box 信号提取。
   \item 多指标配对统计检验（ATE Wilcoxon、IoU Wilcoxon、漏检率 McNemar）。
-  \item 三检验 2/3 一致规则判定 beneficial / harmful / no-risk。
+  \item 三检验 2/3 一致规则判定 beneficial / harmful / no-risk / unknown（详见第 5.2 节子阶段 E）。
   \item 每个标签携带置信度与效应量。
 \end{itemize}
 
@@ -745,7 +745,7 @@ U & 信息不足以判定 & 不参与 Gate 训练，或在 loss 中权重置零�
 
 \begin{enumerate}
   \item 标签分布审计：总体、分后端、分条件的四标签比例（含 $U$）。
-  \item 统计效力审计：按成对 GT 数量分组看标签分布，验证"成对 GT 少的样本 no-risk 比例更高"的预期。
+  \item 统计效力审计：按成对 GT 数量分组看标签分布，验证"成对 GT 少的样本 U 比例更高"的预期。
   \item 阈值敏感性审计：$p$ 值阈值变动 $\pm 0.02$ 时的标签翻转率。
   \item 合理性检查：投影异常样本中 beneficial 比例是否高于整体。
   \item 跨后端一致性：BEV 和 I2P 标签的 Cohen's $\kappa$。
@@ -1501,7 +1501,7 @@ Rescue-first 要求：
   \item 标定后端全量运行，产生 $T_i^b$（子阶段 B）。
   \item Per-box 信号提取：分别用 $T_i^0$ 和 $T_i^b$ 跑 $\text{DET}_A$，提取匹配对的 ATE、IoU、Confidence（子阶段 C）。
   \item 多指标统计检验：ATE Wilcoxon 检验、IoU Wilcoxon 检验、漏检率 McNemar 检验（子阶段 D）。
-  \item 标签分配：2/3 检验显著且方向一致 → beneficial/harmful，其余 → no-risk（子阶段 E）。
+  \item 标签分配：按子阶段 E 的四类规则判定 beneficial / harmful / no-risk / unknown。
   \item 标签置信度与效应量记录（子阶段 F）。
   \item 标签审计七项全部通过（见 5.2 节标签审计清单）。
 \end{enumerate}
