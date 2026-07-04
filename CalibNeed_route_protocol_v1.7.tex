@@ -708,13 +708,15 @@ Wilcoxon signed-rank test 的优势：不假设数据服从正态分布，对 pe
 \subsubsection{子阶段 E：标签分配规则}
 
 \begin{enumerate}
-  \item 成对 GT 数量 $\ge 5$ 且至少 2/3 检验 $p < 0.05$ 且所有显著检验的方向一致为改善 $\rightarrow$ \textbf{beneficial (+)}。
-  \item 成对 GT 数量 $\ge 5$ 且至少 2/3 检验 $p < 0.05$ 且所有显著检验的方向一致为恶化 $\rightarrow$ \textbf{harmful (-)}。
-  \item 成对 GT 数量 $\ge 5$，且 ATE 和 IoU 的效应量 $|\text{Cliff's delta}| < 0.1$（均接近零），同时 miss-rate 变化幅度低于 5 个百分点 $\rightarrow$ \textbf{no-observed-effect (0)}。此标签语义为"观测到的影响小到可以忽略"，不等价于严格证明"无影响"。等价性证据强度记录为 \texttt{equivalence\_strength}。
-  \item 成对 GT 数量 $\ge 5$，但 2+ 检验显著而方向矛盾（如 ATE 改善但 IoU 恶化）$\rightarrow$ \textbf{unknown (U)}。
+  \item 成对 GT 数量 $\ge 5$，且至少 2/3 检验 $p < 0.05$，且所有显著检验的方向一致为改善 $\rightarrow$ \textbf{beneficial (+)}。$5 \le$ paired\_gt $< 10$ 的标签附加 low-confidence 标记。
+  \item 成对 GT 数量 $\ge 5$，且至少 2/3 检验 $p < 0.05$，且所有显著检验的方向一致为恶化 $\rightarrow$ \textbf{harmful (-)}。同上 low-confidence 规则。
+  \item 成对 GT 数量 $\ge 5$，且 ATE 和 IoU 的效应量 $|\text{Cliff's delta}| < 0.1$（均接近零），同时 miss-rate 变化幅度低于 5 个百分点 $\rightarrow$ \textbf{no-observed-effect (0)}。等价性证据强度记录为 \texttt{equivalence\_strength}。$5 \le$ paired\_gt $< 10$ 附加 low-confidence 标记。
+  \item 成对 GT 数量 $\ge 5$，但 2+ 检验显著而方向矛盾（如 ATE 改善但 IoU 恶化）$\rightarrow$ \textbf{unknown (U)}。同时记录 per-metric 的 $\Delta$ATE、$\Delta$IoU、$\Delta$miss，供后续 utility-label ablation。
   \item 成对 GT 数量 $< 5$ $\rightarrow$ \textbf{unknown (U)}。统计效力过低，不可判定。
   \item 0 或 1 个检验显著，且效应量在 $[0.1, 0.3]$ 之间（有微弱信号但不够显著）$\rightarrow$ \textbf{unknown (U)}。
 \end{enumerate}
+
+标签生成中的多重检验说明：每个样本进行 3 项统计检验，全数据集约 $3.4 \times 10^4$ 个样本。不作为论文最终显著性检验，但标签翻转风险存在。标签审计中报告 $p$ 值阈值 sensitivity（$\pm 0.02$）和 effect-size-only label ablation。
 
 四类标签的语义区分：
 
@@ -1383,12 +1385,14 @@ B(\pi,b)
 -
 \lambda_w W(\pi,b)
 -
+\lambda_u \cdot \mathrm{UnknownTrig}(\pi,b)
+-
 \lambda_c \Cost(\pi,b).
 \]
 
 默认起点：
 \[
-\lambda_h = 1.0,\qquad \lambda_w = 0.3,\qquad \lambda_c = 0.1.
+\lambda_h = 1.0,\qquad \lambda_w = 0.3,\qquad \lambda_u = 0.5,\qquad \lambda_c = 0.1.
 \]
 
 $U$ 只作为分析指标，不替代主表原始计数，避免结果依赖可调权重。$\lambda$ 的默认值含义：一个 harmful 调用等价于抵消一个 beneficial 调用（$\lambda_h=1$）；三个 waste 调用等价于抵消一个 beneficial 调用（$\lambda_w=0.3$）；十个单位的计算成本等价于抵消一个 beneficial 调用（$\lambda_c=0.1$）。论文中需报告 $\lambda$ sensitivity analysis，展示不同 $\lambda$ 设置下的 $U$ 稳定性，而非仅报告默认值下的一次结果。
@@ -1756,7 +1760,7 @@ Need_i^b = \mathbb{1}[u_i^b>0].
   \item feature-family table（含静态 family 与时序 family 分列）；
   \item condition table（天气、道路类型、交通密度、昼夜、自车运动状态）；
   \item temporal ablation table（静态特征 only vs 静态+时序 vs 时序 only 的 AUC/AP 对比）；
-  \item label noise ceiling（$\text{DET}_A$ 自身特征预测其产生标签的 AUC）：若此 AUC 也低，说明标签自身噪声大而非证据不足；
+  \item label predictability probe（$\text{DET}_A$ 自身特征预测其产生标签的 AUC）：若 probe 低，说明当前标签在当前证据集合下可预测性有限，原因可能是标签噪声、backend 不稳定或 evidence 不足；
   \item case panel。
 \end{itemize}
 
@@ -1791,7 +1795,7 @@ out/obs/audit.md
 Rescue-first 要求：
 
 \begin{itemize}
-  \item 若 AUC 弱，先检查 label noise ceiling：若 $\text{DET}_A$ 自身特征也预测不准标签，标签噪声是主因，回到 LabelGen 修复；若 $\text{DET}_A$ 能预测但在线证据不能，证据不足是主因。
+  \item 若 AUC 弱，先检查 label predictability probe：若 $\text{DET}_A$ 自身特征也预测不准标签，标签可预测性低是主因（标签噪声 / backend 不稳定 / evidence 不足），回到 LabelGen 分析；若 $\text{DET}_A$ 能预测但在线证据不能，说明在线证据不足。
   \item 若 benefit 信号弱，检查 label 定义、backend-specific 差异和 no-risk 混入。
   \item 若 risk 高，优先补 risk head、uncertainty、temporal persistence。
   \item 若 waste 高，优先补 nil evidence、stable support 和 low anomaly features。
