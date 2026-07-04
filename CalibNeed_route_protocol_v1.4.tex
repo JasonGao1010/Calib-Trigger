@@ -1436,6 +1436,57 @@ Rescue-first 要求：
 out/evid/x.csv
 out/evid/q.csv
 out/evid/c.csv
+out/evid/reg.csv
+out/evid/leak.csv
+out/evid/rep.json
+out/evid/audit.md
+-- 时序证据 --
+out/evid/tmp_drift.csv
+out/evid/tmp_trend.csv
+out/evid/tmp_spike.csv
+out/evid/tmp_window_stat.csv
+-- 跨维度证据 --
+out/evid/cross_overlap.csv
+out/evid/cross_calib.csv
+out/evid/cross_lidar_spatial.csv
+-- 场景上下文 --
+out/evid/ctx_scene_label.csv
+-- 时序泄漏审计 --
+out/evid/leak_temporal.csv
+\end{lstlisting}
+
+注意：标签表统一存储在 \texttt{out/labelgen/labels.csv}（由 Evid-A 生成），\texttt{out/evid/} 目录不存放独立标签文件。
+
+通过线：
+
+\begin{itemize}
+  \item \texttt{x.csv} 非空。
+  \item 每行唯一 sample。
+  \item online feature 与 offline label 分表。
+  \item split 无 scene overlap。
+  \item 八个静态证据组均至少有 3 个已物化的 executable 特征。
+  \item tmp 组至少物化了 drift、trend、spike、window\_std 四类各 2 个以上特征。
+  \item 跨维度交叉证据至少物化了 overlap\_consistency 和 calib\_param 各 1 个特征。
+  \item Ego-motion 特征已从 raw\_pose.csv 物化。
+  \item 场景上下文标签已提取并可用于分层分析。
+  \item 每个 feature 有来源和时间边界。
+  \item 时序特征的 window\_past\_only 约束在 \texttt{leak\_temporal.csv} 中逐条审计通过。
+  \item \(|F_{\mathrm{ban}} \cap F_{\mathrm{evid}}|=0\)。
+  \item 不训练模型。
+  \item 不选阈值。
+  \item 不报方法成功。
+\end{itemize}
+
+Rescue-first 要求：
+
+\begin{itemize}
+  \item 若 evidence 弱，按维度逐一排查：静态 → 时序 → 跨维度 → 上下文，优先补缺失维度而不是降低目标。
+  \item 若某个证据组特征不足 3 个，检查该组是否已从能用的所有数据源（per-camera、per-sample、跨相机）提取。
+  \item 若 tmp 特征构造困难，先确保至少 geo\_drift 和 edge\_align\_drift 两类核心漂移特征可用。
+  \item 若 ego-motion 数据不可读，从 raw\_pose.csv 重新确认数据完整性，不跳过。
+  \item 若 label 分布极不平衡，先做 backend-specific 和 condition-specific 分析。
+  \item 若 feature source 不清楚，先补 registry，不进入 Obs。
+\end{itemize}
 
 \subsection{Det：检测缓存}
 
@@ -1492,22 +1543,11 @@ device
 inference_code_commit
 \end{lstlisting}
 
-最低 feature：
-
-\begin{lstlisting}
-det_box_count
-det_score_mean
-det_score_std
-det_score_top1
-det_low_score_ratio
-det_class_entropy
-det_empty_frame_flag
-det_box_point_density
-det_box_projection_support
-det_edge_support
-det_high_score_low_support
-det_low_score_high_support
-\end{lstlisting}
+从 $\text{DET}_A$ 缓存构造的特征分为 det 组和 sup 组，完整列表见 §5.5。最低要求：
+\begin{itemize}
+  \item det 组至少物化：det\_box\_count, det\_score\_mean, det\_score\_std, det\_score\_top1, det\_low\_score\_ratio, det\_class\_entropy, det\_empty\_frame\_flag。
+  \item sup 组至少物化：sup\_lidar\_box\_support\_mean, sup\_high\_score\_low\_support\_ratio, sup\_low\_score\_high\_support\_ratio。
+\end{itemize}
 
 通过线：
 
@@ -2016,9 +2056,9 @@ Rescue-first 要求：
 贡献三条：
 
 \begin{enumerate}
-  \item 提出 GT-free calibration trigger 任务：判断什么时候值得运行在线外参标定。
-  \item 建立 compute-aware 评价协议和严格信息边界，避免 GT、post-calibration outcome 和 oracle leakage。
-  \item 提出 \Need{} trigger，并在条件标定实验中验证 benefit-per-cost、risk control 和 evidence contribution。
+  \item 提出 GT-free calibration trigger 任务，并建立了 calibration need 的可操作化定义——通过 per-box 多指标统计检验和 2/3 一致性规则，将"是否需要标定"转化为可量化、可审计的监督信号。
+  \item 建立 GT-free evidence 学习机制：三头 trigger（benefit / risk / waste）配合 compute-aware 评价协议，在严格信息边界下只使用标定前可见证据进行在线判断。
+  \item 通过条件标定实验、跨检测器泛化验证和多维度消融，系统性地验证了标签定义的物理意义和 evidence 的贡献。
 \end{enumerate}
 
 方法图必须体现因果顺序：
