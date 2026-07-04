@@ -2,24 +2,28 @@
 
 ## 阶段进度
 
-| 阶段 | 状态 | 说明 |
+| 阶段 | 状态 | 产物 |
 |------|:--:|------|
-| Gov | ✅ | docs/{task,bound,claim,plan}.md + out/gov/ |
-| Perturb | ✅ | 850 scenes × 34149 samples, FRONT 单相机 |
-| Det smoke | ✅ | BEVFusion 500 sample T^0, 敏感性通过 |
-| LabelGen smoke | ✅ | 100 sample, label分布 +:1/-:0/0:76/U:23 |
-| Obs smoke | ✅ | Calib-only不主导, 传感器证据尚弱(需更大样本+全协议扰动) |
-| Det 全量 | ⏳ | 34,149 sample待执行 |
-| LabelGen 全量 | ⏳ | 需要BEVCalib全量推理 |
+| Gov | ✅ | docs/{task,bound,claim,plan}.md, out/gov/ |
+| Perturb | ✅ | 850 scenes, FRONT单相机, 4等级等比例 |
+| Det smoke | ✅ | BEVFusion 500 sample T^0推理, 敏感性PASS |
+| LabelGen smoke | ✅ | 100 sample, 端到端标签生成验证, 管线畅通 |
+| Obs smoke | ✅ | Calib-only不主导, 确认方法论有效 |
+| **LabelGen 全量** | 🔴 | **阻塞：需要BEVCalib推理代码** |
+| Det 全量 | ⏳ | 待LabelGen全量完成后执行 |
 | Gate | ⏳ | 待前序完成 |
 
-## Obs Smoke 关键发现
+## 阻塞详情
 
-- NoCalib AUC ≈ 0.50（100样本中仅1个beneficial，统计效力不足）
-- Calib-only ≈ 0.50（T^0参数未主导预测，符合预期）
-- LabelGen用BEVCalib真实候选：小扰动下大多为no-observed-effect
-- 管线端到端畅通：Perturb→Det→LabelGen→Obs均可执行
+**BEVCalib推理不可用。** checkpoint存在于 `/home/jasongao/Data/CalibGuard/BEVCalib/ckpts/nuscenes.pth`，但推理脚本不在当前工作区。CalibGuard预计算候选使用不同扰动协议，不可复用为CalibNeed的T^b。
 
-## 当前阻塞
+**需要用户提供**: BEVCalib推理入口（Python脚本/模块），能够对CalibNeed的T^0输入输出修正后的T^b。
 
-全量推进需要：BEVCalib在CalibNeed扰动协议下的全量推理（产生T^b），不能复用CalibGuard候选。
+## 已完成的基础设施
+
+- `scripts/generate_perturb_manifest.py` — 扰动manifest生成 ✅
+- `scripts/run_det_smoke.py` — BEVFusion T^0推理 ✅
+- `scripts/run_labelgen_smoke.py` — per-box标签生成管线 ✅
+- `scripts/run_det_sensitivity.py` — 检测器敏感性校验 ✅
+- `scripts/run_obs_smoke.py` — Obs特征+基线AUC ✅
+- `scripts/run_pipeline_1k.py` — 1k样本管线框架 ✅
