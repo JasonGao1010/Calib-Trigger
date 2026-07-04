@@ -270,7 +270,6 @@ out/gov/rep.json
 out/gov/audit.md
 
 out/evid/x.csv
-out/evid/y.csv
 out/evid/q.csv
 out/evid/c.csv
 out/evid/reg.csv
@@ -1662,12 +1661,13 @@ out/obs/audit.md
   \item harmful 和 waste 不在高分区域异常堆积。
   \item 至少一组 raw / det / support evidence 对排序有清晰贡献。
   \item 时序特征（drift / trend / spike）至少一个 family 的 AUC 显著高于随机 baseline。
+  \item 标签审计七项（§5.2）全部通过，标签生成全链路可复现。
 \end{itemize}
 
 Rescue-first 要求：
 
 \begin{itemize}
-  \item 若 AUC 弱，先检查 bins、top-k、feature family，不只看 AUC。
+  \item 若 AUC 弱，先检查 label noise ceiling：若 $\text{DET}_A$ 自身特征也预测不准标签，标签噪声是主因，回到 LabelGen 修复；若 $\text{DET}_A$ 能预测但在线证据不能，证据不足是主因。
   \item 若 benefit 信号弱，检查 label 定义、backend-specific 差异和 no-risk 混入。
   \item 若 risk 高，优先补 risk head、uncertainty、temporal persistence。
   \item 若 waste 高，优先补 nil evidence、stable support 和 low anomaly features。
@@ -1971,10 +1971,10 @@ Rescue-first 要求：
 -sup & 跨模态支持 & 几何和感知连接变弱 \\
 -det & 检测质量 & 下游质量判断下降 \\
 -unc & 不确定性 & 不稳定样本误收增加 \\
--tmp & 时序稳定性 & 单帧噪声增加，漂移 vs 尖刺无法区分 \\
+-tmp & 时序漂移特征（drift） & 单帧噪声增加，漂移 vs 尖刺无法区分 \\
 -cam & 多相机一致性 & 单相机假阳性增加 \\
 -nil & no-need & waste 增加 \\
--temporal & 全部时序特征（drift/trend/spike/window\_stat） & BPC 下降，触发更多假阳性 \\
+-temporal-all & 全部时序特征（drift/trend/spike/window\_stat） & BPC 下降，触发更多假阳性 \\
 -risk & risk head & harm 增加 \\
 -waste & waste head & waste trigger 增加 \\
 -cost & cost penalty & BPC 下降 \\
