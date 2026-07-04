@@ -1967,18 +1967,31 @@ Rescue-first 要求：
 \toprule
 短名 & 去掉内容 & 预期影响 \\
 \midrule
--geo & 几何 & 投影异常识别下降 \\
--sup & 支持 & 几何和感知连接变弱 \\
--det & 检测 & 下游质量判断下降 \\
+-geo & 投影几何（per-camera + 聚合 + 跨相机差异） & 投影异常识别下降 \\
+-edge & 深度-边缘对齐 & 投影质量辅助判断减弱 \\
+-sup & 跨模态支持 & 几何和感知连接变弱 \\
+-det & 检测质量 & 下游质量判断下降 \\
 -unc & 不确定性 & 不稳定样本误收增加 \\
--tmp & 时序 & 单帧噪声增加 \\
--cam & 多相机 & 单相机假阳性增加 \\
+-tmp & 时序稳定性 & 单帧噪声增加，漂移 vs 尖刺无法区分 \\
+-cam & 多相机一致性 & 单相机假阳性增加 \\
 -nil & no-need & waste 增加 \\
+-temporal & 全部时序特征（drift/trend/spike/window\_stat） & BPC 下降，触发更多假阳性 \\
 -risk & risk head & harm 增加 \\
--waste & waste head & no-risk trigger 增加 \\
+-waste & waste head & waste trigger 增加 \\
 -cost & cost penalty & BPC 下降 \\
+-label-conf & 标签置信度加权 & 模型被低置信度标签干扰，BPC 可能下降 \\
 \bottomrule
 \end{longtable}
+
+跨检测器泛化验证：
+
+\begin{itemize}
+  \item 用 $\text{DET}_A$ 的标签训练完整的 Need trigger。
+  \item 使用 $\text{DET}_B$（备选检测器）重新对全部样本生成标签。
+  \item 用 $\text{DET}_B$ 的标签评估 trigger 的 BPC、BR、HR、WR。
+  \item 若跨检测器 BPC 仍然显著优于 Rand（$\ge 1.5\times$），说明 calibration need 的标签定义具有物理意义，不绑定特定检测器。
+  \item 若跨检测器 BPC 不显著，分析 $\text{DET}_A$ 和 $\text{DET}_B$ 对各类外参扰动的敏感性差异，在论文中讨论泛化边界。
+\end{itemize}
 
 失败桶：
 
