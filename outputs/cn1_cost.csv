@@ -1,3 +1,0 @@
-backend,cost,cost_type,note
-BEV,1,proxy,one BEVCalib call
-I2P,1,proxy,one I2PNet call

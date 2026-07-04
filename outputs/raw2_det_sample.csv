@@ -1,1 +1,0 @@
-sample_id,det_box_count,det_score_mean,det_score_std,det_score_top1,det_score_topk,det_low_score_ratio,det_class_entropy,det_depth_mean,det_depth_std,det_size_mean,det_size_std,det_yaw_entropy,det_spatial_entropy,det_empty_frame_flag,pre_calib,gt_free

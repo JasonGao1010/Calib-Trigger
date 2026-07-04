@@ -1,8 +1,0 @@
-group,registered,obs_plus_features,missing_or_not_used,ready_for_gate_feature_sufficiency,note
-geo,4,4,0,false,
-sup,4,4,0,false,
-det,4,0,4,false,feature group has no executable Obs+ feature in this batch
-unc,2,2,0,false,
-tmp,4,0,4,false,feature group has no executable Obs+ feature in this batch
-cam,4,4,0,false,
-nil,3,3,0,false,

@@ -1,3 +1,0 @@
-source,field,current_t0,gt_free,usable_for_detector_support,reason
-outputs/raw2_det_report.json,current_t0_detector_prediction_cache_found,true,true,false,no_current_detector_prediction_cache
-outputs/raw2_det_registry.csv,planned_detector_quality_features,true,true,false,blocked_until_prediction_cache_exists

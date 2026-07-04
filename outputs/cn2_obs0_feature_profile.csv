@@ -1,6 +1,0 @@
-feature,role,rows,non_missing,missing,unique_values,min,max,mean,std,rankable,note
-sup_sem_support,legal_cn1_feature,68298,68298,0,1,1.0,1.0,1.0,0.0,false,constant or near-constant features cannot rank samples
-sup_lidar_box_support,legal_cn1_feature,68298,68298,0,2,0.0,1.0,0.949515,0.218944,true,
-cam_missing_count,legal_cn1_feature,68298,68298,0,2,0.0,1.0,0.050485,0.218944,true,
-ctx_scene_type_id,legal_cn1_feature,68298,68298,0,850,1.0,1110.0,549.985153,324.592344,true,
-obs0_cache_proxy_score,fixed_nontrained_cache_proxy,68298,68298,0,2,0.0,2.0,1.899031,0.437889,true,

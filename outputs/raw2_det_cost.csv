@@ -1,2 +1,0 @@
-detector_name,checkpoint,input_modalities,uses_gt_at_inference,cost_layer,runtime_proxy,prediction_cache_path,note
-,,camera+lidar detector prediction cache required,false,rich,blocked_pending_frozen_detector_inference,,Raw2 did not run detector inference in this stage.

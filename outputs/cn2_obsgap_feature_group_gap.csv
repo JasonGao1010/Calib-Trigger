@@ -1,9 +1,0 @@
-group,available,missing,total,missing_rate,obs0_consequence,cn1e_evid_plus_direction
-geo,0,11,11,1.0,缺少 projection / depth / point-geometry 下限证据，无法判断当前外参状态是否几何上需要标定。,CN-1E 应优先补 GT-free projection validity、OOB、depth/foreground support 和 raw point sparsity。
-sup,2,5,7,0.714286,只有 support availability，不是 support strength；可用信号更像缓存是否存在。,CN-1E 应补 support entropy、conflict、结构/语义支持强度，而不是只记录 cache 存在。
-det,0,9,9,1.0,没有 detector-quality 或 confidence proxy，不能区分标定收益与检测置信波动。,CN-1E 应补 pre-calibration detector confidence/statistics，严禁使用 post-calibration outcome。
-unc,0,5,5,1.0,没有不确定性证据，无法审计低置信 trigger 和稳定 defer 的区别。,CN-1E 应补 GT-free score entropy、jitter、confidence-support gap。
-tmp,0,7,7,1.0,没有时间一致性证据，不能判断单帧异常还是持续性标定需求。,CN-1E 应补 adjacent-frame support drift、projection drift、temporal persistence。
-cam,1,5,6,0.833333,只有缺失计数，没有多相机支持差异或冲突模式。,CN-1E 应补 front/non-front support、camera disagreement 和 single-camera anomaly。
-ctx,1,6,7,0.857143,只有 scene id 代理；它容易变成 split/场景记忆，不是物理可解释证据。,CN-1E 应补 night/rain/wet、motion、density、object-count 等可解释 context proxy。
-nil,0,6,6,1.0,没有 nil/stability 证据，难以把 no-risk 与 truly need-calib 区分开。,CN-1E 应补 no-need stability heads，如 stable support、low geometry anomaly 和 camera agreement。

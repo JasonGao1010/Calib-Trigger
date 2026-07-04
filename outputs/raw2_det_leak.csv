@@ -1,3 +1,0 @@
-item,severity,reason,action
-__raw2_source_schema__,ok,Raw2 source audit filtered 1 forbidden/eval/boundary-forbidden schema fields from executable features.,keep_filtered_as_audit_record
-__raw2_executable_features__,blocked,no legal current-T0 detector prediction cache found,plan_frozen_detector_inference_before_RawObs
