@@ -1761,6 +1761,7 @@ Det & 检测触发 & 只用 det \\
 Unc & 不确定性触发 & 只用 unc \\
 Temp & 时序触发 & 只用 tmp \\
 Cam & 多相机触发 & 只用 cam \\
+Calib & 外参参数触发 & 只用 $T^0$ / calib param features，不用图像/点云/检测器/投影。用于测试人工扰动可识别程度 \\
 Rule & 旧规则锚点 & 只作参考 \\
 Oracle & 离线上限 & GT=Yes，不可执行 \\
 \bottomrule
@@ -2050,8 +2051,19 @@ Rescue-first 要求：
 -waste & waste head & waste trigger 增加 \\
 -cost & cost penalty & BPC 下降 \\
 -label-conf & 标签置信度加权 & 模型被低置信度标签干扰，BPC 可能下降 \\
+-calib & 全部 $T^0$ 参数特征 & 若 Need 依赖 $T^0$ 参数，去掉后 BPC 显著下降 \\
+-no-raw-sensor & 仅用 $T^0$ 参数（calib only），去掉所有传感器证据 & 测试人工扰动可识别上界；若此消融 BPC 接近 Need，说明 Need 主要在识别人工扰动而非 sensor evidence \\
 \bottomrule
 \end{longtable}
+
+人工扰动鲁棒性验证：
+
+\begin{itemize}
+  \item 训练时使用四等级扰动（nominal/mild/medium/severe）。
+  \item 在未见扰动等级（如仅用 nominal+mild+medium 训练，severe 测试）上评估 trigger。
+  \item 若跨等级泛化 BPC 仍然显著优于 Rand，表明 trigger 学到了通用的 calibration-need 信号而非特定扰动幅度的模式。
+  \item 若某个等级的泛化失效，在论文中具体讨论方法的可检测最小漂移幅度边界。
+\end{itemize}
 
 跨检测器泛化验证：
 
