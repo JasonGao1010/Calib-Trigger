@@ -2260,7 +2260,7 @@ Rescue-first 要求：
 
 \begin{enumerate}
   \item 提出 GT-free calibration trigger 任务，并建立了 calibration need 的可操作化定义——通过 per-box 多指标统计检验和 2/3 一致性规则，将"是否需要标定"转化为可量化、可审计的监督信号。
-  \item 建立 GT-free evidence 学习机制：三头 trigger（benefit / risk / waste）配合 compute-aware 评价协议，在严格信息边界下只使用标定前可见证据进行在线判断。
+  \item 建立 GT-free evidence 学习机制：四头 trigger（benefit / risk / waste / unknown-risk）配合严格信息边界和 compute-aware 评价协议，在标定前只使用合法证据进行在线判断。
   \item 通过条件标定实验、跨检测器泛化验证和多维度消融，系统性地验证了标签定义的物理意义和 evidence 的贡献。
 \end{enumerate}
 
