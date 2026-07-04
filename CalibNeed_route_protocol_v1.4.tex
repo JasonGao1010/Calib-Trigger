@@ -1243,10 +1243,11 @@ W(\pi,b)
 \BPC(\pi,b)
 =
 \frac{B(\pi,b)}
-{\max(\epsilon,\Cost(\pi,b))}.
+{\max(\epsilon,\Cost(\pi,b))},
+\qquad \epsilon = 1.
 \]
 
-\(\BPC\) 是主效率指标，越高表示每单位标定成本换来的 beneficial 样本越多。
+当 $\Cost = 0$ 时 $\BPC = B$。\(\BPC\) 是主效率指标，越高表示每单位标定成本换来的 beneficial 样本越多。
 
 \subsection{Net utility}
 
@@ -1262,7 +1263,12 @@ B(\pi,b)
 \lambda_c \Cost(\pi,b).
 \]
 
-\(U\) 只作为分析指标，不替代主表原始计数，避免结果依赖可调权重。
+默认起点：
+\[
+\lambda_h = 1.0,\qquad \lambda_w = 0.3,\qquad \lambda_c = 0.1.
+\]
+
+$U$ 只作为分析指标，不替代主表原始计数，避免结果依赖可调权重。$\lambda$ 的默认值含义：一个 harmful 调用等价于抵消一个 beneficial 调用（$\lambda_h=1$）；三个 waste 调用等价于抵消一个 beneficial 调用（$\lambda_w=0.3$）；十个单位的计算成本等价于抵消一个 beneficial 调用（$\lambda_c=0.1$）。论文中需报告 $\lambda$ sensitivity analysis，展示不同 $\lambda$ 设置下的 $U$ 稳定性，而非仅报告默认值下的一次结果。
 
 % =========================================================
 \section{顶会目标线}
@@ -1606,7 +1612,7 @@ waste: 0 \ \mathrm{vs}\ \{+,-\}.
 need: u_i^b > 0.
 \]
 
-初期可令 need 与 benefit 相同。若引入成本，定义：
+初期可令 need 与 benefit 相同。若引入成本，定义（$\lambda$ 默认值见 §6 Net utility）：
 \[
 u_i^b
 =
