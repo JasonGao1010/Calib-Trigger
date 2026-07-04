@@ -2,12 +2,22 @@
   "schema_version": "calibneed.cn0.workspace_governance.v2",
   "ready": true,
   "branch": "main",
-  "remote": "git@github.com:JasonGao1010/CalibNeed.git",
+  "remote": "https://github.com/JasonGao1010/CalibNeed.git",
   "root_files": [
+    ".gitignore",
     "AGENTS.md",
     "README.md",
     "artifact_index.md",
     "worklog.md"
+  ],
+  "project_root_files": [
+    "AGENTS.md",
+    "README.md",
+    "artifact_index.md",
+    "worklog.md"
+  ],
+  "allowed_root_infra_files": [
+    ".gitignore"
   ],
   "docs": {
     "docs/calibneed_problem_definition.md": true,

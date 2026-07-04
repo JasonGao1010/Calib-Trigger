@@ -4,6 +4,10 @@
   "result_level": "Mat1ExecutableCurrentEvidencePartial",
   "sample_rows": 34149,
   "feature_rows": 25,
+  "registered_feature_rows": 25,
+  "executable_feature_rows": 17,
+  "table_columns": 26,
+  "offline_only_columns_in_feature_table": [],
   "group_rows": 7,
   "groups": [
     "cam",

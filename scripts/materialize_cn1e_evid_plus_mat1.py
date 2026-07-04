@@ -16,6 +16,7 @@ GROUP = OUTPUTS / "cn1e_group_coverage.csv"
 LEAK = OUTPUTS / "cn1e_leak.csv"
 REPORT = OUTPUTS / "cn1e_materialization_report.json"
 AUDIT = OUTPUTS / "cn1e_materialization_audit.md"
+OFFLINE_ONLY_COLUMNS = {"has_bev_label", "has_i2p_label"}
 
 
 def rows(path: Path) -> list[dict[str, str]]:
@@ -36,19 +37,38 @@ def leak_count(items: list[dict[str, str]]) -> int:
     return total
 
 
+def table_columns(path: Path) -> list[str]:
+    with path.open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        return list(reader.fieldnames or [])
+
+
+def truthy(value: str | None) -> bool:
+    return str(value or "").strip().lower() in {"1", "true", "yes"}
+
+
 def main() -> None:
     table = rows(TABLE)
     registry = rows(REGISTRY)
     group = rows(GROUP)
     leak = rows(LEAK)
+    columns = table_columns(TABLE)
+    offline_columns = sorted(set(columns) & OFFLINE_ONLY_COLUMNS)
+    executable_features = [
+        row for row in registry if truthy(row.get("executable_feature")) and truthy(row.get("use_in_cn2e_obs"))
+    ]
     groups = sorted({row.get("group", "") for row in registry if row.get("group")})
     blocking = leak_count(leak)
     payload = {
         "schema_version": "calibneed.cn1e.mat1_materialization.v2",
-        "ready": bool(table and registry and blocking == 0),
+        "ready": bool(table and registry and blocking == 0 and not offline_columns),
         "result_level": "Mat1ExecutableCurrentEvidencePartial",
         "sample_rows": len(table),
         "feature_rows": len(registry),
+        "registered_feature_rows": len(registry),
+        "executable_feature_rows": len(executable_features),
+        "table_columns": len(columns),
+        "offline_only_columns_in_feature_table": offline_columns,
         "group_rows": len(group),
         "groups": groups,
         "blocking_leakage_count": blocking,
@@ -61,7 +81,10 @@ def main() -> None:
     AUDIT.write_text(
         "# CN-1E-Mat1 Materialization Audit\n\n"
         f"- sample rows: {len(table)}\n"
-        f"- feature rows: {len(registry)}\n"
+        f"- registered feature rows: {len(registry)}\n"
+        f"- executable feature rows: {len(executable_features)}\n"
+        f"- table columns: {len(columns)}\n"
+        f"- offline-only columns in feature table: {', '.join(offline_columns) if offline_columns else 'none'}\n"
         f"- groups: {', '.join(groups)}\n"
         f"- blocking leakage: {blocking}\n"
         "- detector evidence ready: false\n"

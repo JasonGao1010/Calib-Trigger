@@ -14,6 +14,7 @@ OUTPUTS = ROOT / "outputs"
 REPORT = OUTPUTS / "calibneed_cn0_workspace_governance_audit.json"
 
 REQUIRED_ROOT_FILES = ["README.md", "artifact_index.md", "worklog.md", "AGENTS.md"]
+ALLOWED_ROOT_INFRA_FILES = [".gitignore"]
 REQUIRED_DOCS = [
     "docs/calibneed_problem_definition.md",
     "docs/calibneed_information_boundary.md",
@@ -59,7 +60,8 @@ def read_json(path: str) -> dict[str, Any]:
 
 def main() -> None:
     root_entries = sorted(item.name for item in ROOT.iterdir() if item.is_file())
-    root_file_ok = root_entries == sorted(REQUIRED_ROOT_FILES)
+    project_root_files = sorted(name for name in root_entries if name not in ALLOWED_ROOT_INFRA_FILES)
+    root_file_ok = project_root_files == sorted(REQUIRED_ROOT_FILES)
     doc_status = {path: exists(path) for path in REQUIRED_DOCS}
     output_status = {path: exists(path) for path in REQUIRED_OUTPUTS}
     raw2 = read_json("outputs/raw2_det_report.json")
@@ -79,6 +81,8 @@ def main() -> None:
         "branch": git_text("branch", "--show-current"),
         "remote": git_text("remote", "get-url", "origin"),
         "root_files": root_entries,
+        "project_root_files": project_root_files,
+        "allowed_root_infra_files": ALLOWED_ROOT_INFRA_FILES,
         "docs": doc_status,
         "outputs": output_status,
         "checks": checks,

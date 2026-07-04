@@ -2,6 +2,14 @@
 
 这个文件只保留 CalibNeed 进展。
 
+## 2026-07-04 Strict Workspace Review Cleanup
+
+- 完成一轮 live script review、全脚本动态运行和跨输出一致性审计。
+- 修复 CN-0 governance audit：`.gitignore` 归为允许的仓库基础设施文件，不再误判为项目叙事文件。
+- 清理 `cn1e_evid_plus_table.csv` 和 `cn1e_mat2_table.csv`：移除 `has_bev_label`、`has_i2p_label` 这两个离线-only 标签可用性列。
+- Mat1 / Mat2 报告新增 `registered_feature_rows`、`executable_feature_rows` 和 offline-only column audit，明确当前可执行特征仍为 17 个。
+- 复核后主结论不变：Raw2 仍是 detector source blocker，CN-3 Base / CN-4 Gate 仍未开始。
+
 ## 2026-07-04 Workspace Independence
 
 - 工作区收束为纯 `CalibNeed`。

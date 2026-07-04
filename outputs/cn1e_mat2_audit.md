@@ -1,7 +1,10 @@
 # CN-1E-Mat2 Final Evidence Audit
 
 - sample rows: 34149
-- feature rows: 34
+- registered feature rows: 34
+- executable feature rows: 17
+- table columns: 41
+- offline-only columns in feature table: none
 - source scan rows: 4
 - source schema rows: 7
 - blocking leakage: 0
