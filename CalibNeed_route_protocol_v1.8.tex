@@ -457,7 +457,7 @@ severe & $(0.5, 1.0]$ & $(10, 20]$ \\
 
 \begin{itemize}
   \item \textbf{扰动对象}：所有 6 个相机的外参（sensor2lidar transformation）各自独立施加扰动。每个相机有自己独立的 $\delta_i$，不同相机之间不共享扰动。主线实验采用 per-camera independent perturbation：每个相机独立采样 $\delta$。
-  \item \textbf{主线相机范围}：主线实验采用方案 A（单相机主线）：仅对 FRONT camera 施加独立扰动，标定后端输出 FRONT camera 的修正外参。标签在 per-camera 级别直接使用 FRONT 的标签作为 sample 级标签，无需聚合。6 相机全量实验作为扩展（方案 B），仅在主线成功且资源允许时执行。
+  \item \textbf{主线相机范围}：主线实验采用方案 A（单相机主线）：仅对 FRONT camera 施加独立扰动，标定后端输出 FRONT camera 的修正外参。标签来自 FRONT camera only。在线证据允许使用所有 6 个相机的 pre-calibration evidence 作为上下文（geo/cam/overlap 等），但 label 只来自 FRONT。6 相机全量独立扰动 + per-camera label 作为扩展（方案 B），仅在主线成功且资源允许时执行。
   \item \textbf{Sample-level 标签聚合规则（方案 B 或多相机扩展时）}：若使用多相机独立扰动，per-camera 标签聚合为 sample 标签的规则固定为 utility-sum：
   \[
   U_{\text{sample}} = \sum_{c \in \text{cameras}} \big[ \mathbb{1}(y_c = +) - \lambda_h \mathbb{1}(y_c = -) - \lambda_w \mathbb{1}(y_c = 0) - \lambda_u \mathbb{1}(y_c = U) \big]
@@ -1400,12 +1400,14 @@ B(\pi,b)
 -
 \lambda_u \cdot \mathrm{UnknownTrig}(\pi,b)
 -
+\lambda_f \cdot \mathrm{FailureTrig}(\pi,b)
+-
 \lambda_c \Cost(\pi,b).
 \]
 
 默认起点：
 \[
-\lambda_h = 1.0,\qquad \lambda_w = 0.3,\qquad \lambda_u = 0.5,\qquad \lambda_c = 0.1.
+\lambda_h = 1.0,\qquad \lambda_w = 0.3,\qquad \lambda_u = 0.5,\qquad \lambda_f = 1.0,\qquad \lambda_c = 0.1.
 \]
 
 $U$ 只作为分析指标，不替代主表原始计数，避免结果依赖可调权重。$\lambda$ 的默认值含义：一个 harmful 调用等价于抵消一个 beneficial 调用（$\lambda_h=1$）；三个 waste 调用等价于抵消一个 beneficial 调用（$\lambda_w=0.3$）；十个单位的计算成本等价于抵消一个 beneficial 调用（$\lambda_c=0.1$）。论文中需报告 $\lambda$ sensitivity analysis，展示不同 $\lambda$ 设置下的 $U$ 稳定性，而非仅报告默认值下的一次结果。
@@ -1936,8 +1938,8 @@ a_i =
   \item $u$ head：预测样本是否 unknown（$U$）。监督信号 $y_i^b = U \rightarrow 1$，其余 $\rightarrow 0$。
   \item 四个 head 共享输入 $x_i$ 和底层特征提取器，各自独立输出。
   \item 每个 head 使用 binary cross-entropy loss，总 loss 为四 loss 之和。
-  \item 标签为 $U$ 的样本在 $s, r, w$ head 中权重为 0，仅在 $u$ head 中正常参与训练（作为正例）。
-  \item 标签置信度 $c_i^{\text{label}}$ 作为样本权重：$c_i^{\text{label}} \ge 0.67$ 的样本权重为 1，$c_i^{\text{label}} < 0.67$ 的样本权重为 0.5。$U$ 标签样本的 confidence 固定为 0。
+  \item 标签为 $U$ 的样本：在 $s, r, w$ head 中权重固定为 0（不参与训练）；在 $u$ head 中权重为 1（作为正例正常训练），除非额外标记为低质量。
+  \item 标签置信度 $c_i^{\text{label}}$ 作为样本权重：$c_i^{\text{label}} \ge 0.67$ 的样本权重为 1，$c_i^{\text{label}} < 0.67$ 的样本权重为 0.5。$U$ 标签的 confidence 固定为 0，但 $u$ head 不依赖 confidence 字段决定权重（$U$ 在 $u$ head 中始终权重为 1）。
 \end{itemize}
 
 阈值搜索（在 $D_{\mathrm{dev}}$ 上）：
@@ -2297,7 +2299,7 @@ y_i^b.
   \item \Need{} 在同预算下提高 benefit-per-cost。
   \item \Need{} 可以降低 waste 或控制 harm，但必须由实验支持。
   \item projection geometry、edge-depth alignment、detector-support consistency 和 temporal dynamics 是 GT-free triggering 的关键证据来源。
-  \item compute-aware trigger 优于盲目标定和同预算随机触发。
+  \item Need trigger 在同等触发预算下优于盲目标定和同预算随机触发（proxy cost 下为 benefit-per-trigger；runtime 数据就绪后升级为 compute-aware）。
 \end{itemize}
 
 禁止 claim：
