@@ -15,69 +15,69 @@
 \contentsline {subsubsection}{\numberline {3.4.1}T 的来源}{9}{subsubsection.3.4.1}%
 \contentsline {subsubsection}{\numberline {3.4.2}扰动参数}{9}{subsubsection.3.4.2}%
 \contentsline {subsubsection}{\numberline {3.4.3}扰动对象与坐标约定}{9}{subsubsection.3.4.3}%
-\contentsline {subsubsection}{\numberline {3.4.4}时序体制}{9}{subsubsection.3.4.4}%
+\contentsline {subsubsection}{\numberline {3.4.4}时序体制}{10}{subsubsection.3.4.4}%
 \contentsline {subsubsection}{\numberline {3.4.5}扰动施加规则}{10}{subsubsection.3.4.5}%
 \contentsline {subsubsection}{\numberline {3.4.6}人工扰动审计}{10}{subsubsection.3.4.6}%
-\contentsline {subsubsection}{\numberline {3.4.7}敏感性分析（推荐）}{10}{subsubsection.3.4.7}%
-\contentsline {section}{\numberline {4}信息边界}{10}{section.4}%
-\contentsline {subsection}{\numberline {4.1}允许字段}{10}{subsection.4.1}%
+\contentsline {subsubsection}{\numberline {3.4.7}敏感性分析（推荐）}{11}{subsubsection.3.4.7}%
+\contentsline {section}{\numberline {4}信息边界}{11}{section.4}%
+\contentsline {subsection}{\numberline {4.1}允许字段}{11}{subsection.4.1}%
 \contentsline {subsection}{\numberline {4.2}禁止字段}{11}{subsection.4.2}%
 \contentsline {section}{\numberline {5}数据契约}{12}{section.5}%
 \contentsline {subsection}{\numberline {5.1}在线证据表}{12}{subsection.5.1}%
 \contentsline {subsection}{\numberline {5.2}标签体系}{12}{subsection.5.2}%
-\contentsline {subsubsection}{\numberline {5.2.1}标签生成原理}{12}{subsubsection.5.2.1}%
-\contentsline {subsubsection}{\numberline {5.2.2}子阶段 A：检测器选型与外参敏感性校验}{12}{subsubsection.5.2.2}%
+\contentsline {subsubsection}{\numberline {5.2.1}标签生成原理}{13}{subsubsection.5.2.1}%
+\contentsline {subsubsection}{\numberline {5.2.2}子阶段 A：检测器选型与外参敏感性校验}{13}{subsubsection.5.2.2}%
 \contentsline {subsubsection}{\numberline {5.2.3}子阶段 B：标定后端运行}{13}{subsubsection.5.2.3}%
 \contentsline {subsubsection}{\numberline {5.2.4}子阶段 C：Per-box 信号提取}{13}{subsubsection.5.2.4}%
 \contentsline {subsubsection}{\numberline {5.2.5}子阶段 D：多指标统计检验}{14}{subsubsection.5.2.5}%
 \contentsline {subsubsection}{\numberline {5.2.6}子阶段 E：标签分配规则}{14}{subsubsection.5.2.6}%
-\contentsline {subsubsection}{\numberline {5.2.7}子阶段 F：标签置信度与效应量}{14}{subsubsection.5.2.7}%
+\contentsline {subsubsection}{\numberline {5.2.7}子阶段 F：标签置信度与效应量}{15}{subsubsection.5.2.7}%
 \contentsline {subsubsection}{\numberline {5.2.8}标签审计}{15}{subsubsection.5.2.8}%
 \contentsline {subsubsection}{\numberline {5.2.9}标签体系输出文件}{15}{subsubsection.5.2.9}%
-\contentsline {subsection}{\numberline {5.3}分割表}{15}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.3}分割表}{16}{subsection.5.3}%
 \contentsline {subsection}{\numberline {5.4}成本表}{16}{subsection.5.4}%
 \contentsline {subsection}{\numberline {5.5}证据宇宙：全维度特征规范}{16}{subsection.5.5}%
-\contentsline {subsubsection}{\numberline {5.5.1}原始数据资产总览}{16}{subsubsection.5.5.1}%
+\contentsline {subsubsection}{\numberline {5.5.1}原始数据资产总览}{17}{subsubsection.5.5.1}%
 \contentsline {subsubsection}{\numberline {5.5.2}静态单帧证据}{17}{subsubsection.5.5.2}%
 \contentsline {paragraph}{geo：投影几何（per-camera + sample 聚合）}{17}{subsubsection.5.5.2}%
-\contentsline {paragraph}{edge：深度-边缘对齐（per-camera + sample 聚合）}{17}{table.12}%
+\contentsline {paragraph}{edge：深度-边缘对齐（per-camera + sample 聚合）}{18}{table.12}%
 \contentsline {paragraph}{sup：跨模态支持}{18}{table.13}%
 \contentsline {paragraph}{det：检测质量}{18}{table.14}%
-\contentsline {paragraph}{unc：不确定性}{18}{table.15}%
+\contentsline {paragraph}{unc：不确定性}{19}{table.15}%
 \contentsline {paragraph}{cam：多相机一致性}{19}{table.16}%
 \contentsline {paragraph}{nil：不需要标定的证据}{19}{table.17}%
-\contentsline {paragraph}{ctx：场景上下文}{19}{table.18}%
+\contentsline {paragraph}{ctx：场景上下文}{20}{table.18}%
 \contentsline {subsubsection}{\numberline {5.5.3}时序动态证据}{20}{subsubsection.5.5.3}%
-\contentsline {paragraph}{时间窗口规范}{20}{subsubsection.5.5.3}%
-\contentsline {paragraph}{漂移特征（drift）}{20}{subsubsection.5.5.3}%
+\contentsline {paragraph}{时间窗口规范}{21}{subsubsection.5.5.3}%
+\contentsline {paragraph}{漂移特征（drift）}{21}{subsubsection.5.5.3}%
 \contentsline {paragraph}{趋势特征（trend）}{21}{table.20}%
 \contentsline {paragraph}{尖刺检测（spike）}{21}{table.21}%
-\contentsline {paragraph}{窗口稳定性特征}{21}{table.22}%
-\contentsline {paragraph}{ego-motion 时序特征}{21}{table.23}%
+\contentsline {paragraph}{窗口稳定性特征}{22}{table.22}%
+\contentsline {paragraph}{ego-motion 时序特征}{22}{table.23}%
 \contentsline {paragraph}{时序构造规则}{22}{table.24}%
 \contentsline {subsubsection}{\numberline {5.5.4}跨维度交叉证据}{22}{subsubsection.5.5.4}%
 \contentsline {paragraph}{相机重叠区域一致性}{22}{subsubsection.5.5.4}%
-\contentsline {paragraph}{标定参数空间}{22}{table.25}%
+\contentsline {paragraph}{标定参数空间}{23}{table.25}%
 \contentsline {paragraph}{相机-LiDAR 时间偏移交互}{23}{table.26}%
 \contentsline {paragraph}{LiDAR 空间分布}{23}{table.27}%
-\contentsline {subsubsection}{\numberline {5.5.5}Feature Registry 规范}{23}{subsubsection.5.5.5}%
+\contentsline {subsubsection}{\numberline {5.5.5}Feature Registry 规范}{24}{subsubsection.5.5.5}%
 \contentsline {subsubsection}{\numberline {5.5.6}证据完备性自检}{24}{subsubsection.5.5.6}%
 \contentsline {section}{\numberline {6}指标定义}{24}{section.6}%
 \contentsline {subsection}{\numberline {6.1}Trigger rate}{24}{subsection.6.1}%
 \contentsline {subsection}{\numberline {6.2}Cost}{24}{subsection.6.2}%
-\contentsline {subsection}{\numberline {6.3}Benefit, Harm, Waste}{24}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.3}Benefit, Harm, Waste}{25}{subsection.6.3}%
 \contentsline {subsection}{\numberline {6.4}Rates}{25}{subsection.6.4}%
 \contentsline {subsection}{\numberline {6.5}Benefit per cost}{25}{subsection.6.5}%
 \contentsline {subsection}{\numberline {6.6}Net utility}{25}{subsection.6.6}%
-\contentsline {section}{\numberline {7}顶会目标线}{25}{section.7}%
-\contentsline {subsection}{\numberline {7.1}默认强目标}{25}{subsection.7.1}%
+\contentsline {section}{\numberline {7}顶会目标线}{26}{section.7}%
+\contentsline {subsection}{\numberline {7.1}默认强目标}{26}{subsection.7.1}%
 \contentsline {subsection}{\numberline {7.2}冲击线}{26}{subsection.7.2}%
-\contentsline {section}{\numberline {8}阶段路线}{26}{section.8}%
-\contentsline {subsection}{\numberline {8.1}Gov：治理}{26}{subsection.8.1}%
+\contentsline {section}{\numberline {8}阶段路线}{27}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Gov：治理}{27}{subsection.8.1}%
 \contentsline {subsection}{\numberline {8.2}Evid：证据}{27}{subsection.8.2}%
 \contentsline {subsubsection}{\numberline {8.2.1}Evid-A：标签生成}{27}{subsubsection.8.2.1}%
 \contentsline {subsubsection}{\numberline {8.2.2}Evid-B：在线证据构造}{28}{subsubsection.8.2.2}%
-\contentsline {subsection}{\numberline {8.3}Det：检测缓存}{29}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.3}Det：检测缓存}{30}{subsection.8.3}%
 \contentsline {subsection}{\numberline {8.4}Obs：可观测性}{31}{subsection.8.4}%
 \contentsline {subsection}{\numberline {8.5}Base：基线}{33}{subsection.8.5}%
 \contentsline {subsection}{\numberline {8.6}Gate：触发器}{34}{subsection.8.6}%
