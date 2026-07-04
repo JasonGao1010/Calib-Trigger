@@ -740,7 +740,7 @@ U & 信息不足以判定 & 权重为 0，不参与 Gate 训练。触发 U 时�
 字段 & 含义 \\
 \midrule
 \texttt{label} & +, -, 0, U \\
-\texttt{confidence} & 仅对 +, -, 0 有效：通过检验的指标数 / 3，范围 $\{0.33, 0.67, 1.0\}$（$U$ 的 confidence 固定为 0.0） \\
+\texttt{confidence} & +/-- 的 confidence = 显著且一致方向检验数 / 3；0 的 confidence = equivalence\_strength（基于 effect size CI 与等价区间的重叠程度）；$U$ 的 confidence 固定为 0.0 \\
 \texttt{ate\_pvalue} & ATE 检验的 $p$ 值 \\
 \texttt{iou\_pvalue} & IoU 检验的 $p$ 值 \\
 \texttt{miss\_pvalue} & 漏检率检验的 $p$ 值 \\
@@ -865,7 +865,7 @@ Ego pose (4×4 变换矩阵) & per-sample & 34,149 条 & 未利用 \\
 相机标定参数 (内参+外参) & per-camera-per-sample & 204,894 条 & 仅用于投影计算 \\
 场景文字描述 & per-scene & 850 条 & 仅提取数字 ID \\
 样本时序结构 & scene 内有序帧 & 850 scene × $\sim$40 帧 & 未利用 \\
-相机拓扑关系 & 6 相机固定布局 & 5 组重叠对 & 未利用 \\
+相机拓扑关系 & 6 相机固定布局 & 6 组相邻重叠对 & 未利用 \\
 检测器输出 (current-$T^0$) & per-sample & 0 (待物化) & Det 阶段阻塞 \\
 \bottomrule
 \end{longtable}
@@ -2146,6 +2146,15 @@ Rescue-first 要求：
   \item 若某个等级的泛化失效，在论文中具体讨论方法的可检测最小漂移幅度边界。
 \end{itemize}
 
+扰动类型泛化验证：
+
+\begin{itemize}
+  \item \textbf{held-axis}：训练时排除 yaw 轴扰动（仅含 roll、pitch、translation），测试时仅 yaw 扰动。验证 trigger 是否学到了各扰动轴的独立信号。
+  \item \textbf{held-translation}：训练时仅含 rotation 扰动，测试时仅 translation 扰动。验证旋转和位移信号的独立性。
+  \item \textbf{held-camera}：训练时仅用 FRONT camera 扰动，测试时扰动 FRONT\_LEFT 或 FRONT\_RIGHT。验证跨相机泛化。
+  \item 上述测试不要求全部通过才进入 Gate，但至少完成 held-axis 作为最小泛化验证。未通过的维度在论文中讨论泛化边界。
+\end{itemize}
+
 跨检测器泛化验证：
 
 \begin{itemize}
@@ -2223,7 +2232,7 @@ Rescue-first 要求：
   \item 部署时没有 GT，在线系统不能直接知道某次标定是否 beneficial。
   \item 本文提出 \CalibNeed{}，先通过 per-box 统计检验定义 calibration need 的可操作化标签，再训练 GT-free trigger 在线判断是否需要标定。
   \item \Need{} 只用标定前可见 evidence，三头模型分别控制 beneficial 召回、harmful 风险和 waste 浪费。
-  \item 实验显示 \Need{} 在同等计算预算下稳定提高 benefit-per-cost，并显著减少 waste / harmful calibration calls。
+  \item 在人工扰动条件下的实验中，\Need{} 在同等触发预算下稳定提高 benefit-per-trigger，并显著减少 waste / harmful / unknown calibration calls。
 \end{enumerate}
 
 贡献三条：
