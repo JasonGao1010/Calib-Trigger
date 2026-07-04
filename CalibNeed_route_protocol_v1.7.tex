@@ -674,17 +674,18 @@ b \in \{\text{BEV}, \text{I2P}\}.
 \midrule
 ATE & 检测框中心与 GT 框中心的 3D 欧氏距离 & 定位精度，对外参偏移最敏感 \\
 IoU & 检测框与 GT 框的 3D 交并比 & 框的整体质量 \\
-Confidence & 检测器输出的该框置信度 & 检测器对该框的确信程度 \\
 \bottomrule
 \end{longtable}
+
+Confidence 额外提取但仅用于 audit，不进入主标签判定。
 
 分别对 $T_i^0$ 和 $T_i^b$ 各跑一次 $\text{DET}_A$，得到两组 per-box 数据：
 
 \[
-\text{PerBox}^0_i = \{(ate_j^0, iou_j^0, conf_j^0)\}_{j=1}^{k_i^0}
+\text{PerBox}^0_i = \{(ate_j^0, iou_j^0)\}_{j=1}^{k_i^0}
 \]
 \[
-\text{PerBox}^b_i = \{(ate_j^b, iou_j^b, conf_j^b)\}_{j=1}^{k_i^b}
+\text{PerBox}^b_i = \{(ate_j^b, iou_j^b)\}_{j=1}^{k_i^b}
 \]
 
 注意：$T_i^0$ 和 $T_i^b$ 可能产生不同数量的检测框，匹配到的 GT 也可能不同。只对两组成对出现的 GT（同一 GT 在两个外参下都有匹配框）进行配对检验。
