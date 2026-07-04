@@ -1408,7 +1408,7 @@ Rescue-first 要求：
 \begin{itemize}
   \item 检测器敏感性校验：多模态检测器在外参扰动下指标退化超 2 倍自然波动。
   \item 标签分布：每个后端每类标签至少占 3\%。
-  \item 合理性检查：投影异常 top-5\% 样本的 beneficial 占比高于全局 beneficial 占比。
+  \item 合理性检查：投影异常 top-5\% 样本的 beneficial 占比应高于全局 beneficial 占比（方向性检查，非硬阻断：若不成立需分析原因，但不自动判定标签无效——投影差也可能由场景因素而非外参漂移导致）。
   \item 跨后端一致性：Cohen's $\kappa > 0.2$。
   \item 时序一致性：同场景相邻帧标签一致率 LAR $> 0.6$，$+ \leftrightarrow -$ 直接翻转 $< 5\%$。
   \item \texttt{label\_manifest.json} 信息完整，标签生成全链路可复现。
@@ -1633,6 +1633,7 @@ Need_i^b = \mathbb{1}[u_i^b>0].
   \item feature-family table（含静态 family 与时序 family 分列）；
   \item condition table（天气、道路类型、交通密度、昼夜、自车运动状态）；
   \item temporal ablation table（静态特征 only vs 静态+时序 vs 时序 only 的 AUC/AP 对比）；
+  \item label noise ceiling（$\text{DET}_A$ 自身特征预测其产生标签的 AUC）：若此 AUC 也低，说明标签自身噪声大而非证据不足；
   \item case panel。
 \end{itemize}
 
@@ -1713,6 +1714,14 @@ q \in \{0.05, 0.10, 0.20, 0.30, 0.50, 1.00\}.
 \]
 
 否则不能直接声称一个方法更好。
+
+单特征基线实现规则：
+\begin{itemize}
+  \item Geo / Det / Unc / Temp / Cam 每个基线使用对应证据组的所有特征，训练一个轻量线性二分类器（仅 logistic regression，不引入非线性或深度网络）。
+  \item 训练目标：使用对应组的特征预测 beneficial label（$+$ vs 其余）。
+  \item 在 $D_{\mathrm{dev}}$ 上通过阈值搜索确定 trigger rate（方法与 Gate 阶段阈值搜索一致，但只使用单组特征和单一 score）。
+  \item 若对应证据组特征尚未物化（如 det），该基线标记为 blocked 并记录 blocker 原因。
+\end{itemize}
 
 输出：
 
@@ -2359,7 +2368,7 @@ Fig. 8 & Case panel & 展示成功、harm、waste、miss 案例 \\
 Table 1 & Main results & Method / Backend / GT / Cost / Benefit / Harm / Waste / BPC \\
 Table 2 & Budget results & 多预算点比较 \\
 Table 3 & Backend results & BEV / I2P 分后端比较 \\
-Table 4 & Feature family & geo / sup / det / unc / tmp / cam / nil 贡献 \\
+Table 4 & Feature family & geo / edge / sup / det / unc / tmp / cam / nil 贡献 \\
 Table 5 & Ablation & 删除证据组后的 BPC / H / W \\
 Table 6 & Leakage audit & 证明在线输入无泄漏 \\
 \bottomrule
