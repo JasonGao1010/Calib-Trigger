@@ -236,7 +236,7 @@ under equal compute budgets while controlling harmful and wasteful calibration c
 
 \subsection{阶段名}
 
-阶段名只用短词。编号只用于排序，不作为论文正文叙事重点。
+阶段名只用短词。编号只用于排序，不作为论文正文叙事重点。注意：阶段 1（Evid）中 Evid-A 标签生成依赖阶段 2（Det）先完成 $\text{DET}_A$ 在 $T^0$ 下的推理缓存；实际执行时 Det 的 $T^0$ 缓存部分应在 Evid-A 之前完成。
 
 \begin{longtable}{llll}
 \toprule
@@ -344,7 +344,7 @@ out/abl/main.csv
 \[
 y_i^b \in \{+, -, 0\},
 \]
-其中 \(+\) 表示 beneficial，\(-\) 表示 harmful，\(0\) 表示 no-risk。
+其中 \(+\) 表示 beneficial，\(-\) 表示 harmful，\(0\) 表示 no-risk，\(U\) 表示 unknown（统计效力不足以判定）。
 
 % =========================================================
 \section{任务定义}
@@ -781,6 +781,12 @@ out/evid/c.csv
 
 后续若得到稳定 runtime，可以替换 proxy cost，但必须在 report 中记录替换规则。
 
+论文中的 cost 报告分两级：
+\begin{itemize}
+  \item 实验阶段允许 proxy cost（$c=1$），用于验证排序能力。此时 BPC 解释为"under equal trigger budget"，论文用语为 \textbf{benefit-per-trigger}。
+  \item 论文主表必须至少补一种真实成本近似（mean latency、GPU memory、失败率或后端调用次数）。替换后 BPC 方可称为 \textbf{compute-aware}。若确无 runtime 数据，claim 降级为"under proxy cost"并明确讨论局限性。
+\end{itemize}
+
 \subsection{证据宇宙：全维度特征规范}
 
 本协议要求从 nuScenes 原始数据中系统性地物化所有可用维度的 GT-free 证据，确保方法的性能上限不受数据利用不足的限制。
@@ -975,6 +981,12 @@ ctx\_scene\_traffic\_level & 交通密度标签 & raw\_scene.csv \\
 \end{itemize}
 
 这些标签从描述文本中用关键词规则提取，不依赖 GT。不能用于在线推理（在线系统未必有此信息），但可用于离线分层分析和论文中的 condition-specific 报告。
+
+在 feature registry 中，ctx 组特征分为两类，通过 \texttt{stratification\_only} 字段标记：
+\begin{itemize}
+  \item \texttt{ctx\_online}（\texttt{stratification\_only=false}）：ego speed、angular speed、point density 等在线可见特征，可以进入 trigger 模型。
+  \item \texttt{ctx\_strata}（\texttt{stratification\_only=true}）：weather、road\_type、traffic\_level，只能用于 condition table 分层审计，不得进入 $x_i$ 或 trigger 训练。
+\end{itemize}
 
 \subsubsection{时序动态证据}
 
@@ -1842,7 +1854,8 @@ a_i =
   \item $w$ head：预测样本是否 no-risk。监督信号 $y_i^b = 0 \rightarrow 1$，其余 $\rightarrow 0$。
   \item 三个 head 共享输入 $x_i$ 和底层特征提取器，各自独立输出。
   \item 每个 head 使用 binary cross-entropy loss，总 loss 为三 loss 之和。
-  \item 标签置信度 $c_i^{\text{label}}$ 作为样本权重：$c_i^{\text{label}} \ge 0.67$ 的样本权重为 1，$c_i^{\text{label}} < 0.67$ 的样本权重为 0.5。
+  \item 标签为 $U$ 的样本不参与训练（权重为 0），但在 Eval 阶段需单独报告其数量和分布。
+  \item 标签置信度 $c_i^{\text{label}}$ 作为样本权重：$c_i^{\text{label}} \ge 0.67$ 的样本权重为 1，$c_i^{\text{label}} < 0.67$ 的样本权重为 0.5。$U$ 标签样本的 confidence 固定为 0，权重为 0。
 \end{itemize}
 
 阈值搜索（在 $D_{\mathrm{dev}}$ 上）：
