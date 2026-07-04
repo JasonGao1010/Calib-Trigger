@@ -1303,7 +1303,7 @@ H_{\mathrm{Need}}
 同时要求：
 
 \begin{itemize}
-  \item \Need{} 在主要预算点优于 Rand / Time / Geo / Det。
+  \item \Need{} 在主要预算点优于 Rand / Time / Geo / Det / Unc / Temp / Cam。
   \item Pareto 曲线在主要预算区间占优。
   \item 高分 bin 中 beneficial 比例明显高于整体比例。
   \item harmful 和 waste 不在高分区域异常堆积。
@@ -1342,7 +1342,7 @@ H_{\mathrm{Need}}
   \item 跨 backend 稳定。
   \item 跨 scene 稳定。
   \item 跨 condition 稳定。
-  \item 消融能说明 det、geo、sup、risk、cost 不是堆特征。
+  \item 消融能说明 geo、edge、sup、det、tmp、risk、waste、cost 各组均有独立贡献，不是堆特征。
   \item 失败案例有清晰归因。
   \item 可视化能直观看出 trigger 合理性。
 \end{itemize}
@@ -1401,7 +1401,7 @@ Rescue-first 要求：
   \item 标签审计七项全部通过（见 5.2 节标签审计清单）。
 \end{enumerate}
 
-标签文件写入 \texttt{out/labelgen/}，主标签表同步为 \texttt{out/evid/y.csv}。
+标签文件写入 \texttt{out/labelgen/}。注意：Evid-A 依赖 Det 阶段先完成 $\text{DET}_A$ 在 $T^0$ 下的推理缓存（\texttt{out/det/pred.parquet}），T^0 推理可复用 Det 阶段产物，不需重复运行。
 
 \textbf{标签生成通过线}（在进入 Obs 之前）：
 \begin{itemize}
@@ -2108,7 +2108,7 @@ y_i^b.
   \item GT-free evidence 对 calibration need 有可观测信号。
   \item \Need{} 在同预算下提高 benefit-per-cost。
   \item \Need{} 可以降低 waste 或控制 harm，但必须由实验支持。
-  \item detector-support 和 raw projection evidence 是 GT-free triggering 的关键来源。
+  \item projection geometry、edge-depth alignment、detector-support consistency 和 temporal dynamics 是 GT-free triggering 的关键证据来源。
   \item compute-aware trigger 优于盲目标定和同预算随机触发。
 \end{itemize}
 
