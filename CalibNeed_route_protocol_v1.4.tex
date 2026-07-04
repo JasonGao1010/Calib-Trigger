@@ -404,7 +404,14 @@ Bank 只作为顶会增强项，不提前进入主线。
 \[
 y_i^b = h(T_i^0, T_i^b, GT_i),
 \]
-其中 \(h\) 根据下游评价或离线审计把结果分为 beneficial / harmful / no-risk。
+其中 $h$ 是标签生成函数。$h$ 不是简单的阈值比较，而是一个完整的标签方法论（详见第 5.2 节），包括：
+
+\begin{itemize}
+  \item 冻结检测器在不同外参下的 per-box 信号提取。
+  \item 多指标配对统计检验（ATE Wilcoxon、IoU Wilcoxon、漏检率 McNemar）。
+  \item 三检验 2/3 一致规则判定 beneficial / harmful / no-risk。
+  \item 每个标签携带置信度与效应量。
+\end{itemize}
 
 \(y_i^b\) 的使用范围：
 
@@ -1373,21 +1380,49 @@ Rescue-first 要求：
 
 \subsection{Evid：证据}
 
-目标：构造 sample-level GT-free 当前状态证据表，覆盖静态单帧、时序动态、跨维度交叉和场景上下文全部四个维度，并分离离线标签。
+目标：完成两件独立但同等重要的事——（1）按照第 5.2 节的标签体系生成离线标签；（2）构造 sample-level GT-free 在线证据表。
+
+\subsubsection{Evid-A：标签生成}
+
+执行第 5.2 节定义的完整标签生成流程：
+
+\begin{enumerate}
+  \item 检测器选型与外参敏感性校验（子阶段 A）。
+  \item 标定后端全量运行，产生 $T_i^b$（子阶段 B）。
+  \item Per-box 信号提取：分别用 $T_i^0$ 和 $T_i^b$ 跑 $\text{DET}_A$，提取匹配对的 ATE、IoU、Confidence（子阶段 C）。
+  \item 多指标统计检验：ATE Wilcoxon 检验、IoU Wilcoxon 检验、漏检率 McNemar 检验（子阶段 D）。
+  \item 标签分配：2/3 检验显著且方向一致 → beneficial/harmful，其余 → no-risk（子阶段 E）。
+  \item 标签置信度与效应量记录（子阶段 F）。
+  \item 标签审计七项全部通过（见 5.2 节标签审计清单）。
+\end{enumerate}
+
+标签文件写入 \texttt{out/labelgen/}，主标签表同步为 \texttt{out/evid/y.csv}。
+
+\textbf{标签生成通过线}（在进入 Obs 之前）：
+\begin{itemize}
+  \item 检测器敏感性校验：多模态检测器在外参扰动下指标退化超 2 倍自然波动。
+  \item 标签分布：每个后端每类标签至少占 3\%。
+  \item 合理性检查：投影异常 top-5\% 样本的 beneficial 占比高于全局 beneficial 占比。
+  \item 跨后端一致性：Cohen's $\kappa > 0.2$。
+  \item 时序一致性：同场景相邻帧标签一致率 LAR $> 0.6$，$+ \leftrightarrow -$ 直接翻转 $< 5\%$。
+  \item \texttt{label\_manifest.json} 信息完整，标签生成全链路可复现。
+\end{itemize}
+
+\subsubsection{Evid-B：在线证据构造}
 
 输入：
-
 \begin{itemize}
   \item 当前外参 \(T_i^0\)；
   \item 当前图像 \(I_i\)；
   \item 当前点云 \(P_i\)；
   \item 当前 detector output \(D_i^0\)，若尚未物化则由 Det 阶段补齐；
-  \item Ego pose 序列（用于提取自车运动特征）；
-  \item 相机标定参数（用于提取标定参数空间特征）；
-  \item 场景描述文本（用于提取天气/道路/交通标签）；
-  \item 合法 pre-calibration evidence；
-  \item 后端离线结果标签，仅进入 label table。
+  \item Ego pose 序列；
+  \item 相机标定参数；
+  \item 场景描述文本；
+  \item 合法 pre-calibration evidence。
 \end{itemize}
+
+注意：标签 $y_i^b$ 和标定后外参 $T_i^b$ \textbf{只出现在标签生成流程中，不进入在线证据构造}。
 
 输出：
 
@@ -1422,11 +1457,11 @@ out/evid/leak_temporal.csv
   \item 每行唯一 sample。
   \item online feature 与 offline label 分表。
   \item split 无 scene overlap。
-  \item 八个静态证据组（geo / edge / sup / det / unc / cam / nil / ctx）均至少有 3 个已物化的 executable 特征。
+  \item 八个静态证据组均至少有 3 个已物化的 executable 特征。
   \item tmp 组至少物化了 drift、trend、spike、window\_std 四类各 2 个以上特征。
   \item 跨维度交叉证据至少物化了 overlap\_consistency 和 calib\_param 各 1 个特征。
   \item Ego-motion 特征已从 raw\_pose.csv 物化。
-  \item 场景上下文标签（weather / road\_type / traffic\_level）已提取并可用于分层分析。
+  \item 场景上下文标签已提取并可用于分层分析。
   \item 每个 feature 有来源和时间边界。
   \item 时序特征的 window\_past\_only 约束在 \texttt{leak\_temporal.csv} 中逐条审计通过。
   \item \(|F_{\mathrm{ban}} \cap F_{\mathrm{evid}}|=0\)。
