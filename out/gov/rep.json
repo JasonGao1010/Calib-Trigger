@@ -1,0 +1,24 @@
+{
+  "schema_version": "calibneed.gov.v1",
+  "phase": "Gov",
+  "status": "passed",
+  "protocol_version": "v1.8",
+  "workspace_root": "/home/jasongao/Study/CalibNeed",
+  "outputs": {
+    "docs/task.md": true,
+    "docs/bound.md": true,
+    "docs/claim.md": true,
+    "docs/plan.md": true,
+    "out/gov/rep.json": true,
+    "out/gov/audit.md": true
+  },
+  "pass_checks": {
+    "four_docs_exist": true,
+    "online_output_only_trigger_defer": true,
+    "forbidden_field_list_clear": true,
+    "each_phase_has_audit_output": true,
+    "claim_map_distinguishes_allowed_forbidden": true
+  },
+  "next_phase": "Perturb",
+  "next_action": "生成 out/perturb/manifest.csv，记录每个 scene 的扰动等级、参数、seed、坐标系"
+}
