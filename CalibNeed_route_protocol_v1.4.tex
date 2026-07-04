@@ -1901,7 +1901,10 @@ out/eval/audit.md
 \BPC_{\mathrm{Rand}},
 \BPC_{\mathrm{Time}},
 \BPC_{\mathrm{Geo}},
-\BPC_{\mathrm{Det}}
+\BPC_{\mathrm{Det}},
+\BPC_{\mathrm{Unc}},
+\BPC_{\mathrm{Temp}},
+\BPC_{\mathrm{Cam}}
 ).
 \]
 
@@ -2057,9 +2060,9 @@ Rescue-first 要求：
 \begin{enumerate}
   \item 在线外参标定昂贵，盲目触发会浪费计算量，甚至伤害下游感知。
   \item 部署时没有 GT，在线系统不能直接知道某次标定是否 beneficial。
-  \item 本文提出 \CalibNeed{}，在运行标定前先诊断当前样本是否需要标定。
-  \item \CalibNeed{} 只用标定前可见、GT-free evidence，输出 trigger 或 defer。
-  \item 实验显示 \Need{} 在同等计算预算下提高 benefit-per-cost，并减少 waste / harmful calibration calls。
+  \item 本文提出 \CalibNeed{}，先通过 per-box 统计检验定义 calibration need 的可操作化标签，再训练 GT-free trigger 在线判断是否需要标定。
+  \item \Need{} 只用标定前可见 evidence，三头模型分别控制 beneficial 召回、harmful 风险和 waste 浪费。
+  \item 实验显示 \Need{} 在同等计算预算下稳定提高 benefit-per-cost，并显著减少 waste / harmful calibration calls。
 \end{enumerate}
 
 贡献三条：
@@ -2415,7 +2418,7 @@ Need reduces waste and controls harmful calibration calls.
 \subsection{Claim 5：机制解释}
 
 \begin{quote}
-Detector-support, raw projection and cross-modal consistency are key evidence families.
+Projection geometry, edge-depth alignment, detector-support consistency, and temporal dynamics are key evidence families for calibration-need diagnosis.
 \end{quote}
 
 需要 Abl 和 case panel 支持。
