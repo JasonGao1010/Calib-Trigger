@@ -1222,7 +1222,7 @@ lidar\_ground\_ratio & 地面点比例（从高度分布估计） \\
 
 \begin{lstlisting}
 name, group, source, time_boundary, pre_calib, gt_free, cost_layer,
-leakage_risk, causal_position, executable, status
+leakage_risk, causal_position, executable, stratification_only, status
 \end{lstlisting}
 
 强调字段：
@@ -1971,10 +1971,19 @@ Rescue-first 要求：
 
 \begin{lstlisting}
 Method, Backend, GT, Trigger, Cost, RCost,
-Benefit, Harm, Waste, BR, HR, WR, BPC
+Benefit, Harm, Waste, UnknownTrig, BR, HR, WR, UR, BPC,
+AvailN, LabelN
 \end{lstlisting}
 
-其中 Oracle 的 GT=Yes，其他可执行方法必须 GT=No。
+其中：
+\begin{itemize}
+  \item $\mathrm{AvailN}$：可评价样本总数，不含标定后端运行失败或 unavailable 的样本。
+  \item $\mathrm{LabelN}$：有确定标签的样本数（$+$, $-$, $0$），不含 $U$ 和 unavailable。
+  \item $\mathrm{UnknownTrig}$：trigger 触发了 $U$ 标签样本的数量。
+  \item $\mathrm{UR} = \mathrm{UnknownTrig} / n_{\mathrm{trig}}$：未知标签触发率。越高说明 trigger 更频繁地在低信息量样本上触发。
+  \item $\mathrm{BR}$, $\mathrm{HR}$, $\mathrm{WR}$ 的分母为 $n_{\mathrm{trig}}$（包含 $U$ 触发），分子仅计有确定标签的触发（$B$, $H$, $W$ 的分母排除 $U$ 不合理，因为 $U$ 触发本身也是 trigger 的一种不良结果）。
+  \item Oracle 的 GT=Yes，其他可执行方法必须 GT=No。
+\end{itemize}
 
 主图：
 
