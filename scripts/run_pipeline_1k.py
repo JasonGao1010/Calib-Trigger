@@ -172,18 +172,13 @@ def main():
     smoke_df = pd.read_parquet(ROOT / "out/det/smoke_pred.parquet")
     smoke_tokens = set(smoke_df["sample_token"])
 
-    # Build sample list: use existing smoke samples + random new ones
-    available = [t for t in candidates if t in infos]
-    rng.shuffle(available)
-    selected = []
-    for t in available:
-        if len(selected) >= N_SAMPLES:
-            break
-        info = infos[t]
-        scene_id = info.get("scene_token", info.get("scene_name", ""))
-        if scene_id not in perturb_rows:
-            continue
-        selected.append(t)
+    # Build sample list: use existing smoke detections (500) as base
+    smoke_tokens_list = list(smoke_tokens)
+    available_extra = [t for t in candidates if t in infos and t not in smoke_tokens]
+    rng.shuffle(available_extra)
+    selected = smoke_tokens_list[:N_SAMPLES] if len(smoke_tokens_list) >= N_SAMPLES else smoke_tokens_list + available_extra[:N_SAMPLES-len(smoke_tokens_list)]
+    # Filter to those with perturb data
+    selected = [t for t in selected if (infos[t].get("scene_token", infos[t].get("scene_name", "")) in perturb_rows)][:N_SAMPLES]
 
     print(f"Processing {len(selected)} samples...")
 
