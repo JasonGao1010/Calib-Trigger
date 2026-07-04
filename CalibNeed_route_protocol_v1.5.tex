@@ -328,7 +328,7 @@ out/abl/main.csv
 \(a_i\) & action & \(1=\trigger, 0=\defer\) \\
 \(g_b\) & backend \(b\) & 外部标定后端 \\
 \(T_i^b\) & backend output & 后端运行后的外参 \\
-\(y_i^b\) & offline label & \(+/-/0\) \\
+\(y_i^b\) & offline label & \(+/-/0/U\) \\
 \(c_b\) & cost of backend \(b\) & runtime 或 proxy cost \\
 \(\pi\) & trigger policy & 在线策略 \\
 \(s_i\) & benefit score & 收益头 \\
@@ -706,7 +706,7 @@ U & 信息不足以判定 & 不参与 Gate 训练，或在 loss 中权重置零�
 标签审计纳入 Obs 阶段的审计范围（见 Obs 阶段通过线），至少包含：
 
 \begin{enumerate}
-  \item 标签分布审计：总体、分后端、分条件的三标签比例。
+  \item 标签分布审计：总体、分后端、分条件的四标签比例（含 $U$）。
   \item 统计效力审计：按成对 GT 数量分组看标签分布，验证"成对 GT 少的样本 no-risk 比例更高"的预期。
   \item 阈值敏感性审计：$p$ 值阈值变动 $\pm 0.02$ 时的标签翻转率。
   \item 合理性检查：投影异常样本中 beneficial 比例是否高于整体。
@@ -1275,6 +1275,8 @@ W(\pi,b)
 \sum_i
 \mathbb{1}[\pi(x_i)=1]\mathbb{1}[y_i^b=0].
 \]
+
+$U$ 标签不计入 B、H、W 的任何一项。触发 $U$ 标签样本时单独报告为 unknown-trigger，作为额外质量指标（理想情况下 unknown trigger 应少，但无硬性阈值）。
 
 \subsection{Rates}
 
