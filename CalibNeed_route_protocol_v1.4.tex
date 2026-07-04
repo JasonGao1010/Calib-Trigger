@@ -504,19 +504,183 @@ out/evid/x.csv
   \item 每个 feature 必须在 registry 中记录来源、时间边界、GT-free 状态、cost layer 和 leakage risk。
 \end{itemize}
 
-\subsection{离线标签表}
+\subsection{标签体系}
 
-后端结果表为：
+离线标签 $y_i^b \in \{+, -, 0\}$ 是监督学习的基石。本节定义一套完整的标签生成方法论，确保标签有物理依据、统计可验证、全链路可复现。
+
+\subsubsection{标签生成原理}
+
+对同一样本 $i$，用不同外参（$T_i^0$ 和 $T_i^b$）分别输入同一个冻结检测器，得到两组检测结果，分别与 GT 对比。场景不变、检测器不变，唯一变量是外参。因此检测分数的差异 $\Delta$ 反映了外参质量的差异：
+
 \[
-O_i^b = (i, b, y_i^b, c_b).
+T_i^0 \rightarrow \text{Det} \rightarrow \text{检测结果}^0 \xrightarrow{\text{vs GT}} \text{分数}^0
+\]
+\[
+T_i^b \rightarrow \text{Det} \rightarrow \text{检测结果}^b \xrightarrow{\text{vs GT}} \text{分数}^b
+\]
+\[
+\Delta = \text{分数}^b - \text{分数}^0
 \]
 
-对应输出：
+$\Delta \gg 0$：外参确实有问题，标定修复了 $\rightarrow$ \textbf{beneficial}。
+$\Delta \ll 0$：标定反而搞坏了 $\rightarrow$ \textbf{harmful}。
+$\Delta \approx 0$：标不标没区别 $\rightarrow$ \textbf{no-risk}。
+
+\subsubsection{子阶段 A：检测器选型与外参敏感性校验}
+
+目的：证明选用的检测器对外参变化敏感。不敏感的检测器打不出有意义的标签。
+
+\begin{enumerate}
+  \item 选定候选检测器：至少一个多模态融合检测器（camera-LiDAR fusion，如 BEVFusion、PointPainting）和一个纯 LiDAR 检测器（如 CenterPoint）作为对照组。
+  \item 抽取 500 个样本，对其 camera-LiDAR 外参施加人为扰动：旋转 $\{0.1^\circ, 0.3^\circ, 0.5^\circ\}$，平移 $\{1, 5, 10\}\,\text{cm}$。
+  \item 每个扰动等级下运行检测器，计算检测指标随扰动幅度的退化曲线。
+  \item 通过标准：
+  \begin{itemize}
+    \item 纯 LiDAR 检测器检测分数不随外参扰动退化（验证其对 camera-LiDAR 外参不敏感）。
+    \item 多模态检测器检测分数随外参扰动单调退化，且最大扰动下指标退化超过自然波动范围的 2 倍。
+  \end{itemize}
+  \item 选定退化显著的检测器作为主线标签生成器，记为 $\text{DET}_A$。保留至少一个备选模型 $\text{DET}_B$ 用于跨检测器泛化验证。
+\end{enumerate}
+
+\subsubsection{子阶段 B：标定后端运行}
+
+对全部 34,149 个样本，运行标定后端 $g_b$，产生修正外参 $T_i^b$：
+
+\[
+g_b(I_i, P_i, T_i^0) \rightarrow T_i^b.
+\]
+
+主线后端集合：
+\[
+b \in \{\text{BEV}, \text{I2P}\}.
+\]
+
+若某个后端运行失败或输出无效外参，该样本-后端对的标签标记为 unavailable，不参与后续训练和审计。
+
+\subsubsection{子阶段 C：Per-box 信号提取}
+
+单帧聚合分数在样本量少时统计不稳定。改为 per-box 粒度：对每个成功匹配的 GT-检测框对，提取独立的质量信号。
+
+\textbf{匹配规则}：
+\begin{itemize}
+  \item 检测框与 GT 框的 3D IoU $\ge 0.3$ 且类别一致 → 匹配成功。
+  \item 每个 GT 框只匹配一个最高 IoU 的检测框（匈牙利匹配）。
+  \item 未匹配的 GT → 计入漏检。
+  \item 未匹配的检测框 → 计入误检。
+\end{itemize}
+
+对每个匹配对提取三个 per-box 指标：
+
+\begin{longtable}{lll}
+\toprule
+指标 & 计算方式 & 物理含义 \\
+\midrule
+ATE & 检测框中心与 GT 框中心的 3D 欧氏距离 & 定位精度，对外参偏移最敏感 \\
+IoU & 检测框与 GT 框的 3D 交并比 & 框的整体质量 \\
+Confidence & 检测器输出的该框置信度 & 检测器对该框的确信程度 \\
+\bottomrule
+\end{longtable}
+
+分别对 $T_i^0$ 和 $T_i^b$ 各跑一次 $\text{DET}_A$，得到两组 per-box 数据：
+
+\[
+\text{PerBox}^0_i = \{(ate_j^0, iou_j^0, conf_j^0)\}_{j=1}^{k_i^0}
+\]
+\[
+\text{PerBox}^b_i = \{(ate_j^b, iou_j^b, conf_j^b)\}_{j=1}^{k_i^b}
+\]
+
+注意：$T_i^0$ 和 $T_i^b$ 可能产生不同数量的检测框，匹配到的 GT 也可能不同。只对两组成对出现的 GT（同一 GT 在两个外参下都有匹配框）进行配对检验。
+
+\subsubsection{子阶段 D：多指标统计检验}
+
+对每个样本-后端对，做三个配对统计检验：
+
+\begin{longtable}{llll}
+\toprule
+检验 & 数据 & 方法 & 方向 \\
+\midrule
+主检验：ATE 位移检验 & 成对 GT 的 ATE$^0$ vs ATE$^b$ & Wilcoxon signed-rank test & ATE$^b <$ ATE$^0$ 为改善 \\
+检验 2：IoU 检验 & 成对 GT 的 IoU$^0$ vs IoU$^b$ & Wilcoxon signed-rank test & IoU$^b >$ IoU$^0$ 为改善 \\
+检验 3：漏检率检验 & 漏检 GT 数量$^0$ vs 漏检 GT 数量$^b$ & McNemar test & 漏检减少为改善 \\
+\bottomrule
+\end{longtable}
+
+Wilcoxon signed-rank test 的优势：不假设数据服从正态分布，对 per-box 数据的小样本和非正态性鲁棒。
+
+\subsubsection{子阶段 E：标签分配规则}
+
+\begin{enumerate}
+  \item 至少 2/3 检验 $p < 0.05$ 且所有显著检验的方向一致为改善 $\rightarrow$ \textbf{beneficial (+)}。
+  \item 至少 2/3 检验 $p < 0.05$ 且所有显著检验的方向一致为恶化 $\rightarrow$ \textbf{harmful (-)}。
+  \item 其余所有情况 $\rightarrow$ \textbf{no-risk (0)}。包括：
+  \begin{itemize}
+    \item 0 或 1 个检验显著。
+    \item 2+ 个检验显著但方向矛盾（如 ATE 改善但 IoU 恶化）。
+    \item 成对 GT 数量不足 5 个，统计效力过低。
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection{子阶段 F：标签置信度与效应量}
+
+每个标签携带置信度与效应量信息，不假装完全确定：
+
+\begin{longtable}{ll}
+\toprule
+字段 & 含义 \\
+\midrule
+\texttt{label} & +, -, 0 \\
+\texttt{confidence} & 通过检验的指标数 / 3，范围 $\{0, 0.33, 0.67, 1.0\}$ \\
+\texttt{ate\_pvalue} & ATE 检验的 $p$ 值 \\
+\texttt{iou\_pvalue} & IoU 检验的 $p$ 值 \\
+\texttt{miss\_pvalue} & 漏检率检验的 $p$ 值 \\
+\texttt{ate\_effect\_size} & ATE 的 Cliff's delta 效应量（$[-1, 1]$） \\
+\texttt{paired\_gt\_count} & 成对 GT 框数量 \\
+\texttt{label\_version} & 标签生成器的版本标识 \\
+\bottomrule
+\end{longtable}
+
+在 Gate 训练时，\texttt{confidence} 可作为样本权重或 soft label 的温度系数。
+
+\subsubsection{标签审计}
+
+标签审计纳入 Obs 阶段的审计范围（见 Obs 阶段通过线），至少包含：
+
+\begin{enumerate}
+  \item 标签分布审计：总体、分后端、分条件的三标签比例。
+  \item 统计效力审计：按成对 GT 数量分组看标签分布，验证"成对 GT 少的样本 no-risk 比例更高"的预期。
+  \item 阈值敏感性审计：$p$ 值阈值变动 $\pm 0.02$ 时的标签翻转率。
+  \item 合理性检查：投影异常样本中 beneficial 比例是否高于整体。
+  \item 跨后端一致性：BEV 和 I2P 标签的 Cohen's $\kappa$。
+  \item 时序一致性：同场景相邻帧标签一致率（LAR）和标签转移矩阵。
+  \item 人工抽查：高增益、高损失、边缘 beneficial、跨后端矛盾、投影异常但 no-risk 五类各 5-10 例。
+\end{enumerate}
+
+\subsubsection{标签体系输出文件}
+
 \begin{lstlisting}
-out/evid/y.csv
+out/labelgen/det_sensitivity_report.json    -- 检测器外参敏感性校验
+out/labelgen/labels.csv                     -- 主标签文件
+out/labelgen/label_manifest.json            -- 标签生成元信息
+out/labelgen/perbox_T0.parquet              -- T^0 下的 per-box 数据
+out/labelgen/perbox_Tb.parquet              -- T^b 下的 per-box 数据
+out/labelgen/stat_tests.csv                 -- 每个样本的三检验结果
+out/labelgen/label_audit.md                 -- 标签审计报告
 \end{lstlisting}
 
-该表只能用于训练、验证、审计和论文评价，不得 merge 回 online feature 列。
+\texttt{label\_manifest.json} 至少记录：
+\begin{lstlisting}
+{
+  "detector": "DET_A 模型名、checkpoint SHA256、推理代码 commit",
+  "backend": "BEV calib / I2P calib 的算法名和版本",
+  "metric": "ATE, IoU, miss_rate 的精确计算方式",
+  "matching": "3D IoU >= 0.3, Hungarian matching, class-conditional",
+  "test_method": "Wilcoxon signed-rank test, McNemar test",
+  "significance_level": 0.05,
+  "min_paired_gt": 5,
+  "label_version": "v2.0"
+}
+\end{lstlisting}
 
 \subsection{分割表}
 
