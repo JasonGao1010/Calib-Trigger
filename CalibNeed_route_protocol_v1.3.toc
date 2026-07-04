@@ -1,0 +1,93 @@
+\contentsline {section}{\numberline {1}总目标}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}主问题}{3}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}默认论文目标}{3}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}不可退让边界}{3}{subsection.1.3}%
+\contentsline {section}{\numberline {2}短命名规范}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}项目和方法}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}阶段名}{4}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}文件命名}{4}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}变量名}{5}{subsection.2.4}%
+\contentsline {section}{\numberline {3}任务定义}{6}{section.3}%
+\contentsline {subsection}{\numberline {3.1}在线输入}{6}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}在线决策}{7}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}离线标签}{7}{subsection.3.3}%
+\contentsline {section}{\numberline {4}信息边界}{7}{section.4}%
+\contentsline {subsection}{\numberline {4.1}允许字段}{7}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}禁止字段}{8}{subsection.4.2}%
+\contentsline {section}{\numberline {5}数据契约}{9}{section.5}%
+\contentsline {subsection}{\numberline {5.1}在线证据表}{9}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}离线标签表}{9}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}分割表}{9}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}成本表}{10}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}证据宇宙：全维度特征规范}{10}{subsection.5.5}%
+\contentsline {subsubsection}{\numberline {5.5.1}原始数据资产总览}{10}{subsubsection.5.5.1}%
+\contentsline {subsubsection}{\numberline {5.5.2}静态单帧证据}{10}{subsubsection.5.5.2}%
+\contentsline {paragraph}{geo：投影几何（per-camera + sample 聚合）}{10}{subsubsection.5.5.2}%
+\contentsline {paragraph}{edge：深度-边缘对齐（per-camera + sample 聚合）}{11}{table.6}%
+\contentsline {paragraph}{sup：跨模态支持}{11}{table.7}%
+\contentsline {paragraph}{det：检测质量}{12}{table.8}%
+\contentsline {paragraph}{unc：不确定性}{12}{table.9}%
+\contentsline {paragraph}{cam：多相机一致性}{12}{table.10}%
+\contentsline {paragraph}{nil：不需要标定的证据}{13}{table.11}%
+\contentsline {paragraph}{ctx：场景上下文}{13}{table.12}%
+\contentsline {subsubsection}{\numberline {5.5.3}时序动态证据}{14}{subsubsection.5.5.3}%
+\contentsline {paragraph}{时间窗口规范}{14}{subsubsection.5.5.3}%
+\contentsline {paragraph}{漂移特征（drift）}{14}{subsubsection.5.5.3}%
+\contentsline {paragraph}{趋势特征（trend）}{14}{table.14}%
+\contentsline {paragraph}{尖刺检测（spike）}{14}{table.15}%
+\contentsline {paragraph}{窗口稳定性特征}{15}{table.16}%
+\contentsline {paragraph}{ego-motion 时序特征}{15}{table.17}%
+\contentsline {paragraph}{时序构造规则}{15}{table.18}%
+\contentsline {subsubsection}{\numberline {5.5.4}跨维度交叉证据}{15}{subsubsection.5.5.4}%
+\contentsline {paragraph}{相机重叠区域一致性}{16}{subsubsection.5.5.4}%
+\contentsline {paragraph}{标定参数空间}{16}{table.19}%
+\contentsline {paragraph}{相机-LiDAR 时间偏移交互}{16}{table.20}%
+\contentsline {paragraph}{LiDAR 空间分布}{16}{table.21}%
+\contentsline {subsubsection}{\numberline {5.5.5}Feature Registry 规范}{17}{subsubsection.5.5.5}%
+\contentsline {subsubsection}{\numberline {5.5.6}证据完备性自检}{17}{subsubsection.5.5.6}%
+\contentsline {section}{\numberline {6}指标定义}{17}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Trigger rate}{17}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Cost}{18}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Benefit, Harm, Waste}{18}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Rates}{18}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}Benefit per cost}{18}{subsection.6.5}%
+\contentsline {subsection}{\numberline {6.6}Net utility}{18}{subsection.6.6}%
+\contentsline {section}{\numberline {7}顶会目标线}{19}{section.7}%
+\contentsline {subsection}{\numberline {7.1}默认强目标}{19}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}冲击线}{19}{subsection.7.2}%
+\contentsline {section}{\numberline {8}阶段路线}{20}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Gov：治理}{20}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Evid：证据}{20}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Det：检测缓存}{22}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Obs：可观测性}{24}{subsection.8.4}%
+\contentsline {subsection}{\numberline {8.5}Base：基线}{25}{subsection.8.5}%
+\contentsline {subsection}{\numberline {8.6}Gate：触发器}{26}{subsection.8.6}%
+\contentsline {subsection}{\numberline {8.7}Eval：主评价}{28}{subsection.8.7}%
+\contentsline {subsection}{\numberline {8.8}Abl：消融}{29}{subsection.8.8}%
+\contentsline {subsection}{\numberline {8.9}Paper：论文包}{30}{subsection.8.9}%
+\contentsline {subsection}{\numberline {8.10}Bank：后端选择，顶会增强项}{31}{subsection.8.10}%
+\contentsline {subsection}{\numberline {8.11}D2：第二下游，顶会增强项}{32}{subsection.8.11}%
+\contentsline {section}{\numberline {9}Rescue-first 规则}{32}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Evid rescue}{33}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Obs rescue}{33}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Gate rescue}{33}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}Eval rescue}{34}{subsection.9.4}%
+\contentsline {subsection}{\numberline {9.5}Paper rescue}{34}{subsection.9.5}%
+\contentsline {section}{\numberline {10}顶会投稿口径}{34}{section.10}%
+\contentsline {subsection}{\numberline {10.1}AAAI 口径}{34}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}CVPR 口径}{35}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}ICRA / IROS 口径}{35}{subsection.10.3}%
+\contentsline {section}{\numberline {11}论文图表清单}{35}{section.11}%
+\contentsline {subsection}{\numberline {11.1}图}{35}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.2}表}{36}{subsection.11.2}%
+\contentsline {section}{\numberline {12}最终 claim 层级}{36}{section.12}%
+\contentsline {subsection}{\numberline {12.1}Claim 1：任务贡献}{36}{subsection.12.1}%
+\contentsline {subsection}{\numberline {12.2}Claim 2：证据贡献}{36}{subsection.12.2}%
+\contentsline {subsection}{\numberline {12.3}Claim 3：方法贡献}{36}{subsection.12.3}%
+\contentsline {subsection}{\numberline {12.4}Claim 4：风险控制}{36}{subsection.12.4}%
+\contentsline {subsection}{\numberline {12.5}Claim 5：机制解释}{37}{subsection.12.5}%
+\contentsline {section}{\numberline {13}风险控制附录}{37}{section.13}%
+\contentsline {subsection}{\numberline {13.1}边界写法触发条件}{37}{subsection.13.1}%
+\contentsline {subsection}{\numberline {13.2}边界写法}{37}{subsection.13.2}%
+\contentsline {subsection}{\numberline {13.3}禁止心态}{37}{subsection.13.3}%
+\contentsline {section}{\numberline {14}一句话主线}{37}{section.14}%
