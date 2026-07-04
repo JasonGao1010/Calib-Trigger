@@ -172,13 +172,25 @@ def main():
     smoke_df = pd.read_parquet(ROOT / "out/det/smoke_pred.parquet")
     smoke_tokens = set(smoke_df["sample_token"])
 
-    # Build sample list: use existing smoke detections (500) as base
+    # Build sample→scene mapping via nuScenes SDK
+    from nuscenes.nuscenes import NuScenes
+    nusc = NuScenes(version="v1.0-trainval", dataroot=str(DATA/"nuscenes"), verbose=False)
+    sample_to_scene = {}
+    for scene in nusc.scene:
+        token = scene["first_sample_token"]
+        while token:
+            sample_to_scene[token] = scene["token"]
+            sample = nusc.get("sample", token)
+            token = sample["next"]
+
+    # Build sample list: use existing smoke detections first
     smoke_tokens_list = list(smoke_tokens)
     available_extra = [t for t in candidates if t in infos and t not in smoke_tokens]
     rng.shuffle(available_extra)
     selected = smoke_tokens_list[:N_SAMPLES] if len(smoke_tokens_list) >= N_SAMPLES else smoke_tokens_list + available_extra[:N_SAMPLES-len(smoke_tokens_list)]
     # Filter to those with perturb data
-    selected = [t for t in selected if (infos[t].get("scene_token", infos[t].get("scene_name", "")) in perturb_rows)][:N_SAMPLES]
+    selected = [t for t in selected if sample_to_scene.get(t, "") in perturb_rows][:N_SAMPLES]
+    print(f"Selected {len(selected)} samples with perturb+detection data")
 
     print(f"Processing {len(selected)} samples...")
 
@@ -188,7 +200,7 @@ def main():
     for idx, token in enumerate(selected):
         info = infos[token]
         cand = candidates[token]
-        scene_id = info.get("scene_token", info.get("scene_name", ""))
+        scene_id = sample_to_scene.get(token, "")
         perturb = perturb_rows.get(scene_id, {})
 
         gt_boxes = np.asarray(info.get("gt_boxes", []), dtype=np.float64)
