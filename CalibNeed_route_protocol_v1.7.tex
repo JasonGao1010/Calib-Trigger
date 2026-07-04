@@ -1427,7 +1427,7 @@ H_{\mathrm{Need}}
 同时要求：
 
 \begin{itemize}
-  \item \Need{} 在主要预算点优于 Rand / Time / Geo / Det / Unc / Temp / Cam。
+  \item \Need{} 在主要预算点优于 Rand / Time / Geo / Det / Unc / Temp / Cam / Calib。
   \item Pareto 曲线在主要预算区间占优。
   \item 高分 bin 中 beneficial 比例明显高于整体比例。
   \item harmful 和 waste 不在高分区域异常堆积。
@@ -2525,12 +2525,24 @@ Fig. 8 & Case panel & 展示成功、harm、waste、miss 案例 \\
 \toprule
 表 & 内容 & 目的 \\
 \midrule
-Table 1 & Main results & Method / Backend / GT / Cost / Benefit / Harm / Waste / BPC \\
+Table 1 & Main results & Method / Backend / GT / Trigger / Cost / RCost / Benefit / Harm / Waste / UnknownTrig / FailureTrig / BR / HR / WR / UR / FR / BPC / AvailN / LabelN \\
 Table 2 & Budget results & 多预算点比较 \\
 Table 3 & Backend results & BEV / I2P 分后端比较 \\
 Table 4 & Feature family & geo / edge / sup / det / unc / tmp / cam / nil 贡献 \\
 Table 5 & Ablation & 删除证据组后的 BPC / H / W \\
 Table 6 & Leakage audit & 证明在线输入无泄漏 \\
+Table 7 & Perturbation audit & 各扰动等级的标签分布、evidence AUC、Calib vs NoCalib vs Full 的 BPC 对比 \\
+\bottomrule
+\end{longtable}
+
+\subsection{新增图}
+
+\begin{longtable}{lll}
+\toprule
+图 & 内容 & 目的 \\
+\midrule
+Fig. 9 & Calib vs NoCalib vs Full & 展示 Need 不依赖 $T^0$ 参数的传感器证据贡献 \\
+Fig. 10 & Held-level / held-axis generalization & 展示跨扰动等级、扰动轴、扰动类型的泛化能力 \\
 \bottomrule
 \end{longtable}
 
@@ -2575,7 +2587,7 @@ Need reduces waste and controls harmful calibration calls.
 \subsection{Claim 5：机制解释}
 
 \begin{quote}
-Projection geometry, edge-depth alignment, detector-support consistency, and temporal dynamics are key evidence families for calibration-need diagnosis.
+Projection geometry, edge-depth alignment, detector-support consistency, and temporal stability are key evidence families for calibration-need diagnosis under controlled extrinsic perturbations.
 \end{quote}
 
 需要 Abl 和 case panel 支持。
