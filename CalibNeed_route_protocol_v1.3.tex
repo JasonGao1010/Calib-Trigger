@@ -2,7 +2,7 @@
 \documentclass[UTF8,10pt,a4paper]{ctexart}
 
 % =========================================================
-% CalibNeed Route Protocol v1.3
+% CalibNeed Route Protocol v1.4
 % Top-tier Route
 % =========================================================
 
@@ -87,7 +87,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\lhead{CalibNeed 路线协议 v1.3}
+\lhead{CalibNeed 路线协议 v1.4}
 \rhead{Top-tier Route}
 \cfoot{\thepage}
 
@@ -134,7 +134,7 @@
 
   {\Huge \bfseries CalibNeed 路线协议\par}
   \vspace{0.7cm}
-  {\LARGE v1.3 Top-tier Route\par}
+  {\LARGE v1.4 Top-tier Route\par}
   \vspace{0.7cm}
   {\Large GT-free Trigger for Online Extrinsic Calibration\par}
 
@@ -558,30 +558,424 @@ out/evid/c.csv
 
 后续若得到稳定 runtime，可以替换 proxy cost，但必须在 report 中记录替换规则。
 
-\subsection{Feature registry}
+\subsection{证据宇宙：全维度特征规范}
+
+本协议要求从 nuScenes 原始数据中系统性地物化所有可用维度的 GT-free 证据，确保方法的性能上限不受数据利用不足的限制。
+
+\subsubsection{原始数据资产总览}
+
+nuScenes trainval 提供以下原生资产：
+
+\begin{longtable}{llll}
+\toprule
+资产 & 粒度 & 数量 & 当前利用状态 \\
+\midrule
+6 相机图像 (1600×900) & per-camera-per-sample & 204,894 帧 & 仅边缘梯度、投影统计 \\
+LiDAR TOP 点云 & per-sample & 34,149 帧 & 投影几何、点数统计 \\
+LiDAR sweeps (含 time\_lag) & per-sweep & 307,341 条 & 几乎未利用 \\
+Ego pose (4×4 变换矩阵) & per-sample & 34,149 条 & 未利用 \\
+相机标定参数 (内参+外参) & per-camera-per-sample & 204,894 条 & 仅用于投影计算 \\
+场景文字描述 & per-scene & 850 条 & 仅提取数字 ID \\
+样本时序结构 & scene 内有序帧 & 850 scene × $\sim$40 帧 & 未利用 \\
+相机拓扑关系 & 6 相机固定布局 & 5 组重叠对 & 未利用 \\
+检测器输出 (current-$T^0$) & per-sample & 0 (待物化) & Det 阶段阻塞 \\
+\bottomrule
+\end{longtable}
+
+下面按四个维度系统性展开特征规范：静态单帧证据、时序动态证据、跨维度交叉证据、场景上下文扩展。
+
+\subsubsection{静态单帧证据}
+
+静态证据是从单个样本中直接提取的特征，不依赖前后帧。
+
+\paragraph{geo：投影几何（per-camera + sample 聚合）}
+
+当前已有 per-camera 原始值（\texttt{raw\_proj\_cam.csv}）和 sample 聚合值（\texttt{raw\_proj\_sample.csv}）。在此基础上必须完整物化以下三层：
+
+\begin{longtable}{lll}
+\toprule
+层级 & 特征 & 含义 \\
+\midrule
+per-camera & geo\_valid\_ratio & LiDAR 点投影到本相机有效像素的比例 \\
+per-camera & geo\_oob\_ratio & 前方但超出图像边界的比例 \\
+per-camera & geo\_point\_count & 投影到本相机的有效点数 \\
+per-camera & geo\_depth\_mean & 投影点平均深度 \\
+per-camera & geo\_depth\_std & 投影点深度标准差 \\
+per-camera & geo\_depth\_entropy & 投影点深度熵（反映空间分布的丰富程度） \\
+per-camera & geo\_img\_coverage & 投影点覆盖的图像区域比例 \\
+per-camera & geo\_border\_density & 图像边界区域的投影点密度（边界堆积可能暗示外参偏移） \\
+per-camera & geo\_sparse\_ratio & 投影点稀疏区域占比 \\
+\midrule
+sample 聚合 & geo\_\{feat\}\_mean & 6 相机均值 \\
+sample 聚合 & geo\_\{feat\}\_max & 6 相机最大值 \\
+sample 聚合 & geo\_\{feat\}\_min & 6 相机最小值 \\
+sample 聚合 & geo\_\{feat\}\_std & 6 相机标准差 \\
+\midrule
+跨相机差异 & geo\_\{feat\}\_range & max $-$ min，反映相机间不一致程度 \\
+跨相机差异 & geo\_\{feat\}\_cv & 变异系数 std/mean \\
+\bottomrule
+\end{longtable}
+
+\paragraph{edge：深度-边缘对齐（per-camera + sample 聚合）}
+
+当前已有 per-camera 原始值（\texttt{raw\_edge\_cam.csv}）和 sample 聚合值（\texttt{raw\_edge\_sample.csv}）。必须物化：
+
+\begin{longtable}{lll}
+\toprule
+层级 & 特征 & 含义 \\
+\midrule
+per-camera & edge\_grad\_mean & 图像梯度均值（边缘丰富度） \\
+per-camera & edge\_grad\_topk & top-k 边缘强度的均值 \\
+per-camera & edge\_depth\_boundary\_count & 深度不连续边界的数量 \\
+per-camera & edge\_depth\_align\_mean & 图像边缘与深度边界的对齐程度均值 \\
+per-camera & edge\_depth\_align\_topk & top-k 对齐度 \\
+per-camera & edge\_align\_ratio & 对齐率（对齐的深度边界 / 总深度边界） \\
+\midrule
+sample 聚合 & edge\_\{feat\}\_mean & 6 相机均值 \\
+sample 聚合 & edge\_\{feat\}\_max & 6 相机最大值 \\
+sample 聚合 & edge\_\{feat\}\_min & 6 相机最小值 \\
+sample 聚合 & edge\_\{feat\}\_std & 6 相机标准差 \\
+\bottomrule
+\end{longtable}
+
+外参漂移的典型表现之一是边缘-深度对齐程度下降（LiDAR 深度边界与图像边缘不再吻合）。edge\_align 系列特征是 geo 组的重要补充。
+
+\paragraph{sup：跨模态支持}
+
+需要检测器输出 $D_i^0$ 才能构造。在 Det 阶段完成后必须物化：
+
+\begin{longtable}{lll}
+\toprule
+特征 & 含义 \\
+\midrule
+sup\_lidar\_box\_support\_mean & 所有检测框内 LiDAR 点数比例的均值 \\
+sup\_lidar\_box\_support\_std & 框间 support 的差异 \\
+sup\_lidar\_box\_support\_topk & top-k 高置信度框的 support \\
+sup\_sem\_support & 语义一致性：框类别与框内点云结构是否一致 \\
+sup\_support\_entropy & 框内 support 分布的熵 \\
+sup\_high\_score\_low\_support\_ratio & 高置信低 support 框的比例（疑似标定问题） \\
+sup\_low\_score\_high\_support\_ratio & 低置信高 support 框的比例（疑似检测器问题） \\
+\bottomrule
+\end{longtable}
+
+\paragraph{det：检测质量}
+
+完全依赖 $D_i^0$。Det 阶段完成后必须物化：
+
+\begin{longtable}{lll}
+\toprule
+特征 & 含义 \\
+\midrule
+det\_box\_count & 检测框总数 \\
+det\_score\_mean & 所有框置信度均值 \\
+det\_score\_std & 置信度标准差 \\
+det\_score\_top1 & 最高置信度 \\
+det\_score\_topk\_mean & top-k 框置信度均值 \\
+det\_low\_score\_ratio & 低置信度框比例（低于阈值的框数 / 总框数） \\
+det\_class\_entropy & 框类别分布的熵（衡量检测多样性） \\
+det\_empty\_frame\_flag & 是否为空帧（检测框数 = 0） \\
+det\_box\_size\_mean & 框的平均尺寸（外参偏移可能导致框尺寸系统性变化） \\
+det\_box\_size\_std & 框尺寸差异 \\
+\bottomrule
+\end{longtable}
+
+\paragraph{unc：不确定性}
+
+\begin{longtable}{lll}
+\toprule
+特征 & 含义 & 来源 \\
+\midrule
+unc\_score\_entropy & 检测置信度分布的熵 & $D_i^0$ \\
+unc\_confidence\_support\_gap & 高置信框 support 不足的总体程度 & sup + det 交叉 \\
+unc\_projection\_consistency & per-camera 投影统计的跨相机一致性 & geo 跨相机差异 \\
+unc\_edge\_align\_volatility & 边缘对齐在 6 个相机间的波动 & edge 跨相机 std \\
+\bottomrule
+\end{longtable}
+
+\paragraph{cam：多相机一致性}
+
+\begin{longtable}{lll}
+\toprule
+特征 & 含义 \\
+\midrule
+cam\_missing\_count & 缺失/异常的相机数量 \\
+cam\_geo\_valid\_range & 6 相机 geo\_valid\_ratio 的 range \\
+cam\_geo\_valid\_cv & 6 相机 geo\_valid\_ratio 的变异系数 \\
+cam\_edge\_align\_range & 6 相机 edge\_align\_mean 的 range \\
+cam\_overlap\_consistency & 相邻相机重叠区域投影一致性（见 5.5.4） \\
+cam\_anomaly\_camera\_flag & 是否存在单相机异常（某相机与其他 5 台显著不同） \\
+cam\_anomaly\_camera\_count & 异常相机数量 \\
+\bottomrule
+\end{longtable}
+
+\paragraph{nil：不需要标定的证据}
+
+\begin{longtable}{lll}
+\toprule
+特征 & 含义 \\
+\midrule
+nil\_geo\_valid\_high & 所有 camera geo\_valid\_ratio 均高于阈值 \\
+nil\_geo\_oob\_low & 所有 camera geo\_oob\_ratio 均低于阈值 \\
+nil\_edge\_align\_high & 所有 camera edge\_align\_mean 均高于阈值 \\
+nil\_multi\_cam\_stable & 跨相机各指标均稳定（无异常相机） \\
+nil\_all\_clear\_score & 综合"一切正常"评分 \\
+\bottomrule
+\end{longtable}
+
+nil 组的意义：当样本的各项证据都表明"没问题"时，不应触发标定浪费计算量。这和"找问题"的证据是互补的。
+
+\paragraph{ctx：场景上下文}
+
+\begin{longtable}{lll}
+\toprule
+特征 & 含义 & 来源 \\
+\midrule
+ctx\_point\_density\_proxy & LiDAR 点云密度代理（点数 / 可视范围） & LiDAR points \\
+ctx\_lidar\_depth\_mean & LiDAR 平均深度（反映场景开阔程度） & LiDAR points \\
+ctx\_lidar\_depth\_std & LiDAR 深度标准差 & LiDAR points \\
+ctx\_lidar\_vertical\_spread & LiDAR 点垂直分布范围 & LiDAR points \\
+ctx\_ego\_speed & 自车速度（从 ego pose 差分计算） & raw\_pose.csv \\
+ctx\_ego\_acceleration & 自车加速度 & raw\_pose.csv \\
+ctx\_ego\_angular\_speed & 自车角速度（转弯速率） & raw\_pose.csv \\
+ctx\_ego\_is\_moving & 自车是否在运动中 & raw\_pose.csv \\
+ctx\_scene\_weather & 天气标签（从 scene description 解析） & raw\_scene.csv \\
+ctx\_scene\_road\_type & 道路类型标签 & raw\_scene.csv \\
+ctx\_scene\_traffic\_level & 交通密度标签 & raw\_scene.csv \\
+\bottomrule
+\end{longtable}
+
+场景描述解析规则：
+\begin{itemize}
+  \item 天气：含 rain/snow/fog/wet → 对应标签；否则 clear。
+  \item 道路类型：含 intersection/cross → intersection；含 parking → parking\_lot；含 highway/freeway → highway；否则 urban\_street。
+  \item 交通密度：含 truck/bus/pedestrian/bicycle 等多类交通参与者 → heavy；含 parked → light；否则 moderate。
+\end{itemize}
+
+这些标签从描述文本中用关键词规则提取，不依赖 GT。不能用于在线推理（在线系统未必有此信息），但可用于离线分层分析和论文中的 condition-specific 报告。
+
+\subsubsection{时序动态证据}
+
+这是当前协议最大的缺口。850 个场景中每个场景包含约 40 帧按时间顺序排列的样本，但当前所有特征都是逐帧独立计算的，完全忽略了时序结构。外参漂移是一个连续物理过程，只有在时间轴上看才能区分"真正的漂移"和"单帧噪声"。
+
+\paragraph{时间窗口规范}
+
+对每个样本 $i$（在场景 $S$ 内），定义回溯窗口 $(i-k, i]$，其中 $k$ 为窗口大小（默认 $k=5$，需在 Evid 阶段确定并通过 split 审计）。
+
+\textbf{严禁使用 $i$ 之后的帧}：这是时序泄漏，等同于在线系统看到了"未来"。Leakage audit 必须逐 feature 验证窗口终点 $\le i$。
+
+\paragraph{漂移特征（drift）}
+
+对任意已有静态特征 $f$，定义其漂移：
+
+\[
+\Delta f_i = f_i - \bar{f}_{(i-k,i-1]}
+\]
+
+其中 $\bar{f}_{(i-k,i-1]}$ 是窗口内（不含当前帧）的均值。
+
+必须计算的漂移特征覆盖全部静态证据维度：
+
+\begin{longtable}{lll}
+\toprule
+漂移特征 & 对应静态特征 & 含义 \\
+\midrule
+tmp\_geo\_valid\_drift & geo\_valid\_ratio\_mean & 投影有效性是否在下降 \\
+tmp\_geo\_oob\_drift & geo\_oob\_ratio\_mean & OOB 比例是否在上升 \\
+tmp\_geo\_depth\_drift & geo\_depth\_mean\_mean & 投影深度分布是否在变化 \\
+tmp\_edge\_align\_drift & edge\_align\_mean\_mean & 边缘对齐是否在恶化 \\
+tmp\_edge\_grad\_drift & edge\_grad\_mean\_mean & 图像边缘结构是否变化 \\
+tmp\_det\_score\_drift & det\_score\_mean & 检测置信度是否在下降 \\
+tmp\_det\_count\_drift & det\_box\_count & 检测框数量是否在减少 \\
+tmp\_cam\_valid\_range\_drift & cam\_geo\_valid\_range & 跨相机不一致是否在扩大 \\
+\bottomrule
+\end{longtable}
+
+\paragraph{趋势特征（trend）}
+
+对窗口内的特征序列做线性拟合，取斜率作为趋势：
+
+\[
+\text{trend}_i(f) = \text{slope of } f \text{ over window } (i-k, i]
+\]
+
+\begin{longtable}{ll}
+\toprule
+趋势特征 & 含义 \\
+\midrule
+tmp\_geo\_valid\_trend & 投影有效性持续恶化（更可能对应外参漂移）vs 随机波动 \\
+tmp\_edge\_align\_trend & 边缘对齐持续恶化 vs 波动 \\
+tmp\_det\_score\_trend & 检测质量持续下降 vs 波动 \\
+\bottomrule
+\end{longtable}
+
+趋势比单帧漂移更有信息量：持续下滑暗示外参漂移，单帧尖刺更可能是遮挡或传感器噪声。
+
+\paragraph{尖刺检测（spike）}
+
+\[
+\text{spike}_i(f) = \mathbb{1}[|f_i - \bar{f}_{(i-k,i-1]}| > 2 \cdot \sigma_{(i-k,i-1]}]
+\]
+
+其中 $\sigma$ 是窗口内标准差。尖刺标记用于区分"单帧异常"和"持续漂移"。
+
+\begin{longtable}{ll}
+\toprule
+尖刺特征 & 含义 \\
+\midrule
+tmp\_geo\_spike & 投影几何是否出现单帧突变 \\
+tmp\_edge\_spike & 边缘对齐是否出现单帧突变 \\
+tmp\_det\_spike & 检测质量是否出现单帧突变 \\
+\bottomrule
+\end{longtable}
+
+\paragraph{窗口稳定性特征}
+
+\begin{longtable}{ll}
+\toprule
+特征 & 含义 \\
+\midrule
+tmp\_\{f\}\_window\_std & 窗口内 $f$ 的标准差（衡量波动幅度） \\
+tmp\_\{f\}\_window\_range & 窗口内 $f$ 的极差（max $-$ min） \\
+tmp\_multi\_dim\_volatility & 多个维度的 window\_std 的均值（综合波动性） \\
+\bottomrule
+\end{longtable}
+
+\paragraph{ego-motion 时序特征}
+
+从 \texttt{raw\_pose.csv} 中提取的自车运动本身就是时序信号：
+
+\begin{longtable}{ll}
+\toprule
+特征 & 含义 \\
+\midrule
+tmp\_ego\_speed\_current & 当前帧自车速度 \\
+tmp\_ego\_speed\_mean & 窗口内平均速度 \\
+tmp\_ego\_speed\_std & 窗口内速度波动 \\
+tmp\_ego\_acc\_mean & 窗口内平均加速度 \\
+tmp\_ego\_angular\_current & 当前帧角速度（转弯速率） \\
+tmp\_ego\_angular\_mean & 窗口内平均角速度 \\
+tmp\_ego\_motion\_change & 当前帧与窗口平均运动状态的差异 \\
+\bottomrule
+\end{longtable}
+
+自车运动与外参感知之间存在交互：急转弯、急加速时，传感器振动和时序同步误差更明显，可能导致投影证据出现"假阳性"漂移。记录 ego-motion 特征可以在模型中显式控制这个混淆因素。
+
+\paragraph{时序构造规则}
+
+\begin{enumerate}
+  \item 时序特征只在场景内部计算，不跨场景。
+  \item 窗口内不足 $k$ 帧时（场景开头），使用已有的全部前序帧。
+  \item 第一帧（无前序帧）的时序特征标记为 NA，不参与训练但保留用于在线边界情况分析。
+  \item 窗口大小 $k$ 作为超参数记录在 feature registry 中，需在 dev 上验证不敏感。
+  \item 每个 tmp 特征必须在 leak audit 中验证：窗口仅使用时间戳 $\le$ 当前帧的数据。
+\end{enumerate}
+
+\subsubsection{跨维度交叉证据}
+
+除了在各维度内部提取特征，还需要构造跨维度交叉特征，捕获"一个维度异常 + 另一个维度正常"等组合模式。
+
+\paragraph{相机重叠区域一致性}
+
+nuScenes 6 相机布局存在 5 组重叠对：FRONT-FRONT\_LEFT、FRONT-FRONT\_RIGHT、FRONT\_LEFT-BACK\_LEFT、FRONT\_RIGHT-BACK\_RIGHT、BACK\_LEFT-BACK、BACK\_RIGHT-BACK。
+
+在重叠区域中，两个相机投影的 LiDAR 点应对应相同的 3D 结构。计算：
+
+\begin{longtable}{ll}
+\toprule
+特征 & 含义 \\
+\midrule
+cam\_overlap\_depth\_diff & 重叠区域两个相机投影点的深度差异 \\
+cam\_overlap\_valid\_diff & 重叠区域两个相机有效投影比例的差异 \\
+cam\_overlap\_count & 有多少对重叠相机存在可用重叠区域 \\
+\bottomrule
+\end{longtable}
+
+外参偏移时，相邻相机重叠区域的一致性会先于单相机全局统计下降。
+
+\paragraph{标定参数空间}
+
+当前外参 $T_i^0$ 本身的值也是合法在线输入（标定前可见、GT-free）。从 \texttt{raw\_calib.csv} 的 sensor2lidar\_translation 和 sensor2lidar\_rotation 提取：
+
+\begin{longtable}{ll}
+\toprule
+特征 & 含义 \\
+\midrule
+calib\_\{cam\}\_translation\_norm & 每相机到 LiDAR 的平移向量模长 \\
+calib\_\{cam\}\_rotation\_angle & 每相机到 LiDAR 的等效旋转角 \\
+calib\_translation\_range & 6 相机平移模长的 range \\
+calib\_rotation\_range & 6 相机旋转角的 range \\
+calib\_pairwise\_consistency & 相邻相机间外参差异的一致性 \\
+\bottomrule
+\end{longtable}
+
+在 nuScenes 中 current $T^0$ 是已知的标定值。如果某些相机的外参参数与历史或与其他相机出现不一致，这本身就是信号。
+
+\paragraph{相机-LiDAR 时间偏移交互}
+
+\texttt{raw\_proj\_cam.csv} 已记录 cam\_lidar\_time\_offset\_ms。在此基础上：
+
+\begin{longtable}{ll}
+\toprule
+特征 & 含义 \\
+\midrule
+offset\_range & 6 相机时间偏移的 range \\
+offset\_max\_abs & 最大绝对偏移 \\
+offset\_pattern & 偏移模式（是否有规律性） \\
+\bottomrule
+\end{longtable}
+
+时间偏移本身不是外参标定问题，但它是投影质量的混淆因素。记录它可以帮助模型区分"因为时间偏移导致的投影差"和"因为外参漂移导致的投影差"。
+
+\paragraph{LiDAR 空间分布}
+
+从 per-sample LiDAR 点云的 3D 坐标分布中提取：
+
+\begin{longtable}{ll}
+\toprule
+特征 & 含义 \\
+\midrule
+lidar\_vertical\_spread & 点云垂直分布范围（高度方向 std） \\
+lidar\_horizontal\_spread & 点云水平分布范围 \\
+lidar\_range\_distribution & 不同距离段的点数比例（0-10m / 10-30m / 30-50m / 50m+） \\
+lidar\_ground\_ratio & 地面点比例（从高度分布估计） \\
+\bottomrule
+\end{longtable}
+
+这些特征反映场景的 3D 结构丰富度，与标定需求间可能存在交互（结构丰富的场景，标定的边际收益可能更大）。
+
+\subsubsection{Feature Registry 规范}
 
 每个 feature 至少记录：
 
 \begin{lstlisting}
-name, group, source, time, pre, gtfree, cost, leak, causal, status
+name, group, source, time_boundary, pre_calib, gt_free, cost_layer,
+leakage_risk, causal_position, executable, status
 \end{lstlisting}
 
-推荐证据组：
+强调字段：
 
-\begin{longtable}{lll}
-\toprule
-组名 & 中文含义 & 例子 \\
-\midrule
-geo & 当前投影几何 & valid ratio, boundary offset, depth anomaly \\
-sup & 跨模态支持 & LiDAR-in-box, structure support, support entropy \\
-det & 检测质量 & score mean, top-k confidence, class entropy \\
-unc & 不确定性 & score entropy, box jitter, confidence-support gap \\
-tmp & 时序稳定性 & support drift, confidence drift, one-frame spike \\
-cam & 多相机一致性 & camera variance, conflict count, missing pattern \\
-ctx & 场景上下文 & day/night, density proxy, ego-motion proxy \\
-nil & no-need evidence & low anomaly, stable support, low uncertainty \\
-\bottomrule
-\end{longtable}
+\begin{itemize}
+  \item \texttt{time\_boundary}：对 static 特征标 \texttt{per\_frame}；对 tmp 特征标 \texttt{window\_[k]\_past\_only}。
+  \item \texttt{causal\_position}：明确该特征在线性推理时能否被合法使用。
+  \item \texttt{executable}：只有在在线阶段所有前序依赖（detector、LiDAR、图像）都可用时才标 true。
+  \item \texttt{status}：materialized / pending / blocked。
+\end{itemize}
+
+\subsubsection{证据完备性自检}
+
+进入 Obs 阶段前必须确认：
+
+\begin{enumerate}
+  \item 静态单帧证据：geo / edge / sup / det / unc / cam / nil / ctx 八个组**均至少有 3 个已物化的 executable 特征**。
+  \item 时序动态证据：tmp 组**至少物化了 drift、trend、spike、window\_std 四类特征各至少 2 个**。
+  \item 跨维度交叉证据：至少物化了 overlap\_consistency 和 calib\_param 两类中的各 1 个特征。
+  \item Ego-motion 特征已从 raw\_pose.csv 物化。
+  \item 场景上下文标签（weather / road\_type / traffic\_level）已提取并用于分层分析。
+  \item 每个特征在 registry 中有完整记录。
+  \item Leakage audit 对所有特征（尤其是 tmp 组的时序方向）通过，blocking leakage = 0。
+\end{enumerate}
+
+若任一条件不满足，说明数据利用不足，不得进入 Obs 阶段。
 
 % =========================================================
 \section{指标定义}
@@ -702,7 +1096,7 @@ B(\pi,b)
 % =========================================================
 \section{顶会目标线}
 
-v1.3 默认不以最低线为目标，而以强方法论文为目标。
+v1.4 默认不以最低线为目标，而以强方法论文为目标。
 
 \subsection{默认强目标}
 
@@ -815,7 +1209,7 @@ Rescue-first 要求：
 
 \subsection{Evid：证据}
 
-目标：构造 sample-level GT-free 当前状态证据表，并分离离线标签。
+目标：构造 sample-level GT-free 当前状态证据表，覆盖静态单帧、时序动态、跨维度交叉和场景上下文全部四个维度，并分离离线标签。
 
 输入：
 
@@ -824,6 +1218,9 @@ Rescue-first 要求：
   \item 当前图像 \(I_i\)；
   \item 当前点云 \(P_i\)；
   \item 当前 detector output \(D_i^0\)，若尚未物化则由 Det 阶段补齐；
+  \item Ego pose 序列（用于提取自车运动特征）；
+  \item 相机标定参数（用于提取标定参数空间特征）；
+  \item 场景描述文本（用于提取天气/道路/交通标签）；
   \item 合法 pre-calibration evidence；
   \item 后端离线结果标签，仅进入 label table。
 \end{itemize}
@@ -835,11 +1232,23 @@ out/evid/x.csv
 out/evid/y.csv
 out/evid/q.csv
 out/evid/c.csv
-out/evid/avail.csv
 out/evid/reg.csv
 out/evid/leak.csv
 out/evid/rep.json
 out/evid/audit.md
+-- 时序证据 --
+out/evid/tmp_drift.csv
+out/evid/tmp_trend.csv
+out/evid/tmp_spike.csv
+out/evid/tmp_window_stat.csv
+-- 跨维度证据 --
+out/evid/cross_overlap.csv
+out/evid/cross_calib.csv
+out/evid/cross_lidar_spatial.csv
+-- 场景上下文 --
+out/evid/ctx_scene_label.csv
+-- 时序泄漏审计 --
+out/evid/leak_temporal.csv
 \end{lstlisting}
 
 通过线：
@@ -849,7 +1258,13 @@ out/evid/audit.md
   \item 每行唯一 sample。
   \item online feature 与 offline label 分表。
   \item split 无 scene overlap。
+  \item 八个静态证据组（geo / edge / sup / det / unc / cam / nil / ctx）均至少有 3 个已物化的 executable 特征。
+  \item tmp 组至少物化了 drift、trend、spike、window\_std 四类各 2 个以上特征。
+  \item 跨维度交叉证据至少物化了 overlap\_consistency 和 calib\_param 各 1 个特征。
+  \item Ego-motion 特征已从 raw\_pose.csv 物化。
+  \item 场景上下文标签（weather / road\_type / traffic\_level）已提取并可用于分层分析。
   \item 每个 feature 有来源和时间边界。
+  \item 时序特征的 window\_past\_only 约束在 \texttt{leak\_temporal.csv} 中逐条审计通过。
   \item \(|F_{\mathrm{ban}} \cap F_{\mathrm{evid}}|=0\)。
   \item 不训练模型。
   \item 不选阈值。
@@ -859,9 +1274,11 @@ out/evid/audit.md
 Rescue-first 要求：
 
 \begin{itemize}
-  \item 若 evidence 弱，优先补 det / sup / tmp / cam / ctx，而不是降低目标。
+  \item 若 evidence 弱，按维度逐一排查：静态 → 时序 → 跨维度 → 上下文，优先补缺失维度而不是降低目标。
+  \item 若某个证据组特征不足 3 个，检查该组是否已从能用的所有数据源（per-camera、per-sample、跨相机）提取。
+  \item 若 tmp 特征构造困难，先确保至少 geo\_drift 和 edge\_align\_drift 两类核心漂移特征可用。
+  \item 若 ego-motion 数据不可读，从 raw\_pose.csv 重新确认数据完整性，不跳过。
   \item 若 label 分布极不平衡，先做 backend-specific 和 condition-specific 分析。
-  \item 若特征覆盖不足，先补 raw projection、edge、time-offset 和 detector-support。
   \item 若 feature source 不清楚，先补 registry，不进入 Obs。
 \end{itemize}
 
@@ -970,7 +1387,7 @@ Rescue-first 要求：
 
 \subsection{Obs：可观测性}
 
-目标：判断 \(x_i\) 是否包含 need 信号。Obs 是审计，不是主方法，但 v1.3 要把它做成强证据入口。
+目标：判断 \(x_i\) 是否包含 need 信号。Obs 是审计，不是主方法，但 v1.4 要把它做成强证据入口。
 
 对每个后端 \(b\)，做四类任务：
 
@@ -1018,8 +1435,9 @@ Need_i^b = \mathbb{1}[u_i^b>0].
   \item first waste rank；
   \item split table；
   \item backend table；
-  \item feature-family table；
-  \item condition table；
+  \item feature-family table（含静态 family 与时序 family 分列）；
+  \item condition table（天气、道路类型、交通密度、昼夜、自车运动状态）；
+  \item temporal ablation table（静态特征 only vs 静态+时序 vs 时序 only 的 AUC/AP 对比）；
   \item case panel。
 \end{itemize}
 
@@ -1033,6 +1451,7 @@ out/obs/bin.csv
 out/obs/topk.csv
 out/obs/split.csv
 out/obs/family.csv
+out/obs/family_temporal.csv
 out/obs/cond.csv
 out/obs/case.jsonl
 out/obs/audit.md
@@ -1046,6 +1465,7 @@ out/obs/audit.md
   \item score bins 有单调或准单调趋势。
   \item harmful 和 waste 不在高分区域异常堆积。
   \item 至少一组 raw / det / support evidence 对排序有清晰贡献。
+  \item 时序特征（drift / trend / spike）至少一个 family 的 AUC 显著高于随机 baseline。
 \end{itemize}
 
 Rescue-first 要求：
@@ -1056,6 +1476,7 @@ Rescue-first 要求：
   \item 若 risk 高，优先补 risk head、uncertainty、temporal persistence。
   \item 若 waste 高，优先补 nil evidence、stable support 和 low anomaly features。
   \item 若 dev 有信号但 test 弱，先做 scene / condition / density split，不马上降 claim。
+  \item 若时序特征 AUC 不优于静态特征，检查 drift 方向是否正确、窗口大小 $k$ 是否合适、是否为场景开头 NA 过多。
 \end{itemize}
 
 \subsection{Base：基线}
