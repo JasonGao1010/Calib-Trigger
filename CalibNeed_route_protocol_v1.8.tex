@@ -1373,7 +1373,19 @@ $U$ 标签不计入 B、H、W 的任何一项。触发 $U$ 标签样本时单独
 \qquad \epsilon = 1.
 \]
 
-当 $\Cost = 0$ 时 $\BPC = B$。\(\BPC\) 是主效率指标，越高表示每单位标定成本换来的 beneficial 样本越多。
+当 $\Cost = 0$ 时 $\BPC = B$。
+
+论文中 BPC 分两级报告，对应不同的 cost 定义：
+\[
+\BPC_{\mathrm{calib}} = \frac{B}{\max(\epsilon, \Cost_{\mathrm{calib}})},
+\qquad
+\BPC_{\mathrm{total}} = \frac{B}{\max(\epsilon, \Cost_{\mathrm{total}})}.
+\]
+
+\begin{itemize}
+  \item 仅有 proxy cost 时：主指标为 $\BPC_{\mathrm{calib}}$，论文用语为 \textbf{benefit-per-trigger}。
+  \item 有真实 runtime 或 evidence cost 后：主指标切换为 $\BPC_{\mathrm{total}}$，方可使用 \textbf{compute-aware}。
+\end{itemize}
 
 \subsection{Net utility}
 
@@ -1724,6 +1736,10 @@ risk: - \ \mathrm{vs}\ \{+,0\}.
 
 \[
 waste: 0 \ \mathrm{vs}\ \{+,-\}.
+\]
+
+\[
+unknown: U \ \mathrm{vs}\ \{+, -, 0\}.
 \]
 
 \[
@@ -2233,7 +2249,7 @@ Rescue-first 要求：
   \item 在线外参标定昂贵，盲目触发会浪费计算量，甚至伤害下游感知。
   \item 部署时没有 GT，在线系统不能直接知道某次标定是否 beneficial。
   \item 本文提出 \CalibNeed{}，先通过 per-box 统计检验定义 calibration need 的可操作化标签，再训练 GT-free trigger 在线判断是否需要标定。
-  \item \Need{} 只用标定前可见 evidence，三头模型分别控制 beneficial 召回、harmful 风险和 waste 浪费。
+  \item \Need{} 只用标定前可见 evidence，四头模型（benefit / risk / waste / unknown-risk）分别控制四类调用的质量。
   \item 在人工扰动条件下的实验中，\Need{} 在同等触发预算下稳定提高 benefit-per-trigger，并显著减少 waste / harmful / unknown calibration calls。
 \end{enumerate}
 
