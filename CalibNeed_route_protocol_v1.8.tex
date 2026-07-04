@@ -764,7 +764,7 @@ U & 信息不足以判定 & 权重为 0，不参与 Gate 训练。触发 U 时�
   \item 合理性检查：投影异常样本中 beneficial 比例是否高于整体。
   \item 跨后端一致性：BEV 和 I2P 标签的 Cohen's $\kappa$。
   \item 时序一致性：同场景相邻帧标签一致率（LAR）和标签转移矩阵。
-  \item 人工抽查：高增益、高损失、边缘 beneficial、跨后端矛盾、投影异常但 no-risk 五类各 5-10 例。
+  \item 人工抽查：高增益、高损失、边缘 beneficial、跨后端矛盾、投影异常但 no-observed-effect 五类各 5-10 例。
 \end{enumerate}
 
 \subsubsection{标签体系输出文件}
@@ -1779,6 +1779,7 @@ Need_i^b = \mathbb{1}[u_i^b>0].
   \item feature-family table（含静态 family 与时序 family 分列）；
   \item condition table（天气、道路类型、交通密度、昼夜、自车运动状态）；
   \item temporal ablation table（静态特征 only vs 静态+时序 vs 时序 only 的 AUC/AP 对比）；
+  \item unknown observability（U vs 非 U 的 AUC/AP、top-k composition、first unknown rank）；
   \item label predictability probe（$\text{DET}_A$ 自身特征预测其产生标签的 AUC）：若 probe 低，说明当前标签在当前证据集合下可预测性有限，原因可能是标签噪声、backend 不稳定或 evidence 不足；
   \item case panel。
 \end{itemize}
@@ -2222,7 +2223,7 @@ out/abl/audit.md
 \BPC_{\mathrm{ablated}}.
 \]
 
-且至少若干消融会明确增加 \(H\) 或 \(W\)。
+核心证据组（geo、edge、det、tmp、risk）应在至少一个后端上显示 BPC 下降；非核心组若无贡献，报告边界而不硬性 claim 贡献。至少若干消融会明确增加 $H$、$W$、$U$ 或 $\mathrm{FailureTrig}$。
 
 Rescue-first 要求：
 
@@ -2488,8 +2489,7 @@ AAAI 口径强调：
 推荐主叙事：
 
 \begin{quote}
-We formulate calibration triggering as a GT-free decision problem and show that
-pre-calibration evidence can improve benefit-per-cost under equal compute budgets.
+We formulate calibration triggering as a GT-free decision problem and show that, under controlled extrinsic perturbations, pre-calibration evidence can improve benefit-per-trigger under equal trigger budgets.
 \end{quote}
 
 \subsection{CVPR 口径}
@@ -2562,7 +2562,7 @@ Table 1 & Main results & Method / Backend / GT / Trigger / Cost / RCost / Benefi
 Table 2 & Budget results & 多预算点比较 \\
 Table 3 & Backend results & BEV / I2P 分后端比较 \\
 Table 4 & Feature family & geo / edge / sup / det / unc / tmp / cam / nil 贡献 \\
-Table 5 & Ablation & 删除证据组后的 BPC / H / W \\
+Table 5 & Ablation & 删除证据组后的 BPC / H / W / UR / FR \\
 Table 6 & Leakage audit & 证明在线输入无泄漏 \\
 Table 7 & Perturbation audit & 各扰动等级的标签分布、evidence AUC、Calib vs NoCalib vs Full 的 BPC 对比 \\
 \bottomrule
