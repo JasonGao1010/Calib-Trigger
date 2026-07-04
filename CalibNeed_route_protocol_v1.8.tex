@@ -451,7 +451,7 @@ severe & $(0.5, 1.0]$ & $(10, 20]$ \\
 \bottomrule
 \end{longtable}
 
-扰动在 3 个旋转轴（roll, pitch, yaw）和 3 个平移方向（x, y, z）上独立随机采样（均匀分布）。每个样本从四个等级中等比例分配。所有扰动参数在 experiment seed 中固定，可复现。
+扰动在 3 个旋转轴（roll, pitch, yaw）和 3 个平移方向（x, y, z）上独立随机采样（均匀分布）。扰动等级按 scene 等比例采样（各等级 scene 数量相等）；sample-level 分布因 scene 长度不同可能略有偏差，必须在 perturb manifest 中报告实际 sample 分布。所有扰动参数在 experiment seed 中固定，可复现。
 
 \subsubsection{扰动对象与坐标约定}
 
@@ -1929,8 +1929,9 @@ a_i =
 \begin{itemize}
   \item 四维 grid search，每维搜索范围 $[0.1, 0.9]$，步长 0.1。$\tau_u$ 粗搜后精细调整。
   \item 优化目标：$\BPC$。
-  \item 约束：$\HR \le \HR_{\mathrm{All}}$，$\WR \le \WR_{\mathrm{All}}$，$\UR \le \UR_{\mathrm{All}}$，且 $n_{\mathrm{trig}} \ge 0.05 \cdot N$。
-  \item 若约束无法同时满足，优先级：$\HR$ > $\UR$ > $\WR$ > $n_{\mathrm{trig}}$。
+  \item 约束：$\HR \le \HR_{\mathrm{All}}$，$\WR \le \WR_{\mathrm{All}}$，$\UR \le \UR_{\mathrm{All}}$，$\FR \le \FR_{\mathrm{All}}$，且 $n_{\mathrm{trig}} \ge 0.05 \cdot N$。
+  \item 若约束无法同时满足，优先级：$\HR$ > $\FR$ > $\UR$ > $\WR$ > $n_{\mathrm{trig}}$。
+  \item $\FR$（FailureTrig rate）只在后端运行后才能确定；Gate 搜索时可用 $\FR_{\mathrm{All}}$ 作为上界近似，Eval 阶段报告真实 FR。
   \item 搜索到的 $\tau_s, \tau_r, \tau_w, \tau_u$ 在 test 上冻结，不再调整。
 \end{itemize}
 
