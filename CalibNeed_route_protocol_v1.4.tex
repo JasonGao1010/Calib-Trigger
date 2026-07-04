@@ -1282,6 +1282,200 @@ Rescue-first 要求：
   \item 若 feature source 不清楚，先补 registry，不进入 Obs。
 \end{itemize}
 
+\subsection{标签质量审计}
+
+离线标签 $y_i^b \in \{+, -, 0\}$ 是整个监督学习管线的基础。如果标签有系统性错误，Gate 学习的就是错误信号，Eval 的结论也会被污染。本审计不要求标签"完美"，但要求建立多层信心。
+
+\subsubsection{根本困难}
+
+不存在"是否应该标定"的客观真值。我们只有下游感知指标的标定前后变化，而这个变化是否足够大、是否具有实际意义，本身依赖阈值。因此标签审计的目标不是证明标签绝对正确，而是：
+
+\begin{enumerate}
+  \item 确保标签生成过程透明、可复现。
+  \item 通过多角度交叉验证排除系统性偏差。
+  \item 量化标签的不确定性（阈值敏感性、统计噪声）。
+  \item 在论文中诚实报告标签的质量边界。
+\end{enumerate}
+
+\subsubsection{层 1：标签生成过程文档化}
+
+在 \texttt{out/evid/label\_source\_audit.md} 中必须记录：
+
+\begin{lstlisting}
+metric_name: 下游评价指标（如 NDS, mAP, recall@k）
+metric_definition: 指标精确定义和计算代码提交 hash
+baseline_value: 使用 T^0 时的指标值（per sample）
+post_calib_value: 使用 T^b 时的指标值（per sample）
+delta: post_calib_value - baseline_value
+delta_distribution: delta 的整体分布（直方图或五数概括）
+threshold_beneficial: delta >= tau_pos 判定为 +
+threshold_harmful: delta <= tau_neg 判定为 -
+threshold_norisk: tau_neg < delta < tau_pos 判定为 0
+threshold_source: 阈值的选择依据（文献、经验、或数据驱动）
+backend_specific: 是否对每个后端使用了相同的 metric 和 threshold
+\end{lstlisting}
+
+若当前标签无法追溯到上述信息，必须在进入 Gate 之前补全或重新生成。
+
+\subsubsection{层 2：标签分布审计}
+
+必须报告以下分布并在论文中体现：
+
+\begin{itemize}
+  \item 总体分布：+, -, 0 各多少样本、占比。
+  \item 分后端分布：BEV 和 I2P 各自的三类比例。
+  \item 分条件分布：按天气（rain/clear）、道路类型（intersection/highway/parking/urban）、自车运动状态（moving/static）的标签比例。
+  \item 按场景分布：每个场景的 beneficial ratio，检查是否存在"全是 beneficial"或"零 beneficial"的极端场景。
+  \item 按 split 分布：tr/dev/te 的标签比例是否一致（分布偏移检测）。
+\end{itemize}
+
+\textbf{通过线}：
+
+\begin{itemize}
+  \item 每个后端每类标签至少占 3\%（防止某类标签过少导致无法学习）。
+  \item tr/dev/te 的标签比例差异不超过 5 个百分点（分布偏移容忍度）。
+  \item 不存在"单一场景某类标签占比 100\%"的极端情况。
+  \item 若 no-risk 占比超过 80\%，必须分析原因：是否阈值过宽？是否大多数标定调用确实无效果？在论文中诚实报告并讨论。
+\end{itemize}
+
+\subsubsection{层 3：效应量分析}
+
+标签是连续 delta 的离散化。必须报告 delta 本身的分布特征：
+
+\begin{itemize}
+  \item delta 的整体均值、标准差、中位数。
+  \item 三类标签对应的 delta 分布（箱线图或小提琴图）。
+  \item beneficial 和 no-risk 组之间的 Cohen's d 效应量。
+  \item harmful 和 no-risk 组之间的 Cohen's d 效应量。
+  \item bootstrap 95\% CI for mean delta in each label group。
+\end{itemize}
+
+\textbf{通过线}：
+
+\begin{itemize}
+  \item beneficial 组的 delta 均值显著高于 no-risk 组（t-test $p<0.001$ 且 Cohen's d $>0.5$）。
+  \item harmful 组的 delta 均值显著低于 no-risk 组（同上）。
+  \item 若效应量过小（Cohen's d $<0.3$），说明标签边界模糊，必须在论文中诚实讨论，并考虑调整阈值或使用回归式评价替代分类式评价。
+\end{itemize}
+
+\subsubsection{层 4：阈值敏感性分析}
+
+标签对阈值的选择有多敏感？如果略微调整阈值就导致大量样本翻标签，说明标签不可靠。
+
+\textbf{方法}：在阈值 $\tau_{\mathrm{pos}}$ 和 $\tau_{\mathrm{neg}}$ 附近按 $\pm 10\%, \pm 20\%, \pm 30\%$ 分别重新计算标签。
+
+\textbf{必须报告}：
+
+\begin{itemize}
+  \item 每个扰动幅度下，三类标签的数量变化。
+  \item 脆弱标签比例（Fragile Label Ratio, FLR）：在 $\pm 20\%$ 扰动下，标签改变的样本占总样本的比例。
+  \item 敏感性曲线：横轴为阈值倍数，纵轴为各 label 的比例。
+\end{itemize}
+
+\textbf{通过线}：
+
+\begin{itemize}
+  \item FLR $< 15\%$：标签稳定，可以使用。
+  \item FLR $\in [15\%, 30\%]$：标签有一定敏感性，Gate 训练需加入标签平滑或 abstention 机制，论文需报告敏感性曲线。
+  \item FLR $> 30\%$：标签高度不稳定，必须重新设计标签策略（如改用连续回归目标、或改用更鲁棒的 metric）。
+\end{itemize}
+
+\subsubsection{层 5：合理性检查}
+
+通过极端情况来验证标签的方向是否正确：
+
+\begin{longtable}{lll}
+\toprule
+检查 & 预测 & 若不成立则说明 \\
+\midrule
+geo\_valid\_ratio 最低的 5\% 样本 & beneficial 比例应高于整体水平 & 投影异常与标定需求脱节，metric 或 threshold 有问题 \\
+edge\_align 最低的 5\% 样本 & beneficial 比例应高于整体水平 & 边缘对齐与标定需求脱节 \\
+nil\_all\_clear 最高的 5\% 样本 & no-risk 比例应高于整体水平 & "正常样本"的标签与预期相反 \\
+跨相机 range 最大的 5\% 样本 & beneficial 比例应高于整体水平 & 多相机不一致与标定需求脱节 \\
+\bottomrule
+\end{longtable}
+
+这些检查不会"证明标签正确"，但如果某条明显不成立，说明标签或 metric 有系统性偏差，必须先修复。
+
+\subsubsection{层 6：跨后端一致性}
+
+对每个样本，BEV 和 I2P 各有一个标签。必须报告：
+
+\begin{itemize}
+  \item 两后端标签的混淆矩阵。
+  \item Cohen's $\kappa$ 一致性系数。
+  \item 不一致案例的数量比例和典型样本分析。
+\end{itemize}
+
+若两后端在同一个样本上标签相反（一个 beneficial 一个 harmful），这是严重红旗。必须在 case panel 中人工检查。
+
+\textbf{通过线}：Cohen's $\kappa > 0.3$（中等一致性以上）。若低于 0.2，说明后端行为差异过大，需单独分析每个后端，不强行合并。
+
+\subsubsection{层 7：场景内时序一致性}
+
+校准需求是连续物理过程，同一场景相邻帧的标签不应随机跳跃。
+
+\textbf{方法}：对每个场景内的标签序列，计算相邻帧标签一致率（Label Agreement Rate, LAR）：
+
+\[
+\mathrm{LAR} = \frac{1}{N_{\mathrm{adj}}}
+\sum_{\text{adjacent }(i,j)\text{ in same scene}}
+\mathbb{1}[y_i = y_j].
+\]
+
+同时报告标签转移矩阵（$+ \to +$, $+ \to 0$, $+ \to -$, $0 \to +$, ...）。
+
+\textbf{通过线}：
+
+\begin{itemize}
+  \item LAR $> 0.6$：相邻帧标签倾向于一致（合理性）。
+  \item 不允许出现 $+ \to -$（或 $- \to +$）的直接翻转超过 5\%：有益突然变有害在物理上不合理。
+  \item 若 LAR 过低或标签频繁翻转，标签噪声水平高，需在 Gate 训练中考虑时序平滑。
+\end{itemize}
+
+\subsubsection{层 8：人工抽查}
+
+从以下桶中各抽 5-10 个样本进行人工复核：
+
+\begin{longtable}{ll}
+\toprule
+桶 & 选取标准 \\
+\midrule
+高增益 & delta 最大的 beneficial 样本 \\
+高损失 & delta 最小的 harmful 样本 \\
+边缘 beneficial & delta 刚好超过 $\tau_{\mathrm{pos}}$ 的样本 \\
+边缘 harmful & delta 刚好低于 $\tau_{\mathrm{neg}}$ 的样本 \\
+跨后端矛盾 & BEV beneficial 但 I2P harmful，或相反 \\
+投影异常但 no-risk & geo\_valid\_ratio 极低但标签为 no-risk \\
+\bottomrule
+\end{longtable}
+
+人工抽查不是要求"看 34,149 个样本"，而是通过极端/边缘案例检查标签生成逻辑是否有根本性错误。
+
+\subsubsection{标签审计输出文件}
+
+\begin{lstlisting}
+out/evid/label_source_audit.md
+out/evid/label_distribution.csv
+out/evid/label_delta_distribution.csv
+out/evid/label_sensitivity.csv
+out/evid/label_sanity_check.csv
+out/evid/label_backend_consistency.csv
+out/evid/label_temporal_consistency.csv
+out/evid/label_human_review.jsonl
+\end{lstlisting}
+
+\subsubsection{不通过的后果}
+
+若标签审计在层 2（分布）或层 3（效应量）不通过，说明标签质量不足以支撑强方法 claim。此时不能继续进入 Gate 阶段。必须：
+
+\begin{enumerate}
+  \item 重新审查 metric 选择和阈值设定。
+  \item 考虑使用连续 delta 作为回归目标替代离散标签。
+  \item 或考虑基于排序的标签（relative ranking）替代绝对分类。
+  \item 在论文中报告标签的局限性，将方法定位为"初步探索"而非"成熟方案"。
+\end{enumerate}
+
 \subsection{Det：检测缓存}
 
 目标：物化 current-\(T^0\) detector prediction cache，并从中构造 detector-quality 与 detector-support features。
