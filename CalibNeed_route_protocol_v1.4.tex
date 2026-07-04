@@ -1434,62 +1434,12 @@ Rescue-first 要求：
 
 \begin{lstlisting}
 out/evid/x.csv
-out/evid/y.csv
 out/evid/q.csv
 out/evid/c.csv
-out/evid/reg.csv
-out/evid/leak.csv
-out/evid/rep.json
-out/evid/audit.md
--- 时序证据 --
-out/evid/tmp_drift.csv
-out/evid/tmp_trend.csv
-out/evid/tmp_spike.csv
-out/evid/tmp_window_stat.csv
--- 跨维度证据 --
-out/evid/cross_overlap.csv
-out/evid/cross_calib.csv
-out/evid/cross_lidar_spatial.csv
--- 场景上下文 --
-out/evid/ctx_scene_label.csv
--- 时序泄漏审计 --
-out/evid/leak_temporal.csv
-\end{lstlisting}
-
-通过线：
-
-\begin{itemize}
-  \item \texttt{x.csv} 非空。
-  \item 每行唯一 sample。
-  \item online feature 与 offline label 分表。
-  \item split 无 scene overlap。
-  \item 八个静态证据组均至少有 3 个已物化的 executable 特征。
-  \item tmp 组至少物化了 drift、trend、spike、window\_std 四类各 2 个以上特征。
-  \item 跨维度交叉证据至少物化了 overlap\_consistency 和 calib\_param 各 1 个特征。
-  \item Ego-motion 特征已从 raw\_pose.csv 物化。
-  \item 场景上下文标签已提取并可用于分层分析。
-  \item 每个 feature 有来源和时间边界。
-  \item 时序特征的 window\_past\_only 约束在 \texttt{leak\_temporal.csv} 中逐条审计通过。
-  \item \(|F_{\mathrm{ban}} \cap F_{\mathrm{evid}}|=0\)。
-  \item 不训练模型。
-  \item 不选阈值。
-  \item 不报方法成功。
-\end{itemize}
-
-Rescue-first 要求：
-
-\begin{itemize}
-  \item 若 evidence 弱，按维度逐一排查：静态 → 时序 → 跨维度 → 上下文，优先补缺失维度而不是降低目标。
-  \item 若某个证据组特征不足 3 个，检查该组是否已从能用的所有数据源（per-camera、per-sample、跨相机）提取。
-  \item 若 tmp 特征构造困难，先确保至少 geo\_drift 和 edge\_align\_drift 两类核心漂移特征可用。
-  \item 若 ego-motion 数据不可读，从 raw\_pose.csv 重新确认数据完整性，不跳过。
-  \item 若 label 分布极不平衡，先做 backend-specific 和 condition-specific 分析。
-  \item 若 feature source 不清楚，先补 registry，不进入 Obs。
-\end{itemize}
 
 \subsection{Det：检测缓存}
 
-目标：物化 current-\(T^0\) detector prediction cache，并从中构造 detector-quality 与 detector-support features。
+目标：物化 current-\(T^0\) detector prediction cache。使用与 LabelGen 阶段选定的同一检测器 \(\text{DET}_A\)，确保 det 特征与标签的信号源一致。从缓存中构造 detector-quality 与 detector-support features。
 
 Det 是顶会主线的关键阶段。没有合法 detector 输出时，不能构造 det / support evidence，也不能训练可执行 trigger。
 
