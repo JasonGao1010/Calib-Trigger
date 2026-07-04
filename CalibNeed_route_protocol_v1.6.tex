@@ -451,20 +451,58 @@ severe & $(0.5, 1.0]$ & $(10, 20]$ \\
 \bottomrule
 \end{longtable}
 
-扰动在 3 个旋转轴（roll, pitch, yaw）和 3 个平移方向（x, y, z）上独立随机采样（均匀分布）。每个样本从四个等级中等比例分配，确保 beneficial 和 no-risk 至少各占足够比例，避免全样本归为同一标签。所有扰动参数在 experiment seed 中固定，可复现。
+扰动在 3 个旋转轴（roll, pitch, yaw）和 3 个平移方向（x, y, z）上独立随机采样（均匀分布）。每个样本从四个等级中等比例分配。所有扰动参数在 experiment seed 中固定，可复现。
+
+\subsubsection{扰动对象与坐标约定}
+
+\begin{itemize}
+  \item \textbf{扰动对象}：所有 6 个相机的外参（sensor2lidar transformation）各自独立施加扰动。每个相机有自己独立的 $\delta_i$，不同相机之间不共享扰动。
+  \item \textbf{坐标系}：$\delta$ 定义在 camera 坐标系下。旋转绕 camera 的 x/y/z 轴（x 向右、y 向下、z 向前，与 nuScenes 一致），平移沿 camera 坐标系各轴。
+  \item \textbf{合成方式}：$T_i^0 = \delta_i \cdot T_i^{\text{ref}}$（左乘，$\delta_i$ 先施加于参考外参）。等价于先在 camera 坐标系下施加扰动，再变换到 LiDAR 坐标系。
+  \item \textbf{标定后端输入输出}：BEV calib 和 I2P calib 接收扰动后的 camera-LiDAR 外参和传感器数据，输出修正后的整套 camera-LiDAR rig 外参。
+  \item \textbf{扰动参数记录}：每个 scene 的扰动等级、每个相机的 $\delta$ 参数（6-DOF）、seed 和坐标系约定记录在 \texttt{out/perturb/manifest.csv}。
+\end{itemize}
+
+\subsubsection{时序体制}
+
+外参漂移在实际部署中有两种典型模式。本协议定义两种 $T^0$ 构造策略，主实验与 temporal claim 使用不同体制：
+
+\begin{longtable}{lll}
+\toprule
+体制 & 扰动方式 & 用途 \\
+\midrule
+\textbf{static-offset} & scene 内所有样本使用同一 $\delta$（模拟单次行程中外参稳定但有偏移） & 主实验、Gate 训练、Eval 主表 \\
+\textbf{slow-drift} & scene 内 $\delta$ 随时间线性漂移或 random walk（模拟外参在行驶中逐渐变化） & temporal evidence 验证、tmp feature 的因果解释 \\
+\bottomrule
+\end{longtable}
+
+\textbf{static-offset}（默认）：同一 scene 的所有样本使用相同扰动参数。在此体制下，tmp trend 特征捕捉到的是场景变化、遮挡变化或车速变化，而非真正的外参漂移过程。论文中 tmp 组的解释应为 \textbf{``temporal persistence / temporal stability evidence''}，不得称为``漂移检测''。
+
+\textbf{slow-drift}（推荐但非主线前置条件）：scene 内第 $t$ 帧的扰动为 $\delta(t) = \delta_0 + t \cdot \Delta\delta$，其中 $\delta_0$ 为初始偏移（从 static-offset 等级采样），$\Delta\delta$ 为帧间增量（$0.01^\circ$--$0.05^\circ$/帧量级）。若 slow-drift 实验未完成，temporal claim 必须严格限制为 temporal stability，不涉及 drift detection。
 
 \subsubsection{扰动施加规则}
 
 \begin{enumerate}
-  \item 扰动在 scene 级别确定：同一 scene 的所有样本使用同一扰动参数（模拟真实场景中外参在一次行驶中相对稳定的物理事实）。
+  \item 扰动等级在 scene 级别确定：同一 scene 的所有样本使用同一扰动等级（static-offset 下扰动参数也完全相同；slow-drift 下等级固定但帧间有增量）。
   \item 扰动参数在 train / dev / test 三个 split 中独立采样（不共享 drift seed），但分布参数一致。
   \item train split 可包含所有四个扰动等级。dev 和 test 至少包含 nominal、mild、medium 三个等级，severe 可选。
   \item 所有在线证据提取只能使用 $T_i^0$ 和当前传感器观测。$T_i^{\text{ref}}$ 和 $\delta_i$ 的真值不进入在线证据，仅在离线标签生成阶段用于验证标定后端能否恢复参考外参。
 \end{enumerate}
 
+\subsubsection{人工扰动审计}
+
+为防止模型仅识别人工扰动幅度而非传感器证据，必须执行以下审计：
+
+\begin{itemize}
+  \item \textbf{Calib baseline}（见 Base 阶段）：仅用 $T^0$ 参数特征，若其 BPC 接近 Need，则 Need 主要在识别外参参数异常而非传感器证据，claim 需相应降级。
+  \item \textbf{-calib ablation}（见 Abl 阶段）：去掉全部 $T^0$ 参数特征，BPC 应仍显著优于 Rand，证明传感器证据独立贡献。
+  \item \textbf{no-raw-sensor ablation}（见 Abl 阶段）：仅用 $T^0$ 参数特征，BPC 应显著低于完整 Need，否则说明传感器证据无独立贡献。
+  \item \textbf{unseen drift-level test}（见 Abl 阶段）：训练时排除 severe 等级，测试 severe 泛化。若跨等级泛化成立，证明 trigger 学到了通用 calibration-need 信号。
+\end{itemize}
+
 \subsubsection{敏感性分析（推荐）}
 
-建议在 Obs 阶段额外报告：不同扰动等级下的 beneficial / harmful / no-risk 分布，以及 evidence 的分等级 AUC。若 trigger 只在 severe 等级有效而在 mild 等级失效，说明信号依赖于大幅度漂移，需在论文中诚实讨论方法的适用边界和实际部署中可检测的最小漂移幅度。
+建议在 Obs 阶段额外报告：不同扰动等级下的 beneficial / harmful / no-risk / U 分布，以及 evidence 的分等级 AUC。若 trigger 只在 severe 等级有效而在 mild 等级失效，说明信号依赖于大幅度漂移，需在论文中诚实讨论方法的适用边界和实际部署中可检测的最小漂移幅度。
 
 % =========================================================
 \section{信息边界}
