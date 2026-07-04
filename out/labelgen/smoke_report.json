@@ -1,0 +1,11 @@
+{
+  "schema_version": "calibneed.labelgen_smoke.v1",
+  "n_samples": 100,
+  "detector": "BEVFusion (OpenPCDet)",
+  "backend": "BEVCalib",
+  "label_distribution": {
+    "0": 76,
+    "U": 23,
+    "+": 1
+  }
+}
