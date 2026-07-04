@@ -424,6 +424,48 @@ y_i^b = h(T_i^0, T_i^b, GT_i),
   \item 不能从 test 反向派生 feature、threshold 或模型结构。
 \end{itemize}
 
+\subsection{Current-T 协议}
+
+实验中的当前外参 $T_i^0$ 是整个管线的起点。本节闭合 $T_i^0$ 的来源，确保实验可复现且 calibrate-need 信号真实存在。
+
+\subsubsection{T 的来源}
+
+nuScenes 官方标定精度较高，若直接使用原始标定作为 $T_i^0$，大多数样本可能本来就不需要标定（beneficial 极少、no-risk 占绝对主导），任务退化为极端不平衡分类。因此采用人工扰动策略：在原始标定基础上叠加已知的噪声，模拟不同程度的外参漂移。
+
+\[
+T_i^0 = T_i^{\text{ref}} \circ \delta_i,
+\]
+
+其中 $T_i^{\text{ref}}$ 是 nuScenes 提供的参考标定，$\delta_i$ 是人工施加的扰动变换。
+
+\subsubsection{扰动参数}
+
+\begin{longtable}{lll}
+\toprule
+等级 & 旋转范围 ($^\circ$) & 平移范围 (cm) \\
+\midrule
+nominal & $[0, 0.05]$ & $[0, 1]$ \\
+mild   & $(0.05, 0.2]$ & $(1, 5]$ \\
+medium & $(0.2, 0.5]$ & $(5, 10]$ \\
+severe & $(0.5, 1.0]$ & $(10, 20]$ \\
+\bottomrule
+\end{longtable}
+
+扰动在 3 个旋转轴（roll, pitch, yaw）和 3 个平移方向（x, y, z）上独立随机采样（均匀分布）。每个样本从四个等级中等比例分配，确保 beneficial 和 no-risk 至少各占足够比例，避免全样本归为同一标签。所有扰动参数在 experiment seed 中固定，可复现。
+
+\subsubsection{扰动施加规则}
+
+\begin{enumerate}
+  \item 扰动在 scene 级别确定：同一 scene 的所有样本使用同一扰动参数（模拟真实场景中外参在一次行驶中相对稳定的物理事实）。
+  \item 扰动参数在 train / dev / test 三个 split 中独立采样（不共享 drift seed），但分布参数一致。
+  \item train split 可包含所有四个扰动等级。dev 和 test 至少包含 nominal、mild、medium 三个等级，severe 可选。
+  \item 所有在线证据提取只能使用 $T_i^0$ 和当前传感器观测。$T_i^{\text{ref}}$ 和 $\delta_i$ 的真值不进入在线证据，仅在离线标签生成阶段用于验证标定后端能否恢复参考外参。
+\end{enumerate}
+
+\subsubsection{敏感性分析（推荐）}
+
+建议在 Obs 阶段额外报告：不同扰动等级下的 beneficial / harmful / no-risk 分布，以及 evidence 的分等级 AUC。若 trigger 只在 severe 等级有效而在 mild 等级失效，说明信号依赖于大幅度漂移，需在论文中诚实讨论方法的适用边界和实际部署中可检测的最小漂移幅度。
+
 % =========================================================
 \section{信息边界}
 
@@ -512,7 +554,7 @@ out/evid/x.csv
 
 \subsection{标签体系}
 
-离线标签 $y_i^b \in \{+, -, 0\}$ 是监督学习的基石。本节定义一套完整的标签生成方法论，确保标签有物理依据、统计可验证、全链路可复现。
+离线标签 $y_i^b \in \{+, -, 0, U\}$ 是监督学习的基石。$U$（unknown）表示样本信息不足以做出可靠判定（如成对 GT 过少，统计效力不足），不得与 no-risk 混淆。本节定义一套完整的标签生成方法论，确保标签有物理依据、统计可验证、全链路可复现。
 
 \subsubsection{标签生成原理}
 
@@ -617,15 +659,26 @@ Wilcoxon signed-rank test 的优势：不假设数据服从正态分布，对 pe
 \subsubsection{子阶段 E：标签分配规则}
 
 \begin{enumerate}
-  \item 至少 2/3 检验 $p < 0.05$ 且所有显著检验的方向一致为改善 $\rightarrow$ \textbf{beneficial (+)}。
-  \item 至少 2/3 检验 $p < 0.05$ 且所有显著检验的方向一致为恶化 $\rightarrow$ \textbf{harmful (-)}。
-  \item 其余所有情况 $\rightarrow$ \textbf{no-risk (0)}。包括：
-  \begin{itemize}
-    \item 0 或 1 个检验显著。
-    \item 2+ 个检验显著但方向矛盾（如 ATE 改善但 IoU 恶化）。
-    \item 成对 GT 数量不足 5 个，统计效力过低。
-  \end{itemize}
+  \item 成对 GT 数量 $\ge 5$ 且至少 2/3 检验 $p < 0.05$ 且所有显著检验的方向一致为改善 $\rightarrow$ \textbf{beneficial (+)}。
+  \item 成对 GT 数量 $\ge 5$ 且至少 2/3 检验 $p < 0.05$ 且所有显著检验的方向一致为恶化 $\rightarrow$ \textbf{harmful (-)}。
+  \item 成对 GT 数量 $\ge 5$，且 Wilcoxon 检验的效应量 $|\text{Cliff's delta}| < 0.1$（ATE 和 IoU 两个检验均接近零）$\rightarrow$ \textbf{no-risk (0)}。要求统计效力充足且效应量确实接近零，即"有把握说基本没区别"。
+  \item 成对 GT 数量 $\ge 5$，但 2+ 检验显著而方向矛盾（如 ATE 改善但 IoU 恶化）$\rightarrow$ \textbf{unknown (U)}。
+  \item 成对 GT 数量 $< 5$ $\rightarrow$ \textbf{unknown (U)}。统计效力过低，不可判定。
+  \item 0 或 1 个检验显著，且效应量在 $[0.1, 0.3]$ 之间（有微弱信号但不够显著）$\rightarrow$ \textbf{unknown (U)}。
 \end{enumerate}
+
+四类标签的语义区分：
+
+\begin{longtable}{lll}
+\toprule
+标签 & 语义 & 训练用法 \\
+\midrule
++ & 有把握说标定改善了检测 & 正常训练 benefit head \\
+- & 有把握说标定恶化了检测 & 正常训练 harm head \\
+0 & 有把握说标定基本无影响 & 正常训练 waste head \\
+U & 信息不足以判定 & 不参与 Gate 训练，或在 loss 中权重置零，或在论文中单独报告 \\
+\bottomrule
+\end{longtable}
 
 \subsubsection{子阶段 F：标签置信度与效应量}
 
