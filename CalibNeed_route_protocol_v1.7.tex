@@ -652,7 +652,7 @@ g_b(I_i, P_i, T_i^0) \rightarrow T_i^b.
 b \in \{\text{BEV}, \text{I2P}\}.
 \]
 
-若某个后端运行失败或输出无效外参，该样本-后端对的标签标记为 unavailable，不参与后续训练和审计。
+若某个后端运行失败或输出无效外参，该样本-后端对的标签标记为 unavailable。Unavailable 样本不参与 label supervision（标签生成），但必须进入 Eval：触发 unavailable 样本计入 $\mathrm{FailureTrig}$，失败率 $\mathrm{FR} = \mathrm{FailureTrig} / n_{\mathrm{trig}}$；失败调用计入 Cost；默认按 harmful 的等同权重在 Eval 中单独报告。
 
 \subsubsection{子阶段 C：Per-box 信号提取}
 
@@ -1100,7 +1100,7 @@ tmp\_det\_score\_trend & 检测质量持续下降 vs 波动 \\
 \bottomrule
 \end{longtable}
 
-趋势比单帧漂移更有信息量：持续下滑暗示外参漂移，单帧尖刺更可能是遮挡或传感器噪声。
+趋势比单帧偏差更有信息量：持续下滑暗示外参状态变化（在 static-offset 下主要反映场景变化/遮挡/车速变化；在 slow-drift 下可反映外参漂移），单帧尖刺更可能是遮挡或传感器噪声。主线 static-offset 下 tmp 组统一解释为 \textbf{temporal stability evidence}。
 
 \paragraph{尖刺检测（spike）}
 
@@ -1871,7 +1871,7 @@ Rescue-first 要求：
 
 \subsection{Gate：触发器}
 
-目标：训练 \Need{} trigger。
+目标：训练 \Need{} trigger。主线采用 \textbf{backend-specific} 策略：每个后端 $b \in \{\text{BEV}, \text{I2P}\}$ 单独训练独立的 $\text{Need}_b$，使用各自后端的标签 $y_i^b$。报告 $\text{Need}_{\text{BEV}}$、$\text{Need}_{\text{I2P}}$ 的独立结果。Bank 阶段再做统一多后端动作空间。
 
 推荐四头模型：
 
@@ -1991,7 +1991,7 @@ Rescue-first 要求：
 
 \begin{lstlisting}
 Method, Backend, GT, Trigger, Cost, RCost,
-Benefit, Harm, Waste, UnknownTrig, BR, HR, WR, UR, BPC,
+Benefit, Harm, Waste, UnknownTrig, FailureTrig, BR, HR, WR, UR, FR, BPC,
 AvailN, LabelN
 \end{lstlisting}
 
