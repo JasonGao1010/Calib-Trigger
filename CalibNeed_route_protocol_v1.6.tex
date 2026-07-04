@@ -433,10 +433,10 @@ y_i^b = h(T_i^0, T_i^b, GT_i),
 nuScenes 官方标定精度较高，若直接使用原始标定作为 $T_i^0$，大多数样本可能本来就不需要标定（beneficial 极少、no-risk 占绝对主导），任务退化为极端不平衡分类。因此采用人工扰动策略：在原始标定基础上叠加已知的噪声，模拟不同程度的外参漂移。
 
 \[
-T_i^0 = T_i^{\text{ref}} \circ \delta_i,
+T_i^0 = T_i^{\text{ref}} \cdot \delta_i,
 \]
 
-其中 $T_i^{\text{ref}}$ 是 nuScenes 提供的参考标定，$\delta_i$ 是人工施加的扰动变换。
+其中 $T_i^{\text{ref}}$ 是 nuScenes 参考标定（$T_{\text{cam}\to\text{lidar}}$，列向量约定），$\delta_i$ 是 camera 坐标系下的扰动变换（右乘，详见下方坐标约定）。
 
 \subsubsection{扰动参数}
 
@@ -456,7 +456,8 @@ severe & $(0.5, 1.0]$ & $(10, 20]$ \\
 \subsubsection{扰动对象与坐标约定}
 
 \begin{itemize}
-  \item \textbf{扰动对象}：所有 6 个相机的外参（sensor2lidar transformation）各自独立施加扰动。每个相机有自己独立的 $\delta_i$，不同相机之间不共享扰动。
+  \item \textbf{扰动对象}：所有 6 个相机的外参（sensor2lidar transformation）各自独立施加扰动。每个相机有自己独立的 $\delta_i$，不同相机之间不共享扰动。主线实验采用 per-camera independent perturbation：每个相机独立采样 $\delta$。
+  \item \textbf{后端输出范围}：标定后端对每个相机输出各自的修正外参 $T_i^b$。标签在 per-camera 级别生成，然后聚合为 sample 级标签（取 6 相机中多数票或最差情况，具体聚合规则在 LabelGen 实现中确定并在 manifest 中记录）。若某后端仅支持 rig-level 输出（单一共享修正），则仅对单个主要相机（FRONT）施加独立扰动，其余相机扰动设为与该相机相同。
   \item \textbf{坐标系}：$\delta$ 定义在 camera 坐标系下。旋转绕 camera 的 x/y/z 轴（x 向右、y 向下、z 向前，与 nuScenes 一致），平移沿 camera 坐标系各轴。
   \item \textbf{变换约定}：本项目采用列向量约定，$T_{\text{cam}\to\text{lidar}}$ 表示从 camera 坐标系到 LiDAR 坐标系的刚性变换（即对 camera 坐标系下的点 $p_C$，其在 LiDAR 坐标系下的坐标为 $p_L = T_{\text{cam}\to\text{lidar}} \cdot p_C$）。nuScenes 的 \texttt{sensor2lidar} 即为 $T_{\text{cam}\to\text{lidar}}$。
   \item \textbf{合成方式}：$\delta_i$ 是 camera 坐标系下的扰动变换。先在 camera 坐标系施加扰动，再变换到 LiDAR 坐标系。因此：
