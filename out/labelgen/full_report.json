@@ -1,0 +1,7 @@
+{
+  "schema_version": "calibneed.labelgen_full.v1",
+  "n_samples": 5,
+  "detector": "BEVCalib",
+  "checkpoint": "/home/jasongao/Data/CalibGuard/BEVCalib/ckpts/nuscenes.pth",
+  "backend": "BEVCalib"
+}
