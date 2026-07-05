@@ -22,6 +22,7 @@
 | Det | `out/det/sensitivity_report.json` | passed | paired mean-score detector sensitivity |
 | LabelGen | `out/labelgen/full_report.json`, `out/labelgen/calib_results.jsonl` | backend T0 cache ready | leakage-free `Tb` generated from BEVCalib backend |
 | LabelGen | `out/labelgen/perbox_report.json`, `out/labelgen/perbox_labels.csv` | strict labels ready | `0=389, U=89, +=11, -=11`; sparse for Gate |
+| LabelGen | `out/labelgen/label_audit.json`, `out/labelgen/label_audit.md` | distribution audit | v1.8 label distribution, level/reason/n_paired diagnostics |
 | LabelGen | `out/labelgen/smoke_report.json` | superseded | legacy smoke report, not current evidence |
 | Obs | `out/obs/smoke_report.json` | sparse benefit signal | NoCalib benefit smoke signal, `gate_ready=false` |
 | Obs | `out/obs/pipeline_1k_report.json` | archived proxy invalid | not mainline evidence |

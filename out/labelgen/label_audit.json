@@ -1,0 +1,97 @@
+{
+  "schema_version": "calibneed.label_audit.v1",
+  "protocol_version": "v1.8",
+  "n": 500,
+  "label_counts": {
+    "0": 389,
+    "U": 89,
+    "+": 11,
+    "-": 11
+  },
+  "label_rates": {
+    "0": 0.778,
+    "U": 0.178,
+    "+": 0.022,
+    "-": 0.022
+  },
+  "distribution_pass": false,
+  "distribution_requirement": "beneficial and harmful labels each >= 3% before Obs/Gate",
+  "blockers": [
+    "beneficial rate 2.20% is below 3%",
+    "harmful rate 2.20% is below 3%"
+  ],
+  "by_level": {
+    "medium": {
+      "+": 4,
+      "-": 2,
+      "0": 104,
+      "U": 25
+    },
+    "mild": {
+      "+": 1,
+      "-": 5,
+      "0": 92,
+      "U": 15
+    },
+    "nominal": {
+      "+": 3,
+      "-": 3,
+      "0": 100,
+      "U": 32
+    },
+    "severe": {
+      "+": 3,
+      "-": 1,
+      "0": 93,
+      "U": 17
+    }
+  },
+  "by_reason": {
+    "beneficial_2of3": {
+      "+": 11,
+      "-": 0,
+      "0": 0,
+      "U": 0
+    },
+    "equivalent_effect": {
+      "+": 0,
+      "-": 0,
+      "0": 389,
+      "U": 0
+    },
+    "harmful_2of3": {
+      "+": 0,
+      "-": 11,
+      "0": 0,
+      "U": 0
+    },
+    "mixed_or_weak_signal": {
+      "+": 0,
+      "-": 0,
+      "0": 0,
+      "U": 46
+    },
+    "too_few_paired_gt": {
+      "+": 0,
+      "-": 0,
+      "0": 0,
+      "U": 43
+    }
+  },
+  "n_paired": {
+    "mean": 24.614,
+    "median": 23.0,
+    "lt_5": 43,
+    "lt_10": 99,
+    "by_label_mean": {
+      "+": 19.181818181818183,
+      "-": 26.545454545454547,
+      "0": 28.272493573264782,
+      "U": 9.0561797752809
+    }
+  },
+  "low_information_summary": {
+    "too_few_paired_gt": 43,
+    "mixed_or_weak_signal": 46
+  }
+}
