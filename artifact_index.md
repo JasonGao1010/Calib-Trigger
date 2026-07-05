@@ -20,11 +20,12 @@
 | Det | `out/det/ref_pred.parquet`, `out/det/ref_report.json` | usable baseline | reference/no-perturb BEVFusion cache for natural-variation baseline |
 | Det | `out/det/paired_sensitivity_pred.parquet`, `out/det/paired_sensitivity_report.json` | usable paired audit | 125 base samples x 4 perturbation levels |
 | Det | `out/det/sensitivity_report.json` | passed | paired mean-score detector sensitivity |
+| Det | `out/det/t0_1500_pred.parquet`, `out/det/t0_1500_manifest.json` | usable expanded cache | 1500 current-T0 BEVFusion predictions for LabelGen expansion |
 | LabelGen | `out/labelgen/full_report.json`, `out/labelgen/calib_results.jsonl` | backend T0 cache ready | leakage-free `Tb` generated from BEVCalib backend |
-| LabelGen | `out/labelgen/perbox_report.json`, `out/labelgen/perbox_labels.csv` | strict labels ready | `0=389, U=89, +=11, -=11`; sparse for Gate |
+| LabelGen | `out/labelgen/perbox_report.json`, `out/labelgen/perbox_labels.csv` | strict labels ready | `0=993, U=439, +=45, -=23`; harmful sparse for Gate |
 | LabelGen | `out/labelgen/label_audit.json`, `out/labelgen/label_audit.md` | distribution audit | v1.8 label distribution, level/reason/n_paired diagnostics |
 | LabelGen | `out/labelgen/smoke_report.json` | superseded | legacy smoke report, not current evidence |
-| Obs | `out/obs/smoke_report.json` | sparse benefit signal | NoCalib benefit smoke signal, `gate_ready=false` |
+| Obs | `out/obs/smoke_report.json` | label-distribution blocked signal | 1500-sample NoCalib benefit/risk weak signal, `gate_ready=false` |
 | Obs | `out/obs/pipeline_1k_report.json` | archived proxy invalid | not mainline evidence |
 | Audit | `out/audit/protocol_execution_v1_8.json`, `out/audit/protocol_execution_v1_8.md` | current route audit | protocol-order status from Gov through Paper/Bank/D2 |
 
@@ -35,6 +36,6 @@
 
 ## Next Required Artifacts
 
-1. Increase strict LabelGen evidence beyond sparse `+/-` smoke labels before Gate.
+1. Increase harmful strict LabelGen evidence beyond `-=23/1500 = 1.53%` before Gate.
 2. Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit.
 3. Keep Gate / threshold selection / Eval blocked until Evid and Obs evidence are strong enough.

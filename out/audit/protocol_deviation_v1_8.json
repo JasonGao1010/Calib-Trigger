@@ -1,13 +1,13 @@
 {
   "schema_version": "calibneed.protocol_audit.v2",
   "protocol_version": "v1.8",
-  "overall_verdict": "smoke_chain_repaired_with_open_research_blockers",
+  "overall_verdict": "det_sensitivity_passed_1500_labelgen_harmful_sparse",
   "usable": {
     "perturb_manifest": true,
     "det_smoke_current_t0": true,
     "backend_t0_labelgen": true,
     "strict_perbox_labels": true,
-    "obs_sparse_benefit_signal": true
+    "obs_1500_weak_signal": true
   },
   "passed": {
     "det_sensitivity": {
@@ -16,9 +16,13 @@
     }
   },
   "not_passed": {
+    "label_distribution": {
+      "status": "not_ready",
+      "reason": "1500 strict labels have +=45/1500 = 3.00% but -=23/1500 = 1.53%, below the v1.8 3% harmful-label target."
+    },
     "obs_gate_readiness": {
       "status": "not_ready",
-      "reason": "Benefit positives are sparse: +=11 total and 4 positives in the test split."
+      "reason": "Obs has weak benefit/risk signal, but Gate remains blocked by harmful-label sparsity."
     },
     "risk_observability": {
       "status": "not_passed",
@@ -38,7 +42,7 @@
     "Obs now uses current-T0 calibration, projection geometry, and detector output features only."
   ],
   "next_required_steps": [
-    "Increase strict LabelGen evidence so +/- labels are not sparse.",
+    "Increase harmful strict LabelGen evidence so '-' labels are not sparse.",
     "Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit.",
     "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until the above pass."
   ]

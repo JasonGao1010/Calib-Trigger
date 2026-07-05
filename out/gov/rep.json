@@ -26,7 +26,7 @@
     "det_sensitivity_protocol_pass": true,
     "gate_ready": false
   },
-  "current_verdict": "v1.8 smoke chain is repaired and Det mean-score sensitivity is passed, but strict labels remain sparse and Obs is sparse evidence only.",
+  "current_verdict": "v1.8 chain is repaired through Det mean-score sensitivity and 1500-sample LabelGen, but harmful labels remain sparse and Gate is still blocked.",
   "next_phase": "Evidence expansion",
-  "next_action": "扩大 strict LabelGen，并补 full Evid-B feature registry / split / cost / temporal leak audit 后再判断是否进入 Gate。"
+  "next_action": "优先补 harmful strict LabelGen evidence，并补 full Evid-B feature registry / split / cost / temporal leak audit 后再判断是否进入 Gate。"
 }

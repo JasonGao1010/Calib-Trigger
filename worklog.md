@@ -9,8 +9,8 @@
 | Det smoke | usable smoke | 已按 current-T0 重跑 500 samples，输出不含扰动真值列 |
 | Detector sensitivity | passed | LiDAR-only、reference baseline、paired sensitivity 均已补；mean score 严格单调退化 |
 | LabelGen backend | usable smoke | BEVCalib backend-on-T0 已生成 500 条 leakage-free `Tb` |
-| Per-box 标签 | usable sparse | strict labels：`0=389, U=89, +=11, -=11` |
-| Obs | sparse signal | NoCalib benefit smoke AUC/AP 可计算，但正例太少，不能放行 Gate |
+| Per-box 标签 | usable sparse | 1500 strict labels：`0=993, U=439, +=45, -=23`；harmful 仍不足 3% |
+| Obs | label-distribution blocked signal | 1500 NoCalib benefit/risk 有弱信号，但 harmful labels 不足，不能放行 Gate |
 | Protocol audit | blocked at Evid-A label distribution | 已按 v1.8 顺序落盘每阶段状态，Base/Gate/Eval/Abl/Paper 不能合法启动 |
 
 ## 核心发现
@@ -18,14 +18,18 @@
 1. Perturb manifest 基本可用，但它只能用于扰动构造和离线审计，不能进入在线特征。
 2. Det smoke 当前 cache 已按 T0 重跑，TransFusion-LiDAR control、reference baseline 和 paired sensitivity 已补；按 v1.8 mean detection score 判据，BEVFusion sensitivity 通过。
 3. BEVCalib 普通 `forward()` 的 GT 返回路径不能用；当前 LabelGen 改为直接从 backend heads 预测 `Tb`。
-4. Strict LabelGen 已跑通，说明链路不再卡在工程层；真正的问题变成 `+/-` 样本稀疏。
-5. Obs 已看到 NoCalib benefit signal：linear AUC 0.6591 / AP 0.052，ExtraTrees AUC 0.7841 / AP 0.1002；但 test benefit 正例只有 4 个。
-6. Risk 方向失败：NoCalib linear AUC 0.2105 / AP 0.0179，不能写成 harm 可控。
+4. Strict LabelGen 已扩到 1500，说明链路不再卡在工程层；真正的问题变成 harmful 标签稀疏。
+5. 1500 Obs 已看到 NoCalib benefit signal：linear AUC 0.5847 / AP 0.0738；risk 方向也有弱信号：linear AUC 0.625 / AP 0.0456。
+6. 不能写 Gate ready：harmful 只有 23/1500 = 1.53%，未达到 v1.8 的 3% 线。
 7. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
 
-下一步不是开 Gate。现在 Det sensitivity 已补过，但 Gate 仍被 LabelGen 的 `+/-` 正例太少和 Evid-B 未全量物化拦住。后续应先扩大 strict labels，再决定是否进入 Gate。
+下一步不是开 Gate。现在 Det sensitivity 已补过，1500 LabelGen 也跑通，但 Gate 仍被 harmful labels 太少和 Evid-B 未全量物化拦住。后续应优先补 harmful evidence，再决定是否进入 Gate。
+
+## 2026-07-05 1500-sample LabelGen expansion
+
+已新增并运行 `run_det_from_info_cache.py`，从 `/home/jasongao/Data/CalibGuard/nuscenes/calibneed_det_2k_T0.pkl` 生成 `out/det/t0_1500_pred.parquet`。随后用同一 cache 重跑 BEVCalib backend 和 strict per-box labels。结果为 `0=993, U=439, +=45, -=23`。Benefit 达到 3.00%，harmful 仍只有 1.53%，所以 first hard blocker 仍在 Evid-A label distribution。
 
 ## 2026-07-05 v1.8 顺序复核
 
