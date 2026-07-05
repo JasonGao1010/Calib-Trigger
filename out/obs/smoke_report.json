@@ -1,24 +1,164 @@
 {
-  "schema_version": "calibneed.obs_smoke.v1",
-  "protocol_status": "inconclusive",
-  "v1_8_compliant": false,
-  "reason": "Existing labels are insufficient and upstream LabelGen is blocked until backend leakage and matching are fixed.",
+  "schema_version": "calibneed.obs_smoke.v2",
+  "protocol_status": "signal_weak_not_passed",
+  "v1_8_compliant": true,
   "n_samples": 500,
   "label_distribution": {
-    "+": 11,
-    "-": 11,
     "0": 389,
-    "U": 89
+    "U": 89,
+    "+": 11,
+    "-": 11
+  },
+  "split": {
+    "type": "scene_disjoint",
+    "seed": 0,
+    "n_train_scenes": 116,
+    "n_test_scenes": 51,
+    "n_train_samples": 347,
+    "n_test_samples": 153
+  },
+  "feature_groups": {
+    "Calib-only": 3,
+    "Geo-only": 7,
+    "Det-only": 7,
+    "Geo+Det (NoCalib)": 14,
+    "All": 17
+  },
+  "tasks": {
+    "benefit": {
+      "Calib-only": {
+        "auc": 0.6723,
+        "ap": 0.025,
+        "n_train_pos": 10,
+        "n_test_pos": 1
+      },
+      "Geo-only": {
+        "auc": 0.2689,
+        "ap": 0.0114,
+        "n_train_pos": 10,
+        "n_test_pos": 1
+      },
+      "Det-only": {
+        "auc": 0.479,
+        "ap": 0.0159,
+        "n_train_pos": 10,
+        "n_test_pos": 1
+      },
+      "Geo+Det (NoCalib)": {
+        "auc": 0.3025,
+        "ap": 0.0119,
+        "n_train_pos": 10,
+        "n_test_pos": 1
+      },
+      "All": {
+        "auc": 0.2101,
+        "ap": 0.0105,
+        "n_train_pos": 10,
+        "n_test_pos": 1
+      }
+    },
+    "risk": {
+      "Calib-only": {
+        "auc": 0.4387,
+        "ap": 0.0355,
+        "n_train_pos": 8,
+        "n_test_pos": 3
+      },
+      "Geo-only": {
+        "auc": 0.4615,
+        "ap": 0.0407,
+        "n_train_pos": 8,
+        "n_test_pos": 3
+      },
+      "Det-only": {
+        "auc": 0.5897,
+        "ap": 0.0415,
+        "n_train_pos": 8,
+        "n_test_pos": 3
+      },
+      "Geo+Det (NoCalib)": {
+        "auc": 0.4758,
+        "ap": 0.0318,
+        "n_train_pos": 8,
+        "n_test_pos": 3
+      },
+      "All": {
+        "auc": 0.2336,
+        "ap": 0.0215,
+        "n_train_pos": 8,
+        "n_test_pos": 3
+      }
+    },
+    "waste": {
+      "Calib-only": {
+        "auc": 0.5366,
+        "ap": 0.9578,
+        "n_train_pos": 273,
+        "n_test_pos": 116
+      },
+      "Geo-only": {
+        "auc": 0.3858,
+        "ap": 0.9607,
+        "n_train_pos": 273,
+        "n_test_pos": 116
+      },
+      "Det-only": {
+        "auc": 0.4698,
+        "ap": 0.9742,
+        "n_train_pos": 273,
+        "n_test_pos": 116
+      },
+      "Geo+Det (NoCalib)": {
+        "auc": 0.3793,
+        "ap": 0.9644,
+        "n_train_pos": 273,
+        "n_test_pos": 116
+      },
+      "All": {
+        "auc": 0.2586,
+        "ap": 0.9512,
+        "n_train_pos": 273,
+        "n_test_pos": 116
+      }
+    },
+    "unknown": {
+      "Calib-only": {
+        "auc": 0.7975,
+        "ap": 0.4535,
+        "n_train_pos": 56,
+        "n_test_pos": 33
+      },
+      "Geo-only": {
+        "auc": 0.7477,
+        "ap": 0.462,
+        "n_train_pos": 56,
+        "n_test_pos": 33
+      },
+      "Det-only": {
+        "auc": 0.8937,
+        "ap": 0.7778,
+        "n_train_pos": 56,
+        "n_test_pos": 33
+      },
+      "Geo+Det (NoCalib)": {
+        "auc": 0.8742,
+        "ap": 0.7138,
+        "n_train_pos": 56,
+        "n_test_pos": 33
+      },
+      "All": {
+        "auc": 0.8874,
+        "ap": 0.7487,
+        "n_train_pos": 56,
+        "n_test_pos": 33
+      }
+    }
   },
   "online_feature_leakage": {
     "uses_delta_truth": false,
     "uses_perturb_manifest": false,
-    "uses_post_calibration_output": false
+    "uses_post_calibration_output": false,
+    "uses_Tb_or_label_features": false
   },
-  "calib_only_auc": 0.3048,
-  "geo_only_auc": 0.3048,
-  "det_only_auc": 0.5514,
-  "nocalib_auc": 0.464,
-  "all_auc": 0.4555,
-  "nocalib_vs_rand": -0.035999999999999976
+  "verdict": "NoCalib benefit signal is not above smoke threshold."
 }

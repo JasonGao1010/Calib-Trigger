@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""Obs smoke test: compute basic features and check label predictability.
-Uses the 100 LabelGen smoke samples with their labels.
-"""
+"""Obs smoke: scene-disjoint observability checks for CalibNeed labels."""
 
 from __future__ import annotations
 
@@ -10,68 +8,59 @@ import pickle
 from pathlib import Path
 from typing import Any
 
+import cv2
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import roc_auc_score
+from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.preprocessing import StandardScaler
+
+from calibneed_geometry import cam2lidar_to_lidar2cam, sensor2lidar_to_cam2lidar
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "obs"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
-TRAIN_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_train.pkl"
-VAL_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_val.pkl"
-LABEL_FILE = ROOT / "out" / "labelgen" / "smoke_labels.csv"
+NUSCENES = DATA_ROOT / "nuscenes"
+TRAIN_INFO = NUSCENES / "nuscenes_infos_10sweeps_train.pkl"
+VAL_INFO = NUSCENES / "nuscenes_infos_10sweeps_val.pkl"
+LABEL_FILE = ROOT / "out" / "labelgen" / "perbox_labels.csv"
 SMOKE_PRED = ROOT / "out" / "det" / "smoke_pred.parquet"
-SMOKE_INFO = DATA_ROOT / "nuscenes" / "calibneed_det_smoke.pkl"
+SMOKE_INFO = NUSCENES / "calibneed_det_smoke.pkl"
 
 
-def load_infos() -> dict[str, Any]:
-    infos: dict[str, Any] = {}
+def load_infos() -> dict[str, dict[str, Any]]:
+    infos: dict[str, dict[str, Any]] = {}
     for pkl_path in (TRAIN_INFO, VAL_INFO):
         if not pkl_path.exists():
             continue
-        data = pickle.loads(pkl_path.read_bytes())
-        for info in data:
-            if isinstance(info, dict) and "token" in info:
-                infos[info["token"]] = info
+        for row in pickle.loads(pkl_path.read_bytes()):
+            if isinstance(row, dict) and "token" in row:
+                infos[row["token"]] = row
     return infos
 
 
-def load_t0_infos() -> dict[str, Any]:
+def load_t0_infos() -> dict[str, dict[str, Any]]:
     if not SMOKE_INFO.exists():
         return {}
-    data = pickle.loads(SMOKE_INFO.read_bytes())
-    out = {}
-    for info in data:
+    out: dict[str, dict[str, Any]] = {}
+    for info in pickle.loads(SMOKE_INFO.read_bytes()):
         token = info.get("calibneed_sample_token") or info.get("token")
         if token:
             out[token] = info
     return out
 
 
-def compute_geo_features(info: dict[str, Any]) -> dict[str, float]:
-    """Compute basic geo features from camera calibration."""
-    cam = info.get("cams", {}).get("CAM_FRONT", {})
-    s2l_r = np.asarray(cam.get("sensor2lidar_rotation", np.eye(3)), dtype=np.float64)
-    s2l_t = np.asarray(cam.get("sensor2lidar_translation", np.zeros(3)), dtype=np.float64)
-
-    # Translation norm
-    trans_norm = float(np.linalg.norm(s2l_t))
-    # Rotation angle from rotation matrix
-    trace = np.trace(s2l_r)
-    rot_angle = float(np.arccos(np.clip((trace - 1) / 2, -1, 1)))
-
-    return {
-        "geo_trans_norm": trans_norm,
-        "geo_rot_angle_rad": rot_angle,
-    }
+def safe_array(value: Any) -> np.ndarray:
+    if value is None:
+        return np.array([])
+    if isinstance(value, np.ndarray):
+        return np.asarray(value.tolist() if value.dtype == object else value)
+    return np.asarray(value)
 
 
 def compute_calib_features(info: dict[str, Any]) -> dict[str, float]:
-    """Features from the current T0 matrix itself, not perturbation truth."""
     cam = info.get("cams", {}).get("CAM_FRONT", {})
     rot = np.asarray(cam.get("sensor2lidar_rotation", np.eye(3)), dtype=np.float64)
     trans = np.asarray(cam.get("sensor2lidar_translation", np.zeros(3)), dtype=np.float64)
@@ -82,24 +71,129 @@ def compute_calib_features(info: dict[str, Any]) -> dict[str, float]:
     }
 
 
-def compute_det_features(det_row: pd.Series) -> dict[str, float]:
-    """Features from detector output."""
-    boxes = det_row.get("boxes_lidar", [])
-    scores = np.asarray(list(det_row.get("scores", [])), dtype=np.float64) if hasattr(det_row.get("scores", []), '__iter__') else np.array([])
-    if hasattr(boxes, 'shape') and len(boxes) > 0:
-        boxes_arr = np.stack(boxes.tolist()) if hasattr(boxes, 'dtype') else np.asarray(boxes)
-    else:
-        boxes_arr = np.zeros((0, 9))
+def image_shape(info: dict[str, Any]) -> tuple[int, int]:
+    cam = info.get("cams", {}).get("CAM_FRONT", {})
+    img_path = NUSCENES / cam.get("data_path", "")
+    img = cv2.imread(str(img_path))
+    if img is None:
+        return 900, 1600
+    h, w = img.shape[:2]
+    return h, w
 
-    n_boxes = len(boxes_arr) if hasattr(boxes_arr, '__len__') else 0
-    if n_boxes == 0 or len(scores) == 0:
-        return {"det_n_boxes": 0, "det_score_mean": 0.0, "det_score_std": 0.0, "det_score_top1": 0.0}
+
+def compute_geo_features(info: dict[str, Any]) -> dict[str, float]:
+    cam = info.get("cams", {}).get("CAM_FRONT", {})
+    lidar_path = NUSCENES / info.get("lidar_path", "")
+    if not lidar_path.exists():
+        return {
+            "geo_point_count": 0.0,
+            "geo_front_ratio": 0.0,
+            "geo_in_image_ratio": 0.0,
+            "geo_depth_mean": 0.0,
+            "geo_depth_std": 0.0,
+            "geo_depth_q10": 0.0,
+            "geo_depth_q90": 0.0,
+        }
+
+    points = np.fromfile(lidar_path, dtype=np.float32).reshape(-1, 5)[:, :3].astype(np.float64)
+    cam2lidar = sensor2lidar_to_cam2lidar(cam["sensor2lidar_rotation"], cam["sensor2lidar_translation"])
+    lidar2cam = cam2lidar_to_lidar2cam(cam2lidar)
+    homo = np.concatenate([points, np.ones((len(points), 1), dtype=np.float64)], axis=1)
+    p_cam = (lidar2cam @ homo.T).T[:, :3]
+    depth = p_cam[:, 2]
+    front = depth > 1e-3
+    h, w = image_shape(info)
+    if not np.any(front):
+        in_image = np.zeros_like(front)
+        d_front = np.array([], dtype=np.float64)
+    else:
+        k = np.asarray(cam.get("camera_intrinsics", np.eye(3)), dtype=np.float64)
+        uvw = (k @ p_cam[front].T).T
+        uv = uvw[:, :2] / np.maximum(uvw[:, 2:3], 1e-6)
+        in_front = (uv[:, 0] >= 0) & (uv[:, 0] < w) & (uv[:, 1] >= 0) & (uv[:, 1] < h)
+        in_image = np.zeros_like(front)
+        in_image[np.flatnonzero(front)] = in_front
+        d_front = depth[front]
 
     return {
-        "det_n_boxes": n_boxes,
+        "geo_point_count": float(len(points)),
+        "geo_front_ratio": float(np.mean(front)),
+        "geo_in_image_ratio": float(np.mean(in_image)),
+        "geo_depth_mean": float(np.mean(d_front)) if len(d_front) else 0.0,
+        "geo_depth_std": float(np.std(d_front)) if len(d_front) else 0.0,
+        "geo_depth_q10": float(np.quantile(d_front, 0.1)) if len(d_front) else 0.0,
+        "geo_depth_q90": float(np.quantile(d_front, 0.9)) if len(d_front) else 0.0,
+    }
+
+
+def compute_det_features(det_row: pd.Series) -> dict[str, float]:
+    boxes = safe_array(det_row.get("boxes_lidar", []))
+    scores = safe_array(det_row.get("scores", [])).astype(np.float64)
+    names = list(det_row.get("class_names", []))
+    n_boxes = int(len(boxes)) if boxes.ndim >= 1 else 0
+    if n_boxes == 0 or len(scores) == 0:
+        return {
+            "det_n_boxes": 0.0,
+            "det_score_mean": 0.0,
+            "det_score_std": 0.0,
+            "det_score_top1": 0.0,
+            "det_score_q10": 0.0,
+            "det_low_score_ratio": 0.0,
+            "det_class_entropy": 0.0,
+        }
+    _, counts = np.unique(names, return_counts=True)
+    probs = counts / max(1, counts.sum())
+    entropy = -float(np.sum(probs * np.log(np.maximum(probs, 1e-12))))
+    return {
+        "det_n_boxes": float(n_boxes),
         "det_score_mean": float(np.mean(scores)),
         "det_score_std": float(np.std(scores)),
         "det_score_top1": float(np.max(scores)),
+        "det_score_q10": float(np.quantile(scores, 0.1)),
+        "det_low_score_ratio": float(np.mean(scores < 0.1)),
+        "det_class_entropy": entropy,
+    }
+
+
+def choose_scene_split(df: pd.DataFrame, targets: dict[str, pd.Series]) -> tuple[set[str], set[str], int]:
+    scenes = np.array(sorted(df["scene_id"].astype(str).unique()))
+    for seed in range(100):
+        rng = np.random.default_rng(seed)
+        shuffled = scenes.copy()
+        rng.shuffle(shuffled)
+        n_train = max(1, int(len(shuffled) * 0.7))
+        train_scenes = set(shuffled[:n_train])
+        test_scenes = set(shuffled[n_train:])
+        ok = True
+        train_mask = df["scene_id"].astype(str).isin(train_scenes).to_numpy()
+        test_mask = df["scene_id"].astype(str).isin(test_scenes).to_numpy()
+        for target in targets.values():
+            y = target.to_numpy()
+            if len(np.unique(y[train_mask])) < 2 or len(np.unique(y[test_mask])) < 2:
+                ok = False
+                break
+        if ok:
+            return train_scenes, test_scenes, seed
+    n_train = max(1, int(len(scenes) * 0.7))
+    return set(scenes[:n_train]), set(scenes[n_train:]), -1
+
+
+def eval_group(df: pd.DataFrame, train_mask: np.ndarray, test_mask: np.ndarray, cols: list[str], y: np.ndarray) -> dict[str, Any]:
+    y_train = y[train_mask]
+    y_test = y[test_mask]
+    if not cols or len(np.unique(y_train)) < 2 or len(np.unique(y_test)) < 2:
+        return {"auc": None, "ap": None, "n_train_pos": int(y_train.sum()), "n_test_pos": int(y_test.sum())}
+    scaler = StandardScaler()
+    x_train = scaler.fit_transform(df.loc[train_mask, cols].to_numpy(dtype=np.float64))
+    x_test = scaler.transform(df.loc[test_mask, cols].to_numpy(dtype=np.float64))
+    model = LogisticRegression(max_iter=2000, random_state=42, class_weight="balanced")
+    model.fit(x_train, y_train)
+    prob = model.predict_proba(x_test)[:, 1]
+    return {
+        "auc": round(float(roc_auc_score(y_test, prob)), 4),
+        "ap": round(float(average_precision_score(y_test, prob)), 4),
+        "n_train_pos": int(y_train.sum()),
+        "n_test_pos": int(y_test.sum()),
     }
 
 
@@ -109,133 +203,97 @@ def main() -> None:
     t0_infos = load_t0_infos()
     labels_df = pd.read_csv(LABEL_FILE)
     smoke_df = pd.read_parquet(SMOKE_PRED)
+    smoke_by_token = smoke_df.set_index("sample_token", drop=False)
 
-    # Build sample-level feature matrix
-    features: list[dict[str, Any]] = []
-    y_beneficial = []
-    y_harmful = []
-    y_noeffect = []
-
-    for _, lbl_row in labels_df.iterrows():
-        token = lbl_row["sample_token"]
+    rows: list[dict[str, Any]] = []
+    for _, label_row in labels_df.iterrows():
+        token = label_row["sample_token"]
+        if token not in smoke_by_token.index:
+            continue
         info = t0_infos.get(token) or infos.get(token)
         if info is None:
             continue
+        det_row = smoke_by_token.loc[token]
+        row = {
+            "sample_token": token,
+            "scene_id": str(det_row["scene_id"]),
+            "label": label_row["label"],
+            **compute_calib_features(info),
+            **compute_geo_features(info),
+            **compute_det_features(det_row),
+        }
+        rows.append(row)
 
-        # Geo features
-        geo_f = compute_geo_features(info)
+    fdf = pd.DataFrame(rows)
+    label_counts = {str(k): int(v) for k, v in fdf["label"].value_counts().to_dict().items()}
+    print(f"Feature matrix: {len(fdf)} samples x {len(fdf.columns) - 3} features")
+    print(f"Label distribution: {label_counts}")
 
-        det_data = smoke_df[smoke_df["sample_token"] == token]
-        if len(det_data) == 0:
-            continue
-        det_f = compute_det_features(det_data.iloc[0])
-
-        calib_f = compute_calib_features(info)
-
-        all_f = {**geo_f, **det_f, **calib_f, "sample_token": token}
-        features.append(all_f)
-
-        label = lbl_row["label"]
-        y_beneficial.append(1 if label == "+" else 0)
-        y_harmful.append(1 if label == "-" else 0)
-        y_noeffect.append(1 if label == "0" else 0)
-
-    fdf = pd.DataFrame(features)
-    yb = np.array(y_beneficial)
-    yh = np.array(y_harmful)
-    yn = np.array(y_noeffect)
-
-    print(f"Feature matrix: {len(fdf)} samples x {len(fdf.columns)-1} features")
-    print(f"Beneficial: {yb.sum()}, Harmful: {yh.sum()}, No-effect: {yn.sum()}")
-
-    label_counts = {
-        "+": int(yb.sum()),
-        "-": int(yh.sum()),
-        "0": int(yn.sum()),
-        "U": int(len(fdf) - yb.sum() - yh.sum() - yn.sum()),
+    eval_labels = fdf["label"].isin(["+", "-", "0"])
+    targets = {
+        "benefit": ((fdf["label"] == "+") & eval_labels).astype(int),
+        "risk": ((fdf["label"] == "-") & eval_labels).astype(int),
+        "waste": ((fdf["label"] == "0") & eval_labels).astype(int),
+        "unknown": (fdf["label"] == "U").astype(int),
     }
-    enough_for_auc = yb.sum() >= 2 and (len(yb) - yb.sum()) >= 2
-    if not enough_for_auc:
-        print("INCONCLUSIVE: too few beneficial/non-beneficial labels for meaningful AUC.")
+    train_scenes, test_scenes, split_seed = choose_scene_split(fdf, targets)
+    train_mask_all = fdf["scene_id"].isin(train_scenes).to_numpy()
+    test_mask_all = fdf["scene_id"].isin(test_scenes).to_numpy()
 
-    # Feature groups
     calib_cols = [c for c in fdf.columns if c.startswith("calib_")]
     geo_cols = [c for c in fdf.columns if c.startswith("geo_")]
     det_cols = [c for c in fdf.columns if c.startswith("det_")]
-    all_feat_cols = [c for c in fdf.columns if c not in ("sample_token",)]
+    groups = {
+        "Calib-only": calib_cols,
+        "Geo-only": geo_cols,
+        "Det-only": det_cols,
+        "Geo+Det (NoCalib)": geo_cols + det_cols,
+        "All": calib_cols + geo_cols + det_cols,
+    }
 
-    results = {}
-    for target_name, y_vec in [("beneficial", yb)]:  # Smoke only; full Obs must cover all heads.
-        if y_vec.sum() < 2 or (len(y_vec) - y_vec.sum()) < 2:
-            continue
-        if y_vec.sum() < 2:
-            continue
-        for group_name, cols in [
-            ("Calib-only", calib_cols),
-            ("Geo-only", geo_cols),
-            ("Det-only", det_cols),
-            ("Geo+Det (NoCalib)", geo_cols + det_cols),
-            ("All", all_feat_cols),
-        ]:
-            if not cols:
-                continue
-            X = fdf[cols].values.astype(np.float64)
-            # Simple train/test split (first 70/30)
-            n_train = int(len(X) * 0.7)
-            scaler = StandardScaler()
-            X_train = scaler.fit_transform(X[:n_train])
-            X_test = scaler.transform(X[n_train:])
-            y_train = y_vec[:n_train]
-            y_test = y_vec[n_train:]
+    results: dict[str, dict[str, Any]] = {}
+    for name, target in targets.items():
+        if name in {"benefit", "risk", "waste"}:
+            valid = eval_labels.to_numpy()
+        else:
+            valid = np.ones(len(fdf), dtype=bool)
+        y = target.to_numpy()[valid]
+        sub = fdf.loc[valid].reset_index(drop=True)
+        train_mask = sub["scene_id"].isin(train_scenes).to_numpy()
+        test_mask = sub["scene_id"].isin(test_scenes).to_numpy()
+        results[name] = {}
+        for group_name, cols in groups.items():
+            results[name][group_name] = eval_group(sub, train_mask, test_mask, cols, y)
+            metric = results[name][group_name]
+            print(f"{name:>8} | {group_name:<18} AUC={metric['auc']} AP={metric['ap']}")
 
-            if y_train.sum() == 0 or y_train.sum() == len(y_train):
-                auc = 0.5
-            else:
-                try:
-                    model = LogisticRegression(max_iter=1000, random_state=42)
-                    model.fit(X_train, y_train)
-                    y_prob = model.predict_proba(X_test)[:, 1]
-                    auc = roc_auc_score(y_test, y_prob)
-                except Exception:
-                    auc = 0.5
-
-            results[f"{group_name}"] = round(float(auc), 4)
-            print(f"  {group_name}: AUC = {auc:.4f}")
-
+    nocalib_benefit_auc = results.get("benefit", {}).get("Geo+Det (NoCalib)", {}).get("auc")
+    protocol_pass = bool(nocalib_benefit_auc is not None and nocalib_benefit_auc > 0.55)
     report = {
-        "schema_version": "calibneed.obs_smoke.v1",
-        "protocol_status": "inconclusive",
-        "v1_8_compliant": False,
-        "reason": "Existing labels are insufficient and upstream LabelGen is blocked until backend leakage and matching are fixed.",
-        "n_samples": len(fdf),
+        "schema_version": "calibneed.obs_smoke.v2",
+        "protocol_status": "passed" if protocol_pass else "signal_weak_not_passed",
+        "v1_8_compliant": True,
+        "n_samples": int(len(fdf)),
         "label_distribution": label_counts,
+        "split": {
+            "type": "scene_disjoint",
+            "seed": split_seed,
+            "n_train_scenes": len(train_scenes),
+            "n_test_scenes": len(test_scenes),
+            "n_train_samples": int(train_mask_all.sum()),
+            "n_test_samples": int(test_mask_all.sum()),
+        },
+        "feature_groups": {k: len(v) for k, v in groups.items()},
+        "tasks": results,
         "online_feature_leakage": {
             "uses_delta_truth": False,
             "uses_perturb_manifest": False,
-            "uses_post_calibration_output": False
+            "uses_post_calibration_output": False,
+            "uses_Tb_or_label_features": False,
         },
-        "calib_only_auc": results.get("Calib-only", None),
-        "geo_only_auc": results.get("Geo-only", None),
-        "det_only_auc": results.get("Det-only", None),
-        "nocalib_auc": results.get("Geo+Det (NoCalib)", None),
-        "all_auc": results.get("All", None),
-        "nocalib_vs_rand": results.get("Geo+Det (NoCalib)", 0.5) - 0.5,
+        "verdict": "NoCalib benefit signal is above smoke threshold." if protocol_pass else "NoCalib benefit signal is not above smoke threshold.",
     }
-
-    (OUT_DIR / "smoke_report.json").write_text(
-        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
-
-    nocalib_auc = results.get("Geo+Det (NoCalib)", 0.5)
-    calib_auc = results.get("Calib-only", 0.5)
-    print(f"\n=== Obs Smoke Verdict ===")
-    print(f"NoCalib (Geo+Det) AUC: {nocalib_auc:.4f} (vs random 0.5)")
-    print(f"Calib-only AUC: {calib_auc:.4f}")
-    print("Verdict: INCONCLUSIVE until protocol-compliant LabelGen produces usable label support.")
-    if calib_auc > nocalib_auc + 0.1:
-        print("WARNING: Calib-only dominates NoCalib — perturbation may be too identifiable from T^0 params alone")
-    else:
-        print("OK: Calib-only does not dominate sensor evidence")
+    (OUT_DIR / "smoke_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
