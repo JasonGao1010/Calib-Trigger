@@ -2,6 +2,9 @@
   "schema_version": "calibneed.det_sensitivity.v1",
   "detector": "BEVFusion (OpenPCDet)",
   "n_samples": 500,
+  "protocol_status": "not_passed",
+  "v1_8_compliant": false,
+  "protocol_pass": false,
   "monotonic_degradation": false,
   "nominal_to_severe_recall_degradation": 0.013676,
   "level_stats": {
@@ -42,5 +45,11 @@
       "matched_mean": 27.526315789473685
     }
   },
-  "sensitive": true
+  "sensitive": false,
+  "blockers": [
+    "monotonic_degradation=false",
+    "No LiDAR-only detector control.",
+    "No natural-variation baseline, so the 2x-natural-variation criterion is not evaluable.",
+    "Existing prediction cache was generated before the T0 composition fix."
+  ]
 }

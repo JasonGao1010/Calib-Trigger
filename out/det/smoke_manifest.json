@@ -1,13 +1,35 @@
 {
   "schema_version": "calibneed.det_smoke.v1",
   "detector": "BEVFusion (OpenPCDet)",
-  "checkpoint_sha256": "/home/jasongao/Data/CalibGuard/checkpoints/openpcdet_bevfusion/openpcdet-bevfusion.pth",
+  "checkpoint_path": "/home/jasongao/Data/CalibGuard/checkpoints/openpcdet_bevfusion/openpcdet-bevfusion.pth",
+  "checkpoint_sha256": "3030d7a9f46b0cef0a1d0cddf26472dc32ba8d85826b0c752c713c95185486e9",
   "n_samples": 500,
   "current_t0": true,
+  "protocol_status": "invalidated",
+  "v1_8_compliant": false,
+  "invalid_reasons": [
+    "Generated before the T0 cam2lidar composition fix.",
+    "Original parquet contained delta-truth columns; those columns have been stripped, but detector predictions still need rerun."
+  ],
+  "t0_composition": "T0_cam2lidar = Tref_cam2lidar @ delta_camera",
   "pre": true,
   "gtfree": true,
   "post": false,
   "has_metric": false,
+  "leakage_audit": {
+    "contains_delta_truth_columns": false,
+    "forbidden_online_fields": [
+      "T_ref",
+      "delta",
+      "roll_deg",
+      "pitch_deg",
+      "yaw_deg",
+      "tx_cm",
+      "ty_cm",
+      "tz_cm"
+    ]
+  },
+  "sampling_note": "Existing smoke sample is not strict split/level balanced; rerun after T0 fix before using for evidence.",
   "sample_tokens": [
     "e93e98b63d3b40209056d129dc53ceee",
     "14d5adfe50bb4445bc3aa5fe607691a8",

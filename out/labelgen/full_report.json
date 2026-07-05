@@ -1,7 +1,11 @@
 {
   "schema_version": "calibneed.labelgen_full.v1",
+  "protocol_status": "blocked",
+  "v1_8_compliant": false,
   "n_samples": 500,
   "detector": "BEVCalib",
   "checkpoint": "/home/jasongao/Data/CalibGuard/BEVCalib/ckpts/nuscenes.pth",
-  "backend": "BEVCalib"
+  "backend": "BEVCalib",
+  "blocker": "BEVCalib forward uses gt_T_to_camera in the returned prediction path; existing Tb outputs are not leakage-free.",
+  "result_use": "diagnostic_only_invalid_for_LabelGen_Obs_Gate"
 }

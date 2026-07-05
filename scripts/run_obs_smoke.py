@@ -24,8 +24,8 @@ DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
 TRAIN_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_train.pkl"
 VAL_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_val.pkl"
 LABEL_FILE = ROOT / "out" / "labelgen" / "smoke_labels.csv"
-PERTURB_MANIFEST = ROOT / "out" / "perturb" / "manifest.csv"
 SMOKE_PRED = ROOT / "out" / "det" / "smoke_pred.parquet"
+SMOKE_INFO = DATA_ROOT / "nuscenes" / "calibneed_det_smoke.pkl"
 
 
 def load_infos() -> dict[str, Any]:
@@ -38,6 +38,18 @@ def load_infos() -> dict[str, Any]:
             if isinstance(info, dict) and "token" in info:
                 infos[info["token"]] = info
     return infos
+
+
+def load_t0_infos() -> dict[str, Any]:
+    if not SMOKE_INFO.exists():
+        return {}
+    data = pickle.loads(SMOKE_INFO.read_bytes())
+    out = {}
+    for info in data:
+        token = info.get("calibneed_sample_token") or info.get("token")
+        if token:
+            out[token] = info
+    return out
 
 
 def compute_geo_features(info: dict[str, Any]) -> dict[str, float]:
@@ -58,25 +70,15 @@ def compute_geo_features(info: dict[str, Any]) -> dict[str, float]:
     }
 
 
-def compute_calib_features(perturb_row: dict[str, str]) -> dict[str, float]:
-    """Features from calibration perturbation parameters (for Calib baseline)."""
+def compute_calib_features(info: dict[str, Any]) -> dict[str, float]:
+    """Features from the current T0 matrix itself, not perturbation truth."""
+    cam = info.get("cams", {}).get("CAM_FRONT", {})
+    rot = np.asarray(cam.get("sensor2lidar_rotation", np.eye(3)), dtype=np.float64)
+    trans = np.asarray(cam.get("sensor2lidar_translation", np.zeros(3)), dtype=np.float64)
     return {
-        "calib_roll_deg": float(perturb_row["roll_deg"]),
-        "calib_pitch_deg": float(perturb_row["pitch_deg"]),
-        "calib_yaw_deg": float(perturb_row["yaw_deg"]),
-        "calib_tx_cm": float(perturb_row["tx_cm"]),
-        "calib_ty_cm": float(perturb_row["ty_cm"]),
-        "calib_tz_cm": float(perturb_row["tz_cm"]),
-        "calib_trans_norm": np.sqrt(
-            float(perturb_row["tx_cm"])**2 +
-            float(perturb_row["ty_cm"])**2 +
-            float(perturb_row["tz_cm"])**2
-        ),
-        "calib_rot_norm": np.sqrt(
-            float(perturb_row["roll_deg"])**2 +
-            float(perturb_row["pitch_deg"])**2 +
-            float(perturb_row["yaw_deg"])**2
-        ),
+        "calib_t0_trans_norm": float(np.linalg.norm(trans)),
+        "calib_t0_rot_angle_rad": float(np.arccos(np.clip((np.trace(rot) - 1) / 2, -1, 1))),
+        "calib_t0_det": float(np.linalg.det(rot)),
     }
 
 
@@ -104,8 +106,8 @@ def compute_det_features(det_row: pd.Series) -> dict[str, float]:
 def main() -> None:
     print("Loading data...")
     infos = load_infos()
+    t0_infos = load_t0_infos()
     labels_df = pd.read_csv(LABEL_FILE)
-    perturb_df = pd.read_csv(PERTURB_MANIFEST)
     smoke_df = pd.read_parquet(SMOKE_PRED)
 
     # Build sample-level feature matrix
@@ -116,44 +118,19 @@ def main() -> None:
 
     for _, lbl_row in labels_df.iterrows():
         token = lbl_row["sample_token"]
-        info = infos.get(token)
+        info = t0_infos.get(token) or infos.get(token)
         if info is None:
             continue
 
         # Geo features
         geo_f = compute_geo_features(info)
 
-        # Calib features
-        pert_row = perturb_df[perturb_df["scene_id"].str.contains(
-            info.get("scene_name", "").split("-")[-1] if "scene_name" in info else ""
-        )]
-        # Try matching by scene_id from the infos
-        scene_token = None
-        for scene_info_key in ["scene_token", "scene_name"]:
-            if scene_info_key in info:
-                scene_token = info.get(scene_info_key)
-                break
-
-        # Simpler: use perturb manifest directly
-        pert_rows_all = perturb_df.to_dict('records')
-        calib_f = {}
-        # Just use label row perturbation info if available
         det_data = smoke_df[smoke_df["sample_token"] == token]
         if len(det_data) == 0:
             continue
         det_f = compute_det_features(det_data.iloc[0])
 
-        # Get calib features from the smoke_pred data
-        calib_f = {
-            "calib_roll_deg": float(det_data.iloc[0].get("roll_deg", 0)),
-            "calib_pitch_deg": float(det_data.iloc[0].get("pitch_deg", 0)),
-            "calib_yaw_deg": float(det_data.iloc[0].get("yaw_deg", 0)),
-            "calib_tx_cm": float(det_data.iloc[0].get("tx_cm", 0)),
-            "calib_ty_cm": float(det_data.iloc[0].get("ty_cm", 0)),
-            "calib_tz_cm": float(det_data.iloc[0].get("tz_cm", 0)),
-        }
-        calib_f["calib_trans_norm"] = np.sqrt(calib_f["calib_tx_cm"]**2 + calib_f["calib_ty_cm"]**2 + calib_f["calib_tz_cm"]**2)
-        calib_f["calib_rot_norm"] = np.sqrt(calib_f["calib_roll_deg"]**2 + calib_f["calib_pitch_deg"]**2 + calib_f["calib_yaw_deg"]**2)
+        calib_f = compute_calib_features(info)
 
         all_f = {**geo_f, **det_f, **calib_f, "sample_token": token}
         features.append(all_f)
@@ -171,9 +148,15 @@ def main() -> None:
     print(f"Feature matrix: {len(fdf)} samples x {len(fdf.columns)-1} features")
     print(f"Beneficial: {yb.sum()}, Harmful: {yh.sum()}, No-effect: {yn.sum()}")
 
-    if yb.sum() < 2:
-        print("WARNING: Too few beneficial samples for meaningful AUC. LabelGen smoke may need larger sample.")
-        # Fall back: use binary classification: beneficial U non-beneficial
+    label_counts = {
+        "+": int(yb.sum()),
+        "-": int(yh.sum()),
+        "0": int(yn.sum()),
+        "U": int(len(fdf) - yb.sum() - yh.sum() - yn.sum()),
+    }
+    enough_for_auc = yb.sum() >= 2 and (len(yb) - yb.sum()) >= 2
+    if not enough_for_auc:
+        print("INCONCLUSIVE: too few beneficial/non-beneficial labels for meaningful AUC.")
 
     # Feature groups
     calib_cols = [c for c in fdf.columns if c.startswith("calib_")]
@@ -182,7 +165,9 @@ def main() -> None:
     all_feat_cols = [c for c in fdf.columns if c not in ("sample_token",)]
 
     results = {}
-    for target_name, y_vec in [("beneficial", yb)]:  # Focus on beneficial prediction
+    for target_name, y_vec in [("beneficial", yb)]:  # Smoke only; full Obs must cover all heads.
+        if y_vec.sum() < 2 or (len(y_vec) - y_vec.sum()) < 2:
+            continue
         if y_vec.sum() < 2:
             continue
         for group_name, cols in [
@@ -219,7 +204,16 @@ def main() -> None:
 
     report = {
         "schema_version": "calibneed.obs_smoke.v1",
+        "protocol_status": "inconclusive",
+        "v1_8_compliant": False,
+        "reason": "Existing labels are insufficient and upstream LabelGen is blocked until backend leakage and matching are fixed.",
         "n_samples": len(fdf),
+        "label_distribution": label_counts,
+        "online_feature_leakage": {
+            "uses_delta_truth": False,
+            "uses_perturb_manifest": False,
+            "uses_post_calibration_output": False
+        },
         "calib_only_auc": results.get("Calib-only", None),
         "geo_only_auc": results.get("Geo-only", None),
         "det_only_auc": results.get("Det-only", None),
@@ -237,10 +231,7 @@ def main() -> None:
     print(f"\n=== Obs Smoke Verdict ===")
     print(f"NoCalib (Geo+Det) AUC: {nocalib_auc:.4f} (vs random 0.5)")
     print(f"Calib-only AUC: {calib_auc:.4f}")
-    if nocalib_auc > 0.55:
-        print("PASS: Sensor evidence shows signal above random")
-    else:
-        print("WEAK: Sensor evidence signal is near random — may need more/better features")
+    print("Verdict: INCONCLUSIVE until protocol-compliant LabelGen produces usable label support.")
     if calib_auc > nocalib_auc + 0.1:
         print("WARNING: Calib-only dominates NoCalib — perturbation may be too identifiable from T^0 params alone")
     else:

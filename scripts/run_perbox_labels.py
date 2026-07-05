@@ -34,6 +34,7 @@ LABELGEN_OUT = ROOT / "out/labelgen/calib_results.jsonl"
 SMOKE_PRED = ROOT / "out/det/smoke_pred.parquet"
 N_SAMPLES = 200
 TB_INFO_NAME = "calibneed_perbox_Tb.pkl"
+ALLOW_LEGACY_PERBOX = os.environ.get("CALIBNEED_ALLOW_LEGACY_PERBOX") == "1"
 
 
 def load_infos():
@@ -118,6 +119,21 @@ def generate_label(t0_matches, t0_missed, tb_matches, tb_missed, n_gt):
 
 
 def main():
+    if not ALLOW_LEGACY_PERBOX:
+        report = {
+            "schema_version": "calibneed.perbox.v1",
+            "protocol_status": "blocked",
+            "v1_8_compliant": False,
+            "blockers": [
+                "Upstream Tb cache is blocked because BEVCalib forward uses gt_T_to_camera in the returned prediction path.",
+                "This legacy script uses score-greedy center-distance matching rather than class + 3D IoU >= 0.3 + Hungarian matching.",
+                "Existing outputs therefore cannot enter Obs/Gate."
+            ],
+            "next_action": "Implement strict 3D IoU/Hungarian matching after a leakage-free backend Tb path exists."
+        }
+        (OUT_DIR/"perbox_report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+        raise SystemExit("Blocked: legacy per-box LabelGen is not v1.8 compliant.")
+
     print("Loading data...")
     infos = load_infos()
     smoke_df = pd.read_parquet(SMOKE_PRED)

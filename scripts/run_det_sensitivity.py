@@ -137,6 +137,7 @@ def main() -> None:
     severe_recall = level_stats.get("severe", {}).get("recall_mean", 0)
     degradation = nominal_recall - severe_recall
 
+    protocol_pass = False
     report = {
         "schema_version": "calibneed.det_sensitivity.v1",
         "detector": "BEVFusion (OpenPCDet)",
@@ -144,14 +145,21 @@ def main() -> None:
         "monotonic_degradation": monotonic_degradation,
         "nominal_to_severe_recall_degradation": round(degradation, 6),
         "level_stats": level_stats,
-        "sensitive": degradation > 0.01,  # >1% recall degradation across levels
+        "sensitive": False,
+        "protocol_pass": protocol_pass,
+        "v1_8_compliant": False,
+        "blockers": [
+            "No natural-variation baseline is available, so the 2x-natural-variation criterion cannot be evaluated.",
+            "No LiDAR-only detector control is available.",
+            "Monotonic degradation is required by the protocol and must be true for a pass."
+        ],
     }
 
     (OUT_DIR / "sensitivity_report.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
 
-    print(f"\nSensitivity check: {'PASS' if report['sensitive'] else 'WEAK'} (recall degradation: {degradation:.4f})")
+    print(f"\nSensitivity check: NOT PASSED under v1.8 (recall degradation: {degradation:.4f})")
     print(f"Monotonic: {monotonic_degradation}")
     print(f"Report → out/det/sensitivity_report.json")
 
