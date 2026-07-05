@@ -1,6 +1,6 @@
 {
   "schema_version": "calibneed.labelgen_full.v1",
-  "n_samples": 500,
+  "n_samples": 1500,
   "detector": "BEVCalib",
   "checkpoint": "/home/jasongao/Data/CalibGuard/BEVCalib/ckpts/nuscenes.pth",
   "backend": "BEVCalib",
@@ -16,5 +16,7 @@
   "model_load_audit": {
     "missing_keys": 0,
     "unexpected_keys": 0
-  }
+  },
+  "det_prediction_file": "out/det/t0_1500_pred.parquet",
+  "output": "/home/jasongao/Study/CalibNeed/out/labelgen/calib_results.jsonl"
 }
