@@ -8,11 +8,14 @@
     "evidence": [
       "out/labelgen/perbox_report.json",
       "out/labelgen/perbox_labels.csv",
-      "out/labelgen/label_audit.json"
+      "out/labelgen/label_audit.json",
+      "out/labelgen/label_protocol_audit.json"
     ],
     "blockers": [
       "beneficial rate 2.90% is below 3%",
-      "harmful rate 1.50% is below 3%"
+      "harmful rate 1.50% is below 3%",
+      "projection anomaly check missing",
+      "cross-backend consistency missing"
     ]
   },
   "stage_status": [
@@ -70,11 +73,14 @@
       "evidence": [
         "out/labelgen/perbox_report.json",
         "out/labelgen/perbox_labels.csv",
-        "out/labelgen/label_audit.json"
+        "out/labelgen/label_audit.json",
+        "out/labelgen/label_protocol_audit.json"
       ],
       "blockers": [
         "beneficial rate 2.90% is below 3%",
-        "harmful rate 1.50% is below 3%"
+        "harmful rate 1.50% is below 3%",
+        "projection anomaly check missing",
+        "cross-backend consistency missing"
       ]
     },
     {

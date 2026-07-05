@@ -43,6 +43,7 @@ def main() -> None:
     label_full = read_json("out/labelgen/full_report.json")
     perbox = read_json("out/labelgen/perbox_report.json")
     label_audit = read_json("out/labelgen/label_audit.json")
+    label_protocol_audit = read_json("out/labelgen/label_protocol_audit.json")
     obs = read_json("out/obs/smoke_report.json")
 
     label_dist = perbox.get("dist", {})
@@ -59,6 +60,8 @@ def main() -> None:
         else plus_rate < 0.03 or minus_rate < 0.03
     )
     label_blockers = label_audit.get("blockers") if label_audit else []
+    label_blockers = list(label_blockers)
+    label_blockers.extend(label_protocol_audit.get("blocking_items", []))
     gate_ready = bool(obs.get("gate_ready"))
 
     stages = [
@@ -96,6 +99,7 @@ def main() -> None:
                 "out/labelgen/perbox_report.json",
                 "out/labelgen/perbox_labels.csv",
                 "out/labelgen/label_audit.json",
+                "out/labelgen/label_protocol_audit.json",
             ],
             label_blockers
             or [
