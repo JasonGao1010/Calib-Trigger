@@ -1566,7 +1566,7 @@ Rescue-first 要求：
   \item 标签审计七项全部通过（见 5.2 节标签审计清单）。
 \end{enumerate}
 
-标签文件写入 \texttt{out/labelgen/}。注意：Evid-A 依赖 Det 阶段先完成 $\text{DET}_A$ 在 $T^0$ 下的推理缓存（\texttt{out/det/pred.parquet}），T^0 推理可复用 Det 阶段产物，不需重复运行。
+标签文件写入 \texttt{out/labelgen/}。注意：Evid-A 依赖 Det 阶段先完成 $\text{DET}_A$ 在 $T^0$ 下的推理缓存（\texttt{out/det/pred.parquet}），\(T^0\) 推理可复用 Det 阶段产物，不需重复运行。
 
 \textbf{标签生成通过线}（在进入 Obs 之前）：
 \begin{itemize}
