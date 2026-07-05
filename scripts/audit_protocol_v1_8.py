@@ -42,6 +42,7 @@ def main() -> None:
     det = read_json("out/det/sensitivity_report.json")
     label_full = read_json("out/labelgen/full_report.json")
     perbox = read_json("out/labelgen/perbox_report.json")
+    label_audit = read_json("out/labelgen/label_audit.json")
     obs = read_json("out/obs/smoke_report.json")
 
     label_dist = perbox.get("dist", {})
@@ -52,7 +53,12 @@ def main() -> None:
     minus_rate = n_minus / n_labels if n_labels else 0.0
 
     det_pass = bool(det.get("protocol_pass"))
-    label_sparse = plus_rate < 0.03 or minus_rate < 0.03
+    label_sparse = (
+        not bool(label_audit.get("distribution_pass"))
+        if label_audit
+        else plus_rate < 0.03 or minus_rate < 0.03
+    )
+    label_blockers = label_audit.get("blockers") if label_audit else []
     gate_ready = bool(obs.get("gate_ready"))
 
     stages = [
@@ -86,8 +92,13 @@ def main() -> None:
         status(
             "1 Evid-A strict per-box labels",
             "usable_sparse" if perbox.get("v1_8_compliant") else "not_ready",
-            ["out/labelgen/perbox_report.json", "out/labelgen/perbox_labels.csv"],
             [
+                "out/labelgen/perbox_report.json",
+                "out/labelgen/perbox_labels.csv",
+                "out/labelgen/label_audit.json",
+            ],
+            label_blockers
+            or [
                 f"beneficial/harmful rates are below the v1.8 pre-Obs target: +={n_plus}/{n_labels} ({plus_rate:.2%}), -={n_minus}/{n_labels} ({minus_rate:.2%})"
             ]
             if label_sparse

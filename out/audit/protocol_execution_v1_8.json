@@ -7,10 +7,12 @@
     "verdict": "usable_sparse",
     "evidence": [
       "out/labelgen/perbox_report.json",
-      "out/labelgen/perbox_labels.csv"
+      "out/labelgen/perbox_labels.csv",
+      "out/labelgen/label_audit.json"
     ],
     "blockers": [
-      "beneficial/harmful rates are below the v1.8 pre-Obs target: +=11/500 (2.20%), -=11/500 (2.20%)"
+      "beneficial rate 2.20% is below 3%",
+      "harmful rate 2.20% is below 3%"
     ]
   },
   "stage_status": [
@@ -67,10 +69,12 @@
       "verdict": "usable_sparse",
       "evidence": [
         "out/labelgen/perbox_report.json",
-        "out/labelgen/perbox_labels.csv"
+        "out/labelgen/perbox_labels.csv",
+        "out/labelgen/label_audit.json"
       ],
       "blockers": [
-        "beneficial/harmful rates are below the v1.8 pre-Obs target: +=11/500 (2.20%), -=11/500 (2.20%)"
+        "beneficial rate 2.20% is below 3%",
+        "harmful rate 2.20% is below 3%"
       ]
     },
     {

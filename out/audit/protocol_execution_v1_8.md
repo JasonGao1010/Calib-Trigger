@@ -11,7 +11,7 @@ First hard blocker: 1 Evid-A strict per-box labels
 | 2 Det current-T0 cache | usable_smoke | out/det/smoke_pred.parquet<br>out/det/smoke_manifest.json | - |
 | 2 Det sensitivity | passed | out/det/sensitivity_report.json | - |
 | 1 Evid-A LabelGen backend | usable_smoke | out/labelgen/full_report.json<br>out/labelgen/calib_results.jsonl | - |
-| 1 Evid-A strict per-box labels | usable_sparse | out/labelgen/perbox_report.json<br>out/labelgen/perbox_labels.csv | beneficial/harmful rates are below the v1.8 pre-Obs target: +=11/500 (2.20%), -=11/500 (2.20%) |
+| 1 Evid-A strict per-box labels | usable_sparse | out/labelgen/perbox_report.json<br>out/labelgen/perbox_labels.csv<br>out/labelgen/label_audit.json | beneficial rate 2.20% is below 3%<br>harmful rate 2.20% is below 3% |
 | 1 Evid-B online evidence | partial_smoke | out/obs/smoke_report.json | full feature universe, feature registry, split table, cost table, and temporal leak audit are not materialized in this workspace |
 | 3 Obs | sparse_benefit_signal | out/obs/smoke_report.json | Benefit positives are sparse, so this is not enough for Gate training or threshold selection. |
 | 4 Base | blocked | - | Base requires Det sensitivity and stronger/full evidence to pass first |
