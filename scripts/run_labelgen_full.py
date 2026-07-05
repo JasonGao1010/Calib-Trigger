@@ -156,45 +156,38 @@ def main():
     dataset = NuscenesDataset(str(NUSCENES))
     target_size = (704, 256)
 
-    # Select samples
+    # Build index: sample_token → dataset index
+    sample_to_idx = {}
+    for idx, sample in enumerate(nusc.sample):
+        sample_to_idx[sample["token"]] = idx
+
+    # Select samples with perturbation data
     results = []
     count = 0
-    for sample in tqdm(nusc.sample, desc="LabelGen", total=min(N_SAMPLES, len(nusc.sample))):
+    for token, scene_id in sample_to_scene.items():
         if count >= N_SAMPLES:
             break
-        token = sample["token"]
-        scene_id = sample_to_scene.get(token, "")
         if scene_id not in perturb:
             continue
         pert = perturb[scene_id]
-
-        calib = sample_calibs.get(token)
-        if calib is None:
+        idx = sample_to_idx.get(token)
+        if idx is None or idx >= len(dataset):
             continue
 
-        # Get reference calibration
-        s2l_r = np.array(calib["rotation"], dtype=np.float64).reshape(3, 3)
-        s2l_t = np.array(calib["translation"], dtype=np.float64)
-        T_ref_l2c = sensor2lidar_to_lidar2camera(s2l_r, s2l_t)
+        # Get dataset item
+        img_pil, pc_raw, extrinsic_tensor, K_raw = dataset[idx]
+        pc = pc_raw[:, :3].astype(np.float32)  # N x 3
+        extrinsic = extrinsic_tensor.numpy().astype(np.float64).reshape(4, 4)  # This is lidar_to_camera
+        T_ref_l2c = extrinsic.copy()
 
         # Apply CalibNeed perturbation
         delta_deg = (float(pert["roll_deg"]), float(pert["pitch_deg"]), float(pert["yaw_deg"]))
         delta_cm = (float(pert["tx_cm"]), float(pert["ty_cm"]), float(pert["tz_cm"]))
         T0_l2c = apply_delta(T_ref_l2c, delta_deg, delta_cm)
 
-        # Load image and point cloud
-        cam_token = sample["data"]["CAM_FRONT"]
-        img_item = nusc.get("sample_data", cam_token)
-        img_path = str(NUSCENES / img_item["filename"])
-        img = cv2.imread(img_path)
-        if img is None:
-            continue
-
-        K = np.array(calib["camera_intrinsic"], dtype=np.float32).reshape(3, 3)
-        img_proc, K_proc = crop_and_resize(img, target_size, K)
-
-        lidar_token = sample["data"]["LIDAR_TOP"]
-        pc = load_point_cloud(lidar_token, nusc)
+        # Process image
+        img_cv = cv2.cvtColor(np.array(img_pil), cv2.COLOR_RGB2BGR)
+        img_proc, K_proc = crop_and_resize(img_cv, target_size, K_raw)
 
         # Run BEVCalib inference
         img_tensor = torch.from_numpy(img_proc).float().permute(2, 0, 1).unsqueeze(0).to(DEVICE)
