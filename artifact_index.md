@@ -17,6 +17,8 @@
 | Perturb | `out/perturb/manifest.csv`, `out/perturb/report.json` | usable | FRONT static-offset perturbation construction |
 | Det | `out/det/smoke_pred.parquet`, `out/det/smoke_manifest.json` | usable smoke cache | current-T0 detector predictions, no perturbation-truth columns |
 | Det | `out/det/lidar_control_pred.parquet`, `out/det/lidar_control_report.json` | usable control | TransFusion-LiDAR control on the same 500 current-T0 smoke samples |
+| Det | `out/det/ref_pred.parquet`, `out/det/ref_report.json` | usable baseline | reference/no-perturb BEVFusion cache for natural-variation baseline |
+| Det | `out/det/paired_sensitivity_pred.parquet`, `out/det/paired_sensitivity_report.json` | usable paired audit | 125 base samples x 4 perturbation levels |
 | Det | `out/det/sensitivity_report.json` | not passed | diagnostic only |
 | LabelGen | `out/labelgen/full_report.json`, `out/labelgen/calib_results.jsonl` | backend T0 cache ready | leakage-free `Tb` generated from BEVCalib backend |
 | LabelGen | `out/labelgen/perbox_report.json`, `out/labelgen/perbox_labels.csv` | strict labels ready | `0=389, U=89, +=11, -=11`; sparse for Gate |
@@ -32,7 +34,7 @@
 
 ## Next Required Artifacts
 
-1. Add a natural-variation baseline so the 2x sensitivity criterion is measurable.
-2. Resolve or explain the non-monotonic BEVFusion recall degradation across perturbation levels.
+1. Resolve or explain the non-strict-monotonic BEVFusion recall curve in paired sensitivity.
+2. Consider an alternate fusion detector or stronger perturbation audit if v1.8 strict monotonicity remains required.
 3. Increase strict LabelGen evidence beyond sparse `+/-` smoke labels before Gate.
 4. Keep Gate / threshold selection / Eval blocked until Det sensitivity and Obs evidence are strong enough.

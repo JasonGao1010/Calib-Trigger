@@ -31,4 +31,4 @@
 - 可以写：500-sample Obs 中，NoCalib benefit 有 sparse GT-free signal。当前数值是 linear AUC 0.6591 / AP 0.052，ExtraTrees AUC 0.7841 / AP 0.1002。
 - 必须加边界：benefit 正例只有 11 个，test split 只有 4 个，不能支撑 Gate 训练或阈值选择。
 - 不能写：risk 已可控。当前 NoCalib risk 方向失败，linear AUC 0.2105 / AP 0.0179。
-- 不能写：detector sensitivity 已通过。当前已补 LiDAR-only control，但仍缺自然波动基线，且 BEVFusion 退化不单调。
+- 不能写：detector sensitivity 已通过。当前已补 LiDAR-only control、reference baseline 和 paired sensitivity，但 paired BEVFusion recall 不是严格单调退化。

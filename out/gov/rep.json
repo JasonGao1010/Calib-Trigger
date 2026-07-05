@@ -28,5 +28,5 @@
   },
   "current_verdict": "v1.8 smoke chain is repaired, but Det sensitivity is not passed and Obs is sparse evidence only.",
   "next_phase": "Sensitivity control and evidence expansion",
-  "next_action": "补 natural-variation sensitivity baseline，处理 BEVFusion 非单调退化，并扩大 strict LabelGen 后再判断是否进入 Gate。"
+  "next_action": "处理 paired BEVFusion sensitivity 非严格单调问题，并扩大 strict LabelGen 后再判断是否进入 Gate。"
 }
