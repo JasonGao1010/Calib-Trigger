@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,8 @@ import cv2
 import numpy as np
 import torch
 from tqdm import tqdm as _tqdm
+
+from calibneed_geometry import build_t0_cam2lidar, lidar2cam_to_cam2lidar, cam2lidar_to_lidar2cam
 def tqdm(iterable, **kw):
     """Silent progress bar."""
     return iterable
@@ -34,6 +37,7 @@ CKPT_PATH = DATA / "BEVCalib" / "ckpts" / "nuscenes.pth"
 PERTURB_MANIFEST = ROOT / "out/perturb/manifest.csv"
 N_SAMPLES = 2000
 DEVICE = "cuda"
+ALLOW_UNAUDITED_BEVCALIB = os.environ.get("CALIBNEED_ALLOW_UNAUDITED_BEVCALIB") == "1"
 
 
 # Set up paths before any BEVCalib imports
@@ -109,24 +113,29 @@ def sensor2lidar_to_lidar2camera(s2l_rotation, s2l_translation):
 
 
 def apply_delta(T_ref_l2c, delta_deg, delta_cm):
-    """Apply camera-frame perturbation δ to LiDAR→camera transform.
-    T0 = Tref · δ (right-multiply, v1.8 protocol)."""
-    rx, ry, rz = np.deg2rad(delta_deg)
-    tx, ty, tz = np.array(delta_cm) / 100.0
-    cx, sx = np.cos(rx), np.sin(rx)
-    Rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]], dtype=np.float64)
-    cy, sy = np.cos(ry), np.sin(ry)
-    Ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]], dtype=np.float64)
-    cz, sz = np.cos(rz), np.sin(rz)
-    Rz = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]], dtype=np.float64)
-    R = Rz @ Ry @ Rx
-    delta_mat = np.eye(4, dtype=np.float64)
-    delta_mat[:3, :3] = R
-    delta_mat[:3, 3] = [tx, ty, tz]
-    return T_ref_l2c @ delta_mat
+    """Apply v1.8 perturbation and return LiDAR->camera for BEVCalib."""
+    t_ref_cam2lidar = lidar2cam_to_cam2lidar(T_ref_l2c)
+    t0_cam2lidar = build_t0_cam2lidar(t_ref_cam2lidar, delta_deg, delta_cm)
+    return cam2lidar_to_lidar2cam(t0_cam2lidar)
 
 
 def main():
+    if not ALLOW_UNAUDITED_BEVCALIB:
+        report = {
+            "schema_version": "calibneed.labelgen_full.v1",
+            "protocol_status": "blocked",
+            "v1_8_compliant": False,
+            "blocker": "BEVCalib forward uses gt_T_to_camera in the returned prediction path; backend inference on T0 is not audited as leakage-free.",
+            "next_action": "Patch or wrap BEVCalib so g_b(I,P,T0)->Tb is computed without T_ref/GT input, then rerun LabelGen.",
+        }
+        (OUT_DIR / "full_report.json").write_text(
+            json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        raise SystemExit(
+            "Blocked: BEVCalib forward uses gt_T_to_camera in the returned prediction path. "
+            "Set CALIBNEED_ALLOW_UNAUDITED_BEVCALIB=1 only for archived diagnostics, never for v1.8 evidence."
+        )
+
     nusc = NuScenes(version="v1.0-trainval", dataroot=str(NUSCENES), verbose=False)
 
     # Build sample→camera calibration map
@@ -233,6 +242,9 @@ def main():
         "detector": "BEVCalib",
         "checkpoint": str(CKPT_PATH),
         "backend": "BEVCalib",
+        "protocol_status": "diagnostic_only",
+        "v1_8_compliant": False,
+        "blocker": "CALIBNEED_ALLOW_UNAUDITED_BEVCALIB was set; outputs are not admissible as mainline LabelGen evidence.",
     }
     (OUT_DIR / "full_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Done. {len(results)} T^b predictions → {out_path}")

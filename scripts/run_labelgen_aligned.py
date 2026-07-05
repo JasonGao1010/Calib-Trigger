@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -34,6 +35,7 @@ CKPT_PATH = DATA / "BEVCalib" / "ckpts" / "nuscenes.pth"
 PERTURB_MANIFEST = ROOT / "out/perturb/manifest.csv"
 N_SAMPLES = 5000
 DEVICE = "cuda"
+ALLOW_UNAUDITED_BEVCALIB = os.environ.get("CALIBNEED_ALLOW_UNAUDITED_BEVCALIB") == "1"
 
 
 # Set up paths before any BEVCalib imports
@@ -127,6 +129,22 @@ def apply_delta(T_ref_l2c, delta_deg, delta_cm):
 
 
 def main():
+    if not ALLOW_UNAUDITED_BEVCALIB:
+        report = {
+            "schema_version": "calibneed.labelgen_full.v1",
+            "protocol_status": "blocked",
+            "v1_8_compliant": False,
+            "blocker": "BEVCalib forward uses gt_T_to_camera in the returned prediction path; backend inference on T0 is not audited as leakage-free.",
+            "next_action": "Patch or wrap BEVCalib so g_b(I,P,T0)->Tb is computed without T_ref/GT input, then rerun LabelGen.",
+        }
+        (OUT_DIR / "full_report.json").write_text(
+            json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        raise SystemExit(
+            "Blocked: BEVCalib forward uses gt_T_to_camera in the returned prediction path. "
+            "Set CALIBNEED_ALLOW_UNAUDITED_BEVCALIB=1 only for archived diagnostics, never for v1.8 evidence."
+        )
+
     nusc = NuScenes(version="v1.0-trainval", dataroot=str(NUSCENES), verbose=False)
 
     # Build sample→camera calibration map
@@ -235,6 +253,9 @@ def main():
         "detector": "BEVCalib",
         "checkpoint": str(CKPT_PATH),
         "backend": "BEVCalib",
+        "protocol_status": "diagnostic_only",
+        "v1_8_compliant": False,
+        "blocker": "CALIBNEED_ALLOW_UNAUDITED_BEVCALIB was set; outputs are not admissible as mainline LabelGen evidence.",
     }
     (OUT_DIR / "full_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Done. {len(results)} T^b predictions → {out_path}")
