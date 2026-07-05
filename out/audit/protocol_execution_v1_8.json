@@ -11,8 +11,8 @@
       "out/labelgen/label_audit.json"
     ],
     "blockers": [
-      "beneficial rate 2.20% is below 3%",
-      "harmful rate 2.20% is below 3%"
+      "beneficial rate 3.00% is below 3%",
+      "harmful rate 1.53% is below 3%"
     ]
   },
   "stage_status": [
@@ -73,8 +73,8 @@
         "out/labelgen/label_audit.json"
       ],
       "blockers": [
-        "beneficial rate 2.20% is below 3%",
-        "harmful rate 2.20% is below 3%"
+        "beneficial rate 3.00% is below 3%",
+        "harmful rate 1.53% is below 3%"
       ]
     },
     {
@@ -89,13 +89,11 @@
     },
     {
       "stage": "3 Obs",
-      "verdict": "sparse_benefit_signal",
+      "verdict": "passed",
       "evidence": [
         "out/obs/smoke_report.json"
       ],
-      "blockers": [
-        "Benefit positives are sparse, so this is not enough for Gate training or threshold selection."
-      ]
+      "blockers": []
     },
     {
       "stage": "4 Base",
@@ -158,11 +156,11 @@
     "perturb_total_scenes": 850,
     "det_sensitivity_pass": true,
     "label_distribution": {
-      "0": 389,
-      "U": 89,
-      "+": 11,
-      "-": 11
+      "0": 993,
+      "U": 439,
+      "+": 45,
+      "-": 23
     },
-    "gate_ready": false
+    "gate_ready": true
   }
 }
