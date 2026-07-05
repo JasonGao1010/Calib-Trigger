@@ -20,6 +20,7 @@ TRAIN_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_train.pkl"
 VAL_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_val.pkl"
 SMOKE_PRED = OUT_DIR / "smoke_pred.parquet"
 LIDAR_CONTROL_PRED = OUT_DIR / "lidar_control_pred.parquet"
+REF_PRED = OUT_DIR / "ref_pred.parquet"
 
 
 def load_gt_infos() -> dict[str, dict[str, Any]]:
@@ -138,6 +139,45 @@ def main() -> None:
     severe_recall = level_stats.get("severe", {}).get("recall_mean", 0)
     degradation = nominal_recall - severe_recall
     natural_variation_baseline = None
+    reference_to_severe_degradation = None
+    two_x_natural_variation_pass = None
+    if REF_PRED.exists():
+        ref_df = pd.read_parquet(REF_PRED)
+        ref_quality = compute_per_sample_quality(ref_df, gt_infos)
+        rdf = pd.DataFrame(ref_quality)
+        ref_by_token = rdf.set_index("sample_token")
+        q_by_token = qdf.set_index("sample_token")
+        common_tokens = sorted(set(ref_by_token.index) & set(q_by_token.index))
+        nominal_tokens = [
+            t for t in common_tokens if str(q_by_token.loc[t, "level"]) == "nominal"
+        ]
+        severe_tokens = [
+            t for t in common_tokens if str(q_by_token.loc[t, "level"]) == "severe"
+        ]
+        if nominal_tokens and severe_tokens:
+            ref_nominal = float(ref_by_token.loc[nominal_tokens, "recall"].mean())
+            t0_nominal = float(q_by_token.loc[nominal_tokens, "recall"].mean())
+            ref_severe = float(ref_by_token.loc[severe_tokens, "recall"].mean())
+            t0_severe = float(q_by_token.loc[severe_tokens, "recall"].mean())
+            natural_delta = abs(ref_nominal - t0_nominal)
+            severe_delta = ref_severe - t0_severe
+            natural_variation_baseline = {
+                "prediction_file": str(REF_PRED.relative_to(ROOT)),
+                "definition": "absolute recall difference between reference calibration and nominal near-zero perturbation on the same nominal subset",
+                "n_nominal": len(nominal_tokens),
+                "reference_nominal_recall": ref_nominal,
+                "t0_nominal_recall": t0_nominal,
+                "natural_delta": natural_delta,
+                "two_x_natural_delta": 2.0 * natural_delta,
+            }
+            reference_to_severe_degradation = {
+                "definition": "reference calibration recall minus severe-perturbation recall on the same severe subset",
+                "n_severe": len(severe_tokens),
+                "reference_severe_subset_recall": ref_severe,
+                "t0_severe_recall": t0_severe,
+                "degradation": severe_delta,
+            }
+            two_x_natural_variation_pass = severe_delta > 2.0 * natural_delta
 
     lidar_control = None
     if LIDAR_CONTROL_PRED.exists():
@@ -185,12 +225,15 @@ def main() -> None:
         blockers.append(
             "No natural-variation baseline is available, so the 2x-natural-variation criterion cannot be evaluated."
         )
+    elif not two_x_natural_variation_pass:
+        blockers.append("Maximum perturbation degradation does not exceed 2x the natural-variation baseline.")
     if lidar_control is None:
         blockers.append("No LiDAR-only detector control is available.")
     elif not lidar_control["passes_control"]:
         blockers.append("LiDAR-only detector control is present but its recall changes across perturbation levels.")
     if not monotonic_degradation:
         blockers.append("Monotonic degradation is required by the protocol and must be true for a pass.")
+    protocol_pass = bool(not blockers)
 
     report = {
         "schema_version": "calibneed.det_sensitivity.v1",
@@ -200,11 +243,13 @@ def main() -> None:
         "monotonic_degradation": monotonic_degradation,
         "nominal_to_severe_recall_degradation": round(degradation, 6),
         "natural_variation_baseline": natural_variation_baseline,
+        "reference_to_severe_degradation": reference_to_severe_degradation,
+        "two_x_natural_variation_pass": two_x_natural_variation_pass,
         "level_stats": level_stats,
         "lidar_only_control": lidar_control,
-        "sensitive": False,
+        "sensitive": protocol_pass,
         "protocol_pass": protocol_pass,
-        "v1_8_compliant": False,
+        "v1_8_compliant": protocol_pass,
         "blockers": blockers,
     }
 
