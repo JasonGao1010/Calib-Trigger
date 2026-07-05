@@ -13,14 +13,14 @@
 
 | Area | Artifact | Status | Use |
 |------|----------|--------|-----|
-| Gov | `out/gov/rep.json`, `out/gov/audit.md` | needs stronger audit | governance only |
+| Gov | `out/gov/rep.json`, `out/gov/audit.md` | repaired with open research blockers | governance only |
 | Perturb | `out/perturb/manifest.csv`, `out/perturb/report.json` | usable | FRONT static-offset perturbation construction |
-| Det | `out/det/smoke_pred.parquet` | invalidated | rerun after T0 fix before evidence use |
+| Det | `out/det/smoke_pred.parquet`, `out/det/smoke_manifest.json` | usable smoke cache | current-T0 detector predictions, no perturbation-truth columns |
 | Det | `out/det/sensitivity_report.json` | not passed | diagnostic only |
-| LabelGen | `out/labelgen/full_report.json` | blocked | BEVCalib gt_T leakage audit blocker |
-| LabelGen | `out/labelgen/smoke_report.json` | invalidated | diagnostic only |
-| LabelGen | `out/labelgen/perbox_report.json` | blocked | strict matching and leakage-free Tb missing |
-| Obs | `out/obs/smoke_report.json` | inconclusive | not Obs evidence |
+| LabelGen | `out/labelgen/full_report.json`, `out/labelgen/calib_results.jsonl` | backend T0 cache ready | leakage-free `Tb` generated from BEVCalib backend |
+| LabelGen | `out/labelgen/perbox_report.json`, `out/labelgen/perbox_labels.csv` | strict labels ready | `0=389, U=89, +=11, -=11`; sparse for Gate |
+| LabelGen | `out/labelgen/smoke_report.json` | superseded | legacy smoke report, not current evidence |
+| Obs | `out/obs/smoke_report.json` | sparse benefit signal | NoCalib benefit smoke signal, `gate_ready=false` |
 | Obs | `out/obs/pipeline_1k_report.json` | archived proxy invalid | not mainline evidence |
 
 ## Archived Proxy
@@ -30,7 +30,7 @@
 
 ## Next Required Artifacts
 
-1. Rerun Det smoke with fixed `T0_cam2lidar = Tref_cam2lidar @ delta_camera`.
-2. Produce a leakage-free backend `Tb` cache from `g_b(I,P,T0)->Tb`.
-3. Produce strict LabelGen labels with class + 3D IoU >= 0.3 + Hungarian matching, bidirectional Wilcoxon, and McNemar.
-4. Rerun Obs only after LabelGen audit passes.
+1. Add or reproduce LiDAR-only detector control for Det sensitivity.
+2. Add a natural-variation baseline so the 2x sensitivity criterion is measurable.
+3. Increase strict LabelGen evidence beyond sparse `+/-` smoke labels before Gate.
+4. Keep Gate / threshold selection / Eval blocked until Det sensitivity and Obs evidence are strong enough.
