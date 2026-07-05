@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""1000-sample pipeline: Det → LabelGen → Obs → baseline.
-Uses BEVCalib pre-computed candidates for T^b (approximate).
+"""Archived proxy experiment, not CalibNeed v1.8 evidence.
+
+Uses BEVCalib pre-computed candidates for T^b and approximate labels.
+It also contains perturbation-truth-derived features. Do not use this script
+for mainline Obs/Gate/Eval claims.
 """
 
 from __future__ import annotations

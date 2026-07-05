@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""LabelGen smoke test: generate per-box labels for 100 samples using BEVFusion + BEVCalib.
+"""Archived proxy LabelGen smoke, not CalibNeed v1.8 evidence.
 
 Uses pre-computed BEVCalib candidates as T^b source. Runs BEVFusion under T^b,
 then compares T^0 (already cached) and T^b detection results to generate labels.
+This does not implement g_b(I,P,T0)->Tb and must not be used for mainline
+LabelGen/Obs/Gate claims.
 """
 
 from __future__ import annotations
