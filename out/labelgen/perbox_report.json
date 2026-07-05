@@ -2,9 +2,12 @@
   "schema_version": "calibneed.perbox.v2",
   "protocol_status": "labelgen_ready",
   "v1_8_compliant": true,
-  "n": 2,
+  "n": 500,
   "dist": {
-    "0": 2
+    "0": 389,
+    "U": 89,
+    "+": 11,
+    "-": 11
   },
   "matching": "class + 3D IoU >= 0.3 + Hungarian",
   "tests": "bidirectional Wilcoxon + exact McNemar"
