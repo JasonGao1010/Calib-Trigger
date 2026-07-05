@@ -12,6 +12,7 @@ import cv2
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import ExtraTreesClassifier
 from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
@@ -169,7 +170,12 @@ def choose_scene_split(df: pd.DataFrame, targets: dict[str, pd.Series]) -> tuple
         test_mask = df["scene_id"].astype(str).isin(test_scenes).to_numpy()
         for target in targets.values():
             y = target.to_numpy()
-            if len(np.unique(y[train_mask])) < 2 or len(np.unique(y[test_mask])) < 2:
+            if (
+                len(np.unique(y[train_mask])) < 2
+                or len(np.unique(y[test_mask])) < 2
+                or int(y[train_mask].sum()) < 3
+                or int(y[test_mask].sum()) < 3
+            ):
                 ok = False
                 break
         if ok:
@@ -178,15 +184,19 @@ def choose_scene_split(df: pd.DataFrame, targets: dict[str, pd.Series]) -> tuple
     return set(scenes[:n_train]), set(scenes[n_train:]), -1
 
 
-def eval_group(df: pd.DataFrame, train_mask: np.ndarray, test_mask: np.ndarray, cols: list[str], y: np.ndarray) -> dict[str, Any]:
+def eval_one_model(model: Any, df: pd.DataFrame, train_mask: np.ndarray, test_mask: np.ndarray, cols: list[str], y: np.ndarray) -> dict[str, Any]:
     y_train = y[train_mask]
     y_test = y[test_mask]
     if not cols or len(np.unique(y_train)) < 2 or len(np.unique(y_test)) < 2:
         return {"auc": None, "ap": None, "n_train_pos": int(y_train.sum()), "n_test_pos": int(y_test.sum())}
-    scaler = StandardScaler()
-    x_train = scaler.fit_transform(df.loc[train_mask, cols].to_numpy(dtype=np.float64))
-    x_test = scaler.transform(df.loc[test_mask, cols].to_numpy(dtype=np.float64))
-    model = LogisticRegression(max_iter=2000, random_state=42, class_weight="balanced")
+    x_train_raw = df.loc[train_mask, cols].to_numpy(dtype=np.float64)
+    x_test_raw = df.loc[test_mask, cols].to_numpy(dtype=np.float64)
+    if isinstance(model, LogisticRegression):
+        scaler = StandardScaler()
+        x_train = scaler.fit_transform(x_train_raw)
+        x_test = scaler.transform(x_test_raw)
+    else:
+        x_train, x_test = x_train_raw, x_test_raw
     model.fit(x_train, y_train)
     prob = model.predict_proba(x_test)[:, 1]
     return {
@@ -194,6 +204,27 @@ def eval_group(df: pd.DataFrame, train_mask: np.ndarray, test_mask: np.ndarray, 
         "ap": round(float(average_precision_score(y_test, prob)), 4),
         "n_train_pos": int(y_train.sum()),
         "n_test_pos": int(y_test.sum()),
+    }
+
+
+def eval_group(df: pd.DataFrame, train_mask: np.ndarray, test_mask: np.ndarray, cols: list[str], y: np.ndarray) -> dict[str, Any]:
+    return {
+        "linear": eval_one_model(
+            LogisticRegression(max_iter=2000, random_state=42, class_weight="balanced"),
+            df,
+            train_mask,
+            test_mask,
+            cols,
+            y,
+        ),
+        "extra_trees": eval_one_model(
+            ExtraTreesClassifier(n_estimators=500, random_state=42, class_weight="balanced", min_samples_leaf=2),
+            df,
+            train_mask,
+            test_mask,
+            cols,
+            y,
+        ),
     }
 
 
@@ -265,13 +296,22 @@ def main() -> None:
         for group_name, cols in groups.items():
             results[name][group_name] = eval_group(sub, train_mask, test_mask, cols, y)
             metric = results[name][group_name]
-            print(f"{name:>8} | {group_name:<18} AUC={metric['auc']} AP={metric['ap']}")
+            lin = metric["linear"]
+            xt = metric["extra_trees"]
+            print(
+                f"{name:>8} | {group_name:<18} "
+                f"linear_auc={lin['auc']} linear_ap={lin['ap']} "
+                f"xt_auc={xt['auc']} xt_ap={xt['ap']}"
+            )
 
-    nocalib_benefit_auc = results.get("benefit", {}).get("Geo+Det (NoCalib)", {}).get("auc")
-    protocol_pass = bool(nocalib_benefit_auc is not None and nocalib_benefit_auc > 0.55)
+    nocalib_benefit_linear = results.get("benefit", {}).get("Geo+Det (NoCalib)", {}).get("linear", {})
+    nocalib_benefit_xt = results.get("benefit", {}).get("Geo+Det (NoCalib)", {}).get("extra_trees", {})
+    linear_pass = nocalib_benefit_linear.get("auc") is not None and nocalib_benefit_linear.get("auc") > 0.55
+    nonlinear_warn = nocalib_benefit_xt.get("auc") is not None and nocalib_benefit_xt.get("auc") > 0.55
+    protocol_pass = bool(linear_pass and nocalib_benefit_linear.get("ap", 0) > 0.05)
     report = {
         "schema_version": "calibneed.obs_smoke.v2",
-        "protocol_status": "passed" if protocol_pass else "signal_weak_not_passed",
+        "protocol_status": "passed" if protocol_pass else ("nonlinear_partial_signal" if nonlinear_warn else "signal_weak_not_passed"),
         "v1_8_compliant": True,
         "n_samples": int(len(fdf)),
         "label_distribution": label_counts,
@@ -291,7 +331,7 @@ def main() -> None:
             "uses_post_calibration_output": False,
             "uses_Tb_or_label_features": False,
         },
-        "verdict": "NoCalib benefit signal is above smoke threshold." if protocol_pass else "NoCalib benefit signal is not above smoke threshold.",
+        "verdict": "NoCalib benefit signal is above smoke threshold." if protocol_pass else "NoCalib benefit signal is not yet stable enough for a main claim.",
     }
     (OUT_DIR / "smoke_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
