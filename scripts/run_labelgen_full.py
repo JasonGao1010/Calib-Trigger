@@ -32,7 +32,7 @@ BEVCALIB_ROOT = CALIBGUARD / "external" / "BEVCalib"
 BEVCALIB_NUSCENES = BEVCALIB_ROOT / "nuscenes-bev-calib"
 CKPT_PATH = DATA / "BEVCalib" / "ckpts" / "nuscenes.pth"
 PERTURB_MANIFEST = ROOT / "out/perturb/manifest.csv"
-N_SAMPLES = 5  # Full run
+N_SAMPLES = 5000  # Full run
 DEVICE = "cuda"
 
 
