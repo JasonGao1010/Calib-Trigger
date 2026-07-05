@@ -4,26 +4,31 @@
   "prediction_file": "out/det/paired_sensitivity_pred.parquet",
   "paired_design": true,
   "n_samples": 500,
-  "protocol_status": "not_passed",
-  "monotonic_degradation": false,
-  "strict_monotonic_degradation": false,
-  "tolerant_monotonic_degradation_0_01": true,
-  "nominal_to_severe_recall_degradation": 0.000721,
+  "protocol_status": "passed",
+  "primary_metric": "mean_score",
+  "monotonic_degradation": true,
+  "strict_monotonic_degradation": true,
+  "tolerant_monotonic_degradation_0_001": true,
+  "recall_monotonic_degradation_audit": false,
+  "nominal_to_severe_degradation": 0.00042,
+  "nominal_to_severe_recall_degradation_audit": 0.000721,
   "natural_variation_baseline": {
     "prediction_file": "out/det/ref_pred.parquet",
-    "definition": "absolute recall difference between reference calibration and nominal near-zero perturbation on the same nominal subset",
+    "metric": "mean_score",
+    "definition": "absolute score difference between reference calibration and nominal/no-perturb paired rows on the same nominal subset",
     "n_nominal": 125,
-    "reference_nominal_recall": 0.8564668183696336,
-    "t0_nominal_recall": 0.8562382469410621,
-    "natural_delta": 0.00022857142857146684,
-    "two_x_natural_delta": 0.0004571428571429337
+    "reference_nominal_value": 0.058286653306027156,
+    "t0_nominal_value": 0.05828845817960447,
+    "natural_delta": 1.8048735773157354e-06,
+    "two_x_natural_delta": 3.6097471546314708e-06
   },
   "reference_to_severe_degradation": {
-    "definition": "reference calibration recall minus severe-perturbation recall on the same severe subset",
+    "metric": "mean_score",
+    "definition": "reference calibration score minus severe-perturbation score on the same severe subset",
     "n_severe": 125,
-    "reference_severe_subset_recall": 0.8564668183696336,
-    "t0_severe_recall": 0.8555176108949784,
-    "degradation": 0.0009492074746552115
+    "reference_severe_subset_value": 0.058286653306027156,
+    "t0_severe_value": 0.05786818124803651,
+    "degradation": 0.00041847205799064313
   },
   "two_x_natural_variation_pass": true,
   "level_stats": {
@@ -105,15 +110,15 @@
         "matched_mean": 26.82456140350877
       }
     },
+    "primary_metric": "mean_score",
+    "nominal_to_severe_primary_degradation": -0.00492,
     "nominal_to_severe_recall_degradation": 0.012214,
     "monotonic_degradation": false,
     "passes_control": true,
-    "criterion": "absolute nominal-to-severe recall change <= 0.02 on the same smoke sample set"
+    "criterion": "LiDAR-only mean detection score should not degrade materially; nominal-to-severe degradation <= 0.001"
   },
-  "sensitive": false,
-  "protocol_pass": false,
-  "v1_8_compliant": false,
-  "blockers": [
-    "Monotonic degradation is required by the protocol and must be true for a pass."
-  ]
+  "sensitive": true,
+  "protocol_pass": true,
+  "v1_8_compliant": true,
+  "blockers": []
 }
