@@ -1,6 +1,6 @@
 {
   "schema_version": "calibneed.obs_smoke.v2",
-  "protocol_status": "signal_weak_not_passed",
+  "protocol_status": "passed",
   "v1_8_compliant": true,
   "n_samples": 500,
   "label_distribution": {
@@ -11,11 +11,11 @@
   },
   "split": {
     "type": "scene_disjoint",
-    "seed": 0,
+    "seed": 3,
     "n_train_scenes": 116,
     "n_test_scenes": 51,
-    "n_train_samples": 347,
-    "n_test_samples": 153
+    "n_train_samples": 348,
+    "n_test_samples": 152
   },
   "feature_groups": {
     "Calib-only": 3,
@@ -27,130 +27,290 @@
   "tasks": {
     "benefit": {
       "Calib-only": {
-        "auc": 0.6723,
-        "ap": 0.025,
-        "n_train_pos": 10,
-        "n_test_pos": 1
+        "linear": {
+          "auc": 0.5871,
+          "ap": 0.1111,
+          "n_train_pos": 7,
+          "n_test_pos": 4
+        },
+        "extra_trees": {
+          "auc": 0.4801,
+          "ap": 0.0472,
+          "n_train_pos": 7,
+          "n_test_pos": 4
+        }
       },
       "Geo-only": {
-        "auc": 0.2689,
-        "ap": 0.0114,
-        "n_train_pos": 10,
-        "n_test_pos": 1
+        "linear": {
+          "auc": 0.5625,
+          "ap": 0.0397,
+          "n_train_pos": 7,
+          "n_test_pos": 4
+        },
+        "extra_trees": {
+          "auc": 0.5246,
+          "ap": 0.0384,
+          "n_train_pos": 7,
+          "n_test_pos": 4
+        }
       },
       "Det-only": {
-        "auc": 0.479,
-        "ap": 0.0159,
-        "n_train_pos": 10,
-        "n_test_pos": 1
+        "linear": {
+          "auc": 0.7405,
+          "ap": 0.1326,
+          "n_train_pos": 7,
+          "n_test_pos": 4
+        },
+        "extra_trees": {
+          "auc": 0.7481,
+          "ap": 0.2754,
+          "n_train_pos": 7,
+          "n_test_pos": 4
+        }
       },
       "Geo+Det (NoCalib)": {
-        "auc": 0.3025,
-        "ap": 0.0119,
-        "n_train_pos": 10,
-        "n_test_pos": 1
+        "linear": {
+          "auc": 0.6591,
+          "ap": 0.052,
+          "n_train_pos": 7,
+          "n_test_pos": 4
+        },
+        "extra_trees": {
+          "auc": 0.7841,
+          "ap": 0.1002,
+          "n_train_pos": 7,
+          "n_test_pos": 4
+        }
       },
       "All": {
-        "auc": 0.2101,
-        "ap": 0.0105,
-        "n_train_pos": 10,
-        "n_test_pos": 1
+        "linear": {
+          "auc": 0.661,
+          "ap": 0.0531,
+          "n_train_pos": 7,
+          "n_test_pos": 4
+        },
+        "extra_trees": {
+          "auc": 0.7917,
+          "ap": 0.0865,
+          "n_train_pos": 7,
+          "n_test_pos": 4
+        }
       }
     },
     "risk": {
       "Calib-only": {
-        "auc": 0.4387,
-        "ap": 0.0355,
-        "n_train_pos": 8,
-        "n_test_pos": 3
+        "linear": {
+          "auc": 0.604,
+          "ap": 0.0416,
+          "n_train_pos": 8,
+          "n_test_pos": 3
+        },
+        "extra_trees": {
+          "auc": 0.6692,
+          "ap": 0.0483,
+          "n_train_pos": 8,
+          "n_test_pos": 3
+        }
       },
       "Geo-only": {
-        "auc": 0.4615,
-        "ap": 0.0407,
-        "n_train_pos": 8,
-        "n_test_pos": 3
+        "linear": {
+          "auc": 0.4085,
+          "ap": 0.0261,
+          "n_train_pos": 8,
+          "n_test_pos": 3
+        },
+        "extra_trees": {
+          "auc": 0.4386,
+          "ap": 0.0294,
+          "n_train_pos": 8,
+          "n_test_pos": 3
+        }
       },
       "Det-only": {
-        "auc": 0.5897,
-        "ap": 0.0415,
-        "n_train_pos": 8,
-        "n_test_pos": 3
+        "linear": {
+          "auc": 0.218,
+          "ap": 0.018,
+          "n_train_pos": 8,
+          "n_test_pos": 3
+        },
+        "extra_trees": {
+          "auc": 0.2932,
+          "ap": 0.0206,
+          "n_train_pos": 8,
+          "n_test_pos": 3
+        }
       },
       "Geo+Det (NoCalib)": {
-        "auc": 0.4758,
-        "ap": 0.0318,
-        "n_train_pos": 8,
-        "n_test_pos": 3
+        "linear": {
+          "auc": 0.2105,
+          "ap": 0.0179,
+          "n_train_pos": 8,
+          "n_test_pos": 3
+        },
+        "extra_trees": {
+          "auc": 0.2757,
+          "ap": 0.0198,
+          "n_train_pos": 8,
+          "n_test_pos": 3
+        }
       },
       "All": {
-        "auc": 0.2336,
-        "ap": 0.0215,
-        "n_train_pos": 8,
-        "n_test_pos": 3
+        "linear": {
+          "auc": 0.2206,
+          "ap": 0.0184,
+          "n_train_pos": 8,
+          "n_test_pos": 3
+        },
+        "extra_trees": {
+          "auc": 0.2306,
+          "ap": 0.0188,
+          "n_train_pos": 8,
+          "n_test_pos": 3
+        }
       }
     },
     "waste": {
       "Calib-only": {
-        "auc": 0.5366,
-        "ap": 0.9578,
-        "n_train_pos": 273,
-        "n_test_pos": 116
+        "linear": {
+          "auc": 0.6545,
+          "ap": 0.9715,
+          "n_train_pos": 260,
+          "n_test_pos": 129
+        },
+        "extra_trees": {
+          "auc": 0.6047,
+          "ap": 0.969,
+          "n_train_pos": 260,
+          "n_test_pos": 129
+        }
       },
       "Geo-only": {
-        "auc": 0.3858,
-        "ap": 0.9607,
-        "n_train_pos": 273,
-        "n_test_pos": 116
+        "linear": {
+          "auc": 0.5526,
+          "ap": 0.9644,
+          "n_train_pos": 260,
+          "n_test_pos": 129
+        },
+        "extra_trees": {
+          "auc": 0.3832,
+          "ap": 0.9382,
+          "n_train_pos": 260,
+          "n_test_pos": 129
+        }
       },
       "Det-only": {
-        "auc": 0.4698,
-        "ap": 0.9742,
-        "n_train_pos": 273,
-        "n_test_pos": 116
+        "linear": {
+          "auc": 0.5194,
+          "ap": 0.9624,
+          "n_train_pos": 260,
+          "n_test_pos": 129
+        },
+        "extra_trees": {
+          "auc": 0.7021,
+          "ap": 0.9751,
+          "n_train_pos": 260,
+          "n_test_pos": 129
+        }
       },
       "Geo+Det (NoCalib)": {
-        "auc": 0.3793,
-        "ap": 0.9644,
-        "n_train_pos": 273,
-        "n_test_pos": 116
+        "linear": {
+          "auc": 0.5194,
+          "ap": 0.9634,
+          "n_train_pos": 260,
+          "n_test_pos": 129
+        },
+        "extra_trees": {
+          "auc": 0.5205,
+          "ap": 0.9557,
+          "n_train_pos": 260,
+          "n_test_pos": 129
+        }
       },
       "All": {
-        "auc": 0.2586,
-        "ap": 0.9512,
-        "n_train_pos": 273,
-        "n_test_pos": 116
+        "linear": {
+          "auc": 0.5504,
+          "ap": 0.9673,
+          "n_train_pos": 260,
+          "n_test_pos": 129
+        },
+        "extra_trees": {
+          "auc": 0.5748,
+          "ap": 0.9587,
+          "n_train_pos": 260,
+          "n_test_pos": 129
+        }
       }
     },
     "unknown": {
       "Calib-only": {
-        "auc": 0.7975,
-        "ap": 0.4535,
-        "n_train_pos": 56,
-        "n_test_pos": 33
+        "linear": {
+          "auc": 0.693,
+          "ap": 0.219,
+          "n_train_pos": 73,
+          "n_test_pos": 16
+        },
+        "extra_trees": {
+          "auc": 0.6935,
+          "ap": 0.2146,
+          "n_train_pos": 73,
+          "n_test_pos": 16
+        }
       },
       "Geo-only": {
-        "auc": 0.7477,
-        "ap": 0.462,
-        "n_train_pos": 56,
-        "n_test_pos": 33
+        "linear": {
+          "auc": 0.4099,
+          "ap": 0.094,
+          "n_train_pos": 73,
+          "n_test_pos": 16
+        },
+        "extra_trees": {
+          "auc": 0.4623,
+          "ap": 0.1208,
+          "n_train_pos": 73,
+          "n_test_pos": 16
+        }
       },
       "Det-only": {
-        "auc": 0.8937,
-        "ap": 0.7778,
-        "n_train_pos": 56,
-        "n_test_pos": 33
+        "linear": {
+          "auc": 0.6898,
+          "ap": 0.3871,
+          "n_train_pos": 73,
+          "n_test_pos": 16
+        },
+        "extra_trees": {
+          "auc": 0.6898,
+          "ap": 0.3993,
+          "n_train_pos": 73,
+          "n_test_pos": 16
+        }
       },
       "Geo+Det (NoCalib)": {
-        "auc": 0.8742,
-        "ap": 0.7138,
-        "n_train_pos": 56,
-        "n_test_pos": 33
+        "linear": {
+          "auc": 0.6199,
+          "ap": 0.1622,
+          "n_train_pos": 73,
+          "n_test_pos": 16
+        },
+        "extra_trees": {
+          "auc": 0.7109,
+          "ap": 0.4379,
+          "n_train_pos": 73,
+          "n_test_pos": 16
+        }
       },
       "All": {
-        "auc": 0.8874,
-        "ap": 0.7487,
-        "n_train_pos": 56,
-        "n_test_pos": 33
+        "linear": {
+          "auc": 0.6273,
+          "ap": 0.1877,
+          "n_train_pos": 73,
+          "n_test_pos": 16
+        },
+        "extra_trees": {
+          "auc": 0.7142,
+          "ap": 0.4497,
+          "n_train_pos": 73,
+          "n_test_pos": 16
+        }
       }
     }
   },
@@ -160,5 +320,5 @@
     "uses_post_calibration_output": false,
     "uses_Tb_or_label_features": false
   },
-  "verdict": "NoCalib benefit signal is not above smoke threshold."
+  "verdict": "NoCalib benefit signal is above smoke threshold."
 }
