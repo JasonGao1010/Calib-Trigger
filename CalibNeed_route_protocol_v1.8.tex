@@ -334,6 +334,7 @@ out/abl/main.csv
 \(s_i\) & benefit score & 收益头 \\
 \(r_i\) & risk score & 风险头 \\
 \(w_i\) & waste score & 浪费头 \\
+\(u_i\) & unknown-risk score & unknown 风险头 \\
 \(D_{\mathrm{tr}}\) & train split & 训练模型 \\
 \(D_{\mathrm{dev}}\) & dev split & 选模型和阈值 \\
 \(D_{\mathrm{te}}\) & test split & 最终审计 \\
@@ -344,7 +345,7 @@ out/abl/main.csv
 \[
 y_i^b \in \{+, -, 0, U\},
 \]
-其中 \(+\) 表示 beneficial，\(-\) 表示 harmful，\(0\) 表示 no-risk，\(U\) 表示 unknown（统计效力不足以判定）。
+其中 \(+\) 表示 beneficial，\(-\) 表示 harmful，\(0\) 表示 no-observed-effect，\(U\) 表示 unknown（统计效力不足以判定）。
 
 % =========================================================
 \section{任务定义}
@@ -456,8 +457,8 @@ severe & $(0.5, 1.0]$ & $(10, 20]$ \\
 \subsubsection{扰动对象与坐标约定}
 
 \begin{itemize}
-  \item \textbf{扰动对象}：所有 6 个相机的外参（sensor2lidar transformation）各自独立施加扰动。每个相机有自己独立的 $\delta_i$，不同相机之间不共享扰动。主线实验采用 per-camera independent perturbation：每个相机独立采样 $\delta$。
-  \item \textbf{主线相机范围}：主线实验采用方案 A（单相机主线）：仅对 FRONT camera 施加独立扰动，标定后端输出 FRONT camera 的修正外参。标签来自 FRONT camera only。在线证据允许使用所有 6 个相机的 pre-calibration evidence 作为上下文（geo/cam/overlap 等），但 label 只来自 FRONT。6 相机全量独立扰动 + per-camera label 作为扩展（方案 B），仅在主线成功且资源允许时执行。
+  \item \textbf{主线方案 A}：仅对 FRONT camera 施加独立扰动，标定后端输出 FRONT camera 的修正外参。标签来自 FRONT camera only。在线证据允许使用所有 6 个相机的 pre-calibration evidence 作为上下文（geo/cam/overlap 等），但 label 只来自 FRONT。
+  \item \textbf{扩展方案 B}：6 相机全量独立扰动 + per-camera label，仅在主线成功且资源允许时执行。不要把方案 B 写入主线实现默认值。
   \item \textbf{Sample-level 标签聚合规则（方案 B 或多相机扩展时）}：若使用多相机独立扰动，per-camera 标签聚合为 sample 标签的规则固定为 utility-sum：
   \[
   U_{\text{sample}} = \sum_{c \in \text{cameras}} \big[ \mathbb{1}(y_c = +) - \lambda_h \mathbb{1}(y_c = -) - \lambda_w \mathbb{1}(y_c = 0) - \lambda_u \mathbb{1}(y_c = U) \big]
@@ -551,7 +552,7 @@ severe & $(0.5, 1.0]$ & $(10, 20]$ \\
 \[
 F_{\mathrm{ban}} =
 \{GT, y, \Delta H, oracle, T_{\mathrm{post}}, D_{\mathrm{post}},
-old\ action, old\ prob\}.
+old\ action, old\ prob, T_{\mathrm{ref}}, \delta, perturb\_truth\}.
 \]
 
 具体禁止：
@@ -561,7 +562,7 @@ old\ action, old\ prob\}.
   \item GT depth；
   \item GT segmentation；
   \item offline downstream labels；
-  \item beneficial / harmful / no-risk label；
+  \item beneficial / harmful / no-observed-effect / unknown label；
   \item GT-based downstream metric；
   \item 标定后的 detector output；
   \item candidate calibration output；
@@ -570,7 +571,11 @@ old\ action, old\ prob\}.
   \item 旧 policy action；
   \item 旧 policy probability；
   \item held-out 派生特征；
-  \item label 派生特征。
+  \item label 派生特征；
+  \item \(T_{\mathrm{ref}}\) 和 \(\delta\) 真值；
+  \item \texttt{perturb\_level}、\texttt{perturb\_seed}；
+  \item \texttt{roll\_deg}、\texttt{pitch\_deg}、\texttt{yaw\_deg}；
+  \item \texttt{tx\_cm}、\texttt{ty\_cm}、\texttt{tz\_cm}。
 \end{itemize}
 
 每个阶段必须输出 leakage audit。若发现 blocking leakage，必须先修复，不允许带病进入下一阶段。
