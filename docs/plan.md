@@ -17,7 +17,7 @@
 | 6 | Eval | 主评价 | 待执行 |
 | 7 | Abl | 消融实验 | 待执行 |
 | 8 | Paper | 论文撰写 | 待执行 |
-| — | Protocol audit | 按 v1.8 顺序审计全部阶段状态 | 已完成，硬阻断在 Det sensitivity |
+| — | Protocol audit | 按 v1.8 顺序审计全部阶段状态 | 已完成，硬阻断在 Evid-A 标签分布 |
 
 ## 执行顺序说明
 

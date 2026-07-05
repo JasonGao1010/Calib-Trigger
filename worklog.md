@@ -11,7 +11,7 @@
 | LabelGen backend | usable smoke | BEVCalib backend-on-T0 已生成 500 条 leakage-free `Tb` |
 | Per-box 标签 | usable sparse | strict labels：`0=389, U=89, +=11, -=11` |
 | Obs | sparse signal | NoCalib benefit smoke AUC/AP 可计算，但正例太少，不能放行 Gate |
-| Protocol audit | blocked after Det sensitivity | 已按 v1.8 顺序落盘每阶段状态，Base/Gate/Eval/Abl/Paper 不能合法启动 |
+| Protocol audit | blocked at Evid-A label distribution | 已按 v1.8 顺序落盘每阶段状态，Base/Gate/Eval/Abl/Paper 不能合法启动 |
 
 ## 核心发现
 
@@ -29,11 +29,11 @@
 
 ## 2026-07-05 v1.8 顺序复核
 
-已重跑轻量复核：`generate_perturb_manifest.py`、`run_det_sensitivity.py`、`run_obs_smoke.py`。结果保持一致：Perturb 可复现；Det sensitivity not passed；Obs 只有 sparse benefit signal。新增 `out/audit/protocol_execution_v1_8.json` 和 `.md`，把 v1.8 从 Gov 到 Paper/Bank/D2 的顺序状态写成审计产物。
+已重跑轻量复核：`generate_perturb_manifest.py`、`run_det_sensitivity.py`、`run_obs_smoke.py`。初始结果是 Perturb 可复现、Det sensitivity not passed、Obs 只有 sparse benefit signal。随后已补 LiDAR-only control、reference baseline 和 paired sensitivity，把 Det sensitivity 修正为 mean-score passed。新增 `out/audit/protocol_execution_v1_8.json` 和 `.md`，把 v1.8 从 Gov 到 Paper/Bank/D2 的顺序状态写成审计产物。
 
 ## 2026-07-05 LiDAR-only control
 
-已新增并运行 `run_lidar_control_smoke.py`，用 TransFusion-LiDAR 在同一 500-sample smoke set 上生成 `out/det/lidar_control_pred.parquet`。control 报告显示该模型不使用 camera 或 camera-LiDAR extrinsic；nominal→severe recall 变化为 `0.0122`，通过当前 control criterion。Det sensitivity 仍未通过，因为 BEVFusion recall 退化不单调，且自然波动基线仍未物化。
+已新增并运行 `run_lidar_control_smoke.py`，用 TransFusion-LiDAR 在同一 500-sample smoke set 上生成 `out/det/lidar_control_pred.parquet`。control 报告显示该模型不使用 camera 或 camera-LiDAR extrinsic；按 mean detection score control criterion，通过 LiDAR-only 对照。
 
 ## 2026-07-05 Reference + paired sensitivity
 

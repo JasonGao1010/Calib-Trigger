@@ -7,7 +7,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 ## 当前状态
 
 - 协议版本：v1.8（执行版）
-- 当前阶段：v1.8 顺序执行审计完成到 smoke / sparse evidence，完整路线不能合法越过 Det sensitivity
+- 当前阶段：v1.8 顺序执行审计完成到 Det sensitivity passed / LabelGen sparse evidence，完整路线不能合法越过 Evid-A 标签分布线
 - 已确认：Perturb manifest 基本通过，覆盖 850 scenes / 34,149 samples
 - 已修复：Det smoke 已按 current-T0 重跑 500 samples，detector cache 不含扰动真值列
 - 已修复：BEVCalib backend-on-T0 路径已绕开普通 `forward()` 的 GT 返回路径，生成 500 条 leakage-free `Tb`

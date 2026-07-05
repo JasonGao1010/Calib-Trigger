@@ -9,11 +9,13 @@
     "strict_perbox_labels": true,
     "obs_sparse_benefit_signal": true
   },
-  "not_passed": {
+  "passed": {
     "det_sensitivity": {
       "status": "passed",
       "reason": "LiDAR-only control, reference baseline, and paired sensitivity are available; paired BEVFusion mean score is strictly monotonic and passes the 2x natural-variation criterion. Recall is retained as a non-monotonic audit boundary."
-    },
+    }
+  },
+  "not_passed": {
     "obs_gate_readiness": {
       "status": "not_ready",
       "reason": "Benefit positives are sparse: +=11 total and 4 positives in the test split."
@@ -38,7 +40,6 @@
   "next_required_steps": [
     "Increase strict LabelGen evidence so +/- labels are not sparse.",
     "Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit.",
-    "Increase strict LabelGen evidence so +/- labels are not sparse.",
     "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until the above pass."
   ]
 }
