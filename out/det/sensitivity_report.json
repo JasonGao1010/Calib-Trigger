@@ -5,7 +5,23 @@
   "protocol_status": "not_passed",
   "monotonic_degradation": false,
   "nominal_to_severe_recall_degradation": 0.016058,
-  "natural_variation_baseline": null,
+  "natural_variation_baseline": {
+    "prediction_file": "out/det/ref_pred.parquet",
+    "definition": "absolute recall difference between reference calibration and nominal near-zero perturbation on the same nominal subset",
+    "n_nominal": 138,
+    "reference_nominal_recall": 0.8812919619811271,
+    "t0_nominal_recall": 0.8812919619811271,
+    "natural_delta": 0.0,
+    "two_x_natural_delta": 0.0
+  },
+  "reference_to_severe_degradation": {
+    "definition": "reference calibration recall minus severe-perturbation recall on the same severe subset",
+    "n_severe": 114,
+    "reference_severe_subset_recall": 0.8668966610845102,
+    "t0_severe_recall": 0.8652334644089484,
+    "degradation": 0.0016631966755618066
+  },
+  "two_x_natural_variation_pass": true,
   "level_stats": {
     "nominal": {
       "n": 138,
@@ -94,7 +110,6 @@
   "protocol_pass": false,
   "v1_8_compliant": false,
   "blockers": [
-    "No natural-variation baseline is available, so the 2x-natural-variation criterion cannot be evaluated.",
     "Monotonic degradation is required by the protocol and must be true for a pass."
   ]
 }

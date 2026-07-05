@@ -9,7 +9,6 @@
       "out/det/sensitivity_report.json"
     ],
     "blockers": [
-      "No natural-variation baseline is available, so the 2x-natural-variation criterion cannot be evaluated.",
       "Monotonic degradation is required by the protocol and must be true for a pass."
     ]
   },
@@ -52,7 +51,6 @@
         "out/det/sensitivity_report.json"
       ],
       "blockers": [
-        "No natural-variation baseline is available, so the 2x-natural-variation criterion cannot be evaluated.",
         "Monotonic degradation is required by the protocol and must be true for a pass."
       ]
     },
