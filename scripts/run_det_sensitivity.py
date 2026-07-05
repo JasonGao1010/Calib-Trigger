@@ -19,6 +19,7 @@ DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
 TRAIN_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_train.pkl"
 VAL_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_val.pkl"
 SMOKE_PRED = OUT_DIR / "smoke_pred.parquet"
+LIDAR_CONTROL_PRED = OUT_DIR / "lidar_control_pred.parquet"
 
 
 def load_gt_infos() -> dict[str, dict[str, Any]]:
@@ -136,8 +137,61 @@ def main() -> None:
     nominal_recall = level_stats.get("nominal", {}).get("recall_mean", 0)
     severe_recall = level_stats.get("severe", {}).get("recall_mean", 0)
     degradation = nominal_recall - severe_recall
+    natural_variation_baseline = None
+
+    lidar_control = None
+    if LIDAR_CONTROL_PRED.exists():
+        lidar_df = pd.read_parquet(LIDAR_CONTROL_PRED)
+        lidar_quality = compute_per_sample_quality(lidar_df, gt_infos)
+        ldf = pd.DataFrame(lidar_quality)
+        lidar_level_stats = {}
+        for level in ["nominal", "mild", "medium", "severe"]:
+            sub = ldf[ldf["level"] == level]
+            if len(sub) == 0:
+                continue
+            lidar_level_stats[level] = {
+                "n": int(len(sub)),
+                "recall_mean": float(sub["recall"].mean()),
+                "recall_std": float(sub["recall"].std()),
+                "mean_score": float(sub["mean_score"].mean()),
+                "n_gt_mean": float(sub["n_gt"].mean()),
+                "n_pred_mean": float(sub["n_pred"].mean()),
+                "matched_mean": float(sub["matched"].mean()),
+            }
+        lidar_recalls = [
+            lidar_level_stats[l]["recall_mean"]
+            for l in ["nominal", "mild", "medium", "severe"]
+            if l in lidar_level_stats
+        ]
+        lidar_nominal = lidar_level_stats.get("nominal", {}).get("recall_mean", 0)
+        lidar_severe = lidar_level_stats.get("severe", {}).get("recall_mean", 0)
+        lidar_degradation = lidar_nominal - lidar_severe
+        lidar_control = {
+            "detector": "TransFusion-LiDAR (OpenPCDet)",
+            "prediction_file": str(LIDAR_CONTROL_PRED.relative_to(ROOT)),
+            "level_stats": lidar_level_stats,
+            "nominal_to_severe_recall_degradation": round(float(lidar_degradation), 6),
+            "monotonic_degradation": all(
+                lidar_recalls[i] >= lidar_recalls[i + 1] - 0.01
+                for i in range(len(lidar_recalls) - 1)
+            ),
+            "passes_control": abs(float(lidar_degradation)) <= 0.02,
+            "criterion": "absolute nominal-to-severe recall change <= 0.02 on the same smoke sample set",
+        }
 
     protocol_pass = False
+    blockers = []
+    if natural_variation_baseline is None:
+        blockers.append(
+            "No natural-variation baseline is available, so the 2x-natural-variation criterion cannot be evaluated."
+        )
+    if lidar_control is None:
+        blockers.append("No LiDAR-only detector control is available.")
+    elif not lidar_control["passes_control"]:
+        blockers.append("LiDAR-only detector control is present but its recall changes across perturbation levels.")
+    if not monotonic_degradation:
+        blockers.append("Monotonic degradation is required by the protocol and must be true for a pass.")
+
     report = {
         "schema_version": "calibneed.det_sensitivity.v1",
         "detector": "BEVFusion (OpenPCDet)",
@@ -145,15 +199,13 @@ def main() -> None:
         "protocol_status": "not_passed",
         "monotonic_degradation": monotonic_degradation,
         "nominal_to_severe_recall_degradation": round(degradation, 6),
+        "natural_variation_baseline": natural_variation_baseline,
         "level_stats": level_stats,
+        "lidar_only_control": lidar_control,
         "sensitive": False,
         "protocol_pass": protocol_pass,
         "v1_8_compliant": False,
-        "blockers": [
-            "No natural-variation baseline is available, so the 2x-natural-variation criterion cannot be evaluated.",
-            "No LiDAR-only detector control is available.",
-            "Monotonic degradation is required by the protocol and must be true for a pass."
-        ],
+        "blockers": blockers,
     }
 
     (OUT_DIR / "sensitivity_report.json").write_text(
