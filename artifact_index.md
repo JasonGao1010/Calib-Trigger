@@ -16,6 +16,7 @@
 | Gov | `out/gov/rep.json`, `out/gov/audit.md` | repaired with open research blockers | governance only |
 | Perturb | `out/perturb/manifest.csv`, `out/perturb/report.json` | usable | FRONT static-offset perturbation construction |
 | Det | `out/det/smoke_pred.parquet`, `out/det/smoke_manifest.json` | usable smoke cache | current-T0 detector predictions, no perturbation-truth columns |
+| Det | `out/det/lidar_control_pred.parquet`, `out/det/lidar_control_report.json` | usable control | TransFusion-LiDAR control on the same 500 current-T0 smoke samples |
 | Det | `out/det/sensitivity_report.json` | not passed | diagnostic only |
 | LabelGen | `out/labelgen/full_report.json`, `out/labelgen/calib_results.jsonl` | backend T0 cache ready | leakage-free `Tb` generated from BEVCalib backend |
 | LabelGen | `out/labelgen/perbox_report.json`, `out/labelgen/perbox_labels.csv` | strict labels ready | `0=389, U=89, +=11, -=11`; sparse for Gate |
@@ -31,7 +32,7 @@
 
 ## Next Required Artifacts
 
-1. Add or reproduce LiDAR-only detector control for Det sensitivity.
-2. Add a natural-variation baseline so the 2x sensitivity criterion is measurable.
+1. Add a natural-variation baseline so the 2x sensitivity criterion is measurable.
+2. Resolve or explain the non-monotonic BEVFusion recall degradation across perturbation levels.
 3. Increase strict LabelGen evidence beyond sparse `+/-` smoke labels before Gate.
 4. Keep Gate / threshold selection / Eval blocked until Det sensitivity and Obs evidence are strong enough.

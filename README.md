@@ -14,7 +14,8 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - 已修复：strict per-box LabelGen 已按 class + 3D IoU >= 0.3 + Hungarian、双向 Wilcoxon、exact McNemar 重跑
 - 当前标签分布：`0=389, U=89, +=11, -=11`
 - 当前 Obs 结论：GT-free NoCalib benefit smoke signal 存在，但正例太少，只能作为 sparse evidence
-- 仍未通过：Detector sensitivity 不满足 v1.8，通过线缺 LiDAR-only control、自然波动基线，且 recall 退化不单调
+- 已补：TransFusion-LiDAR control 已在同一 500-sample smoke set 上跑通，nominal→severe recall 变化为 `0.0122`
+- 仍未通过：Detector sensitivity 不满足 v1.8，通过线仍缺自然波动基线，且 BEVFusion recall 退化不单调
 - 不能开始：Gate 训练、threshold selection、Eval 主表、benefit-compute Pareto
 - 新增审计：`out/audit/protocol_execution_v1_8.json` / `.md` 按协议顺序记录每一步状态和阻断
 
@@ -29,6 +30,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 
 - `out/perturb/manifest.csv` 可作为 FRONT static-offset 扰动清单。
 - `out/det/smoke_pred.parquet` 是 current-T0 detector smoke cache，不含 T_ref/delta/扰动真值列。
+- `out/det/lidar_control_pred.parquet` 是 TransFusion-LiDAR control cache，用于验证 LiDAR-only 对照。
 - `out/det/sensitivity_report.json` 仍是 not passed，不能支持 detector sensitivity claim。
 - `out/labelgen/full_report.json` 记录 backend-on-T0 `Tb` cache ready，leakage audit 通过。
 - `out/labelgen/perbox_report.json` 记录 strict labels ready，但 `+/-` 样本仍少。

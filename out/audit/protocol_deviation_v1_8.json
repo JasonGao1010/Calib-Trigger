@@ -12,7 +12,7 @@
   "not_passed": {
     "det_sensitivity": {
       "status": "not_passed",
-      "reason": "Recall degradation is not monotonic; LiDAR-only control and natural-variation baseline are missing."
+      "reason": "Recall degradation is not monotonic; LiDAR-only control is now available, but the natural-variation baseline is still missing."
     },
     "obs_gate_readiness": {
       "status": "not_ready",
@@ -36,8 +36,8 @@
     "Obs now uses current-T0 calibration, projection geometry, and detector output features only."
   ],
   "next_required_steps": [
-    "Add or reproduce LiDAR-only detector control.",
     "Add a natural-variation baseline for the 2x sensitivity criterion.",
+    "Resolve or explain the non-monotonic BEVFusion recall degradation across perturbation levels.",
     "Increase strict LabelGen evidence so +/- labels are not sparse.",
     "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until the above pass."
   ]
