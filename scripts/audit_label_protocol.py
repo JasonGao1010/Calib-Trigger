@@ -167,7 +167,7 @@ def main() -> None:
     for p in [0.03, 0.05, 0.07]:
         labels = df.apply(lambda row: assign_label_at_p(row, p), axis=1)
         summary = counts_and_rates(labels)
-        summary["flip_rate_vs_p05"] = float((labels != df["label"]).mean())
+        summary["flip_rate_vs_main"] = float((labels != df["label"]).mean())
         threshold[str(p)] = summary
 
     effect_labels = df.apply(effect_only_label, axis=1)
@@ -224,7 +224,7 @@ def main() -> None:
         "# Label Protocol Audit",
         "",
         f"- base distribution: {base}",
-        f"- p-threshold flip rates: { {k: round(v['flip_rate_vs_p05'], 4) for k, v in threshold.items()} }",
+        f"- p-threshold flip rates: { {k: round(v['flip_rate_vs_main'], 4) for k, v in threshold.items()} }",
         f"- effect-only flip rate: {effect_summary['flip_rate_vs_main']:.4f}",
         f"- temporal consistency: {temporal}",
         f"- blocking items: {report['blocking_items']}",

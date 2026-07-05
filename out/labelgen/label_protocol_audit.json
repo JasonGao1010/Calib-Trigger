@@ -1,0 +1,166 @@
+{
+  "schema_version": "calibneed.label_protocol_audit.v1",
+  "protocol_version": "v1.8",
+  "base_distribution": {
+    "counts": {
+      "0": 2302,
+      "U": 566,
+      "+": 87,
+      "-": 45
+    },
+    "rates": {
+      "0": 0.7673333333333333,
+      "U": 0.18866666666666668,
+      "+": 0.029,
+      "-": 0.015
+    }
+  },
+  "statistical_power_by_paired_gt": {
+    "counts": {
+      "<5": {
+        "+": 0,
+        "-": 0,
+        "0": 0,
+        "U": 291
+      },
+      "5-9": {
+        "+": 9,
+        "-": 1,
+        "0": 168,
+        "U": 126
+      },
+      "10-19": {
+        "+": 16,
+        "-": 3,
+        "0": 416,
+        "U": 58
+      },
+      "20-39": {
+        "+": 21,
+        "-": 18,
+        "0": 416,
+        "U": 23
+      },
+      "40+": {
+        "+": 41,
+        "-": 23,
+        "0": 1302,
+        "U": 68
+      }
+    },
+    "u_rate_by_bin": {
+      "<5": 1.0,
+      "5-9": 0.4144736842105263,
+      "10-19": 0.11764705882352941,
+      "20-39": 0.04811715481171548,
+      "40+": 0.04741980474198047
+    },
+    "passes_expected_direction": true
+  },
+  "p_threshold_sensitivity": {
+    "0.03": {
+      "counts": {
+        "0": 2357,
+        "U": 498,
+        "+": 101,
+        "-": 44
+      },
+      "rates": {
+        "0": 0.7856666666666666,
+        "U": 0.166,
+        "+": 0.033666666666666664,
+        "-": 0.014666666666666666
+      },
+      "flip_rate_vs_p05": 0.04033333333333333
+    },
+    "0.05": {
+      "counts": {
+        "0": 2302,
+        "U": 492,
+        "+": 146,
+        "-": 60
+      },
+      "rates": {
+        "0": 0.7673333333333333,
+        "U": 0.164,
+        "+": 0.048666666666666664,
+        "-": 0.02
+      },
+      "flip_rate_vs_p05": 0.026
+    },
+    "0.07": {
+      "counts": {
+        "0": 2217,
+        "U": 501,
+        "+": 198,
+        "-": 84
+      },
+      "rates": {
+        "0": 0.739,
+        "U": 0.167,
+        "+": 0.066,
+        "-": 0.028
+      },
+      "flip_rate_vs_p05": 0.05633333333333333
+    }
+  },
+  "effect_size_only_ablation": {
+    "counts": {
+      "0": 2501,
+      "U": 453,
+      "+": 32,
+      "-": 14
+    },
+    "rates": {
+      "0": 0.8336666666666667,
+      "U": 0.151,
+      "+": 0.010666666666666666,
+      "-": 0.004666666666666667
+    },
+    "flip_rate_vs_main": 0.08133333333333333
+  },
+  "projection_anomaly_check": {
+    "status": "missing_required_artifact",
+    "reason": "raw projection anomaly table is not materialized in this workspace."
+  },
+  "cross_backend_consistency": {
+    "status": "missing_required_backend",
+    "reason": "Only BEVCalib backend labels are materialized; I2P labels are not available."
+  },
+  "temporal_consistency": {
+    "n_transitions": 2641,
+    "label_agreement_rate": 0.7856872396819387,
+    "plus_minus_flip_rate": 0.0007572889057175312,
+    "matrix": {
+      "+": {
+        "+": 6,
+        "-": 2,
+        "0": 54,
+        "U": 17
+      },
+      "-": {
+        "+": 0,
+        "-": 3,
+        "0": 34,
+        "U": 2
+      },
+      "0": {
+        "+": 60,
+        "-": 37,
+        "0": 1769,
+        "U": 171
+      },
+      "U": {
+        "+": 14,
+        "-": 1,
+        "0": 174,
+        "U": 297
+      }
+    }
+  },
+  "manual_review_candidates": "out/labelgen/manual_review_candidates.csv",
+  "blocking_items": [
+    "projection anomaly check missing",
+    "cross-backend consistency missing"
+  ]
+}
