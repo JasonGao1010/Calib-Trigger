@@ -22,6 +22,7 @@
 | LabelGen | `out/labelgen/smoke_report.json` | superseded | legacy smoke report, not current evidence |
 | Obs | `out/obs/smoke_report.json` | sparse benefit signal | NoCalib benefit smoke signal, `gate_ready=false` |
 | Obs | `out/obs/pipeline_1k_report.json` | archived proxy invalid | not mainline evidence |
+| Audit | `out/audit/protocol_execution_v1_8.json`, `out/audit/protocol_execution_v1_8.md` | current route audit | protocol-order status from Gov through Paper/Bank/D2 |
 
 ## Archived Proxy
 

@@ -7,7 +7,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 ## 当前状态
 
 - 协议版本：v1.8（执行版）
-- 当前阶段：evidence construction / observability audit smoke 修复完成，等待更强证据
+- 当前阶段：v1.8 顺序执行审计完成到 smoke / sparse evidence，完整路线不能合法越过 Det sensitivity
 - 已确认：Perturb manifest 基本通过，覆盖 850 scenes / 34,149 samples
 - 已修复：Det smoke 已按 current-T0 重跑 500 samples，detector cache 不含扰动真值列
 - 已修复：BEVCalib backend-on-T0 路径已绕开普通 `forward()` 的 GT 返回路径，生成 500 条 leakage-free `Tb`
@@ -16,6 +16,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - 当前 Obs 结论：GT-free NoCalib benefit smoke signal 存在，但正例太少，只能作为 sparse evidence
 - 仍未通过：Detector sensitivity 不满足 v1.8，通过线缺 LiDAR-only control、自然波动基线，且 recall 退化不单调
 - 不能开始：Gate 训练、threshold selection、Eval 主表、benefit-compute Pareto
+- 新增审计：`out/audit/protocol_execution_v1_8.json` / `.md` 按协议顺序记录每一步状态和阻断
 
 ## 协议文件
 
@@ -33,3 +34,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - `out/labelgen/perbox_report.json` 记录 strict labels ready，但 `+/-` 样本仍少。
 - `out/obs/smoke_report.json` 记录 sparse benefit signal，`gate_ready=false`。
 - `archive/proxy/` 只保留历史 proxy 脚本，不属于主线 pipeline。
+
+## 当前执行边界
+
+严格按 v1.8 顺序推进时，第一处硬阻断是 Detector sensitivity。它没有通过之前，Base、Gate、Eval、Abl、Paper、Bank 和 D2 都不能写成已完成，也不能用 sparse smoke 结果替代主结果。

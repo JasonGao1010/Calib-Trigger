@@ -11,6 +11,7 @@
 | LabelGen backend | usable smoke | BEVCalib backend-on-T0 已生成 500 条 leakage-free `Tb` |
 | Per-box 标签 | usable sparse | strict labels：`0=389, U=89, +=11, -=11` |
 | Obs | sparse signal | NoCalib benefit smoke AUC/AP 可计算，但正例太少，不能放行 Gate |
+| Protocol audit | blocked after Det sensitivity | 已按 v1.8 顺序落盘每阶段状态，Base/Gate/Eval/Abl/Paper 不能合法启动 |
 
 ## 核心发现
 
@@ -25,3 +26,7 @@
 ## 启示
 
 下一步不是开 Gate。现在 smoke 链路已经修通，但 Gate 仍被两个研究条件拦住：Det sensitivity 未通过，LabelGen 的 `+/-` 正例太少。后续应先补 LiDAR-only / natural-variation sensitivity control，并扩大 strict labels，再决定是否进入 Gate。
+
+## 2026-07-05 v1.8 顺序复核
+
+已重跑轻量复核：`generate_perturb_manifest.py`、`run_det_sensitivity.py`、`run_obs_smoke.py`。结果保持一致：Perturb 可复现；Det sensitivity not passed；Obs 只有 sparse benefit signal。新增 `out/audit/protocol_execution_v1_8.json` 和 `.md`，把 v1.8 从 Gov 到 Paper/Bank/D2 的顺序状态写成审计产物。

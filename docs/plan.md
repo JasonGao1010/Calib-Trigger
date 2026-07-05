@@ -17,6 +17,7 @@
 | 6 | Eval | 主评价 | 待执行 |
 | 7 | Abl | 消融实验 | 待执行 |
 | 8 | Paper | 论文撰写 | 待执行 |
+| — | Protocol audit | 按 v1.8 顺序审计全部阶段状态 | 已完成，硬阻断在 Det sensitivity |
 
 ## 执行顺序说明
 
@@ -38,3 +39,7 @@ v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 1. Detector sensitivity 未通过：recall 退化不单调，缺 LiDAR-only 对照和自然波动基线。
 2. Strict LabelGen 的 `+/-` 标签太少：500 samples 中 `+=11, -=11`。
 3. Obs 只有 sparse benefit signal，不能支持 Gate 训练、threshold selection 或 Eval 主表。
+
+## 本轮顺序审计结论
+
+`out/audit/protocol_execution_v1_8.json` 和 `.md` 已按协议顺序记录每个阶段的状态。当前能合法完成的是 Gov、Perturb、Det current-T0 smoke cache、LabelGen smoke、strict per-box smoke labels 和 Obs sparse signal。第一个硬阻断仍是 Det sensitivity：未满足单调退化、2x 自然波动和 LiDAR-only control。该条件未过前，后续 Base / Gate / Eval / Abl / Paper 只能列为 blocked，不能写成完成。

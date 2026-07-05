@@ -1,0 +1,169 @@
+{
+  "schema_version": "calibneed.protocol_execution.v1",
+  "protocol_version": "v1.8",
+  "ordered_execution_verdict": "cannot_legally_complete_full_protocol_yet",
+  "first_hard_blocker": {
+    "stage": "2 Det sensitivity",
+    "verdict": "not_passed",
+    "evidence": [
+      "out/det/sensitivity_report.json"
+    ],
+    "blockers": [
+      "No natural-variation baseline is available, so the 2x-natural-variation criterion cannot be evaluated.",
+      "No LiDAR-only detector control is available.",
+      "Monotonic degradation is required by the protocol and must be true for a pass."
+    ]
+  },
+  "stage_status": [
+    {
+      "stage": "0 Gov",
+      "verdict": "usable_with_open_blockers",
+      "evidence": [
+        "docs/task.md",
+        "docs/bound.md",
+        "docs/claim.md",
+        "docs/plan.md",
+        "out/gov/rep.json"
+      ],
+      "blockers": []
+    },
+    {
+      "stage": "Perturb",
+      "verdict": "usable",
+      "evidence": [
+        "out/perturb/manifest.csv",
+        "out/perturb/report.json",
+        "out/perturb/audit.md"
+      ],
+      "blockers": []
+    },
+    {
+      "stage": "2 Det current-T0 cache",
+      "verdict": "usable_smoke",
+      "evidence": [
+        "out/det/smoke_pred.parquet",
+        "out/det/smoke_manifest.json"
+      ],
+      "blockers": []
+    },
+    {
+      "stage": "2 Det sensitivity",
+      "verdict": "not_passed",
+      "evidence": [
+        "out/det/sensitivity_report.json"
+      ],
+      "blockers": [
+        "No natural-variation baseline is available, so the 2x-natural-variation criterion cannot be evaluated.",
+        "No LiDAR-only detector control is available.",
+        "Monotonic degradation is required by the protocol and must be true for a pass."
+      ]
+    },
+    {
+      "stage": "1 Evid-A LabelGen backend",
+      "verdict": "usable_smoke",
+      "evidence": [
+        "out/labelgen/full_report.json",
+        "out/labelgen/calib_results.jsonl"
+      ],
+      "blockers": []
+    },
+    {
+      "stage": "1 Evid-A strict per-box labels",
+      "verdict": "usable_sparse",
+      "evidence": [
+        "out/labelgen/perbox_report.json",
+        "out/labelgen/perbox_labels.csv"
+      ],
+      "blockers": [
+        "beneficial/harmful rates are below the v1.8 pre-Obs target: +=11/500 (2.20%), -=11/500 (2.20%)"
+      ]
+    },
+    {
+      "stage": "1 Evid-B online evidence",
+      "verdict": "partial_smoke",
+      "evidence": [
+        "out/obs/smoke_report.json"
+      ],
+      "blockers": [
+        "full feature universe, feature registry, split table, cost table, and temporal leak audit are not materialized in this workspace"
+      ]
+    },
+    {
+      "stage": "3 Obs",
+      "verdict": "sparse_benefit_signal",
+      "evidence": [
+        "out/obs/smoke_report.json"
+      ],
+      "blockers": [
+        "Benefit positives are sparse, so this is not enough for Gate training or threshold selection."
+      ]
+    },
+    {
+      "stage": "4 Base",
+      "verdict": "blocked",
+      "evidence": [],
+      "blockers": [
+        "Base requires Det sensitivity and stronger/full evidence to pass first"
+      ]
+    },
+    {
+      "stage": "5 Gate",
+      "verdict": "blocked",
+      "evidence": [],
+      "blockers": [
+        "Gate training is not legal while gate_ready=false and +/- labels are sparse"
+      ]
+    },
+    {
+      "stage": "6 Eval",
+      "verdict": "blocked",
+      "evidence": [],
+      "blockers": [
+        "Eval requires trained trigger, dev-only thresholds, baselines, and cost table"
+      ]
+    },
+    {
+      "stage": "7 Abl",
+      "verdict": "blocked",
+      "evidence": [],
+      "blockers": [
+        "Abl requires a trained/evaluated trigger"
+      ]
+    },
+    {
+      "stage": "8 Paper",
+      "verdict": "blocked",
+      "evidence": [],
+      "blockers": [
+        "Paper method claims require Gate + Eval + Abl evidence"
+      ]
+    },
+    {
+      "stage": "Bank",
+      "verdict": "blocked",
+      "evidence": [],
+      "blockers": [
+        "Bank is explicitly allowed only after Eval mainline succeeds"
+      ]
+    },
+    {
+      "stage": "D2",
+      "verdict": "blocked",
+      "evidence": [],
+      "blockers": [
+        "D2 is explicitly allowed only after Eval or Bank has strong results"
+      ]
+    }
+  ],
+  "summary": {
+    "perturb_total_scenes": 850,
+    "det_sensitivity_pass": false,
+    "label_distribution": {
+      "0": 389,
+      "U": 89,
+      "+": 11,
+      "-": 11
+    },
+    "gate_ready": false
+  }
+}
