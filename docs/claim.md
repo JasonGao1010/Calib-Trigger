@@ -33,3 +33,4 @@
 - 不能写：risk 已可控。当前 NoCalib risk 方向失败，linear AUC 0.2105 / AP 0.0179。
 - 可以写：按 v1.8 的 mean detection score 判据，paired BEVFusion detector sensitivity 已通过；recall 不严格单调，只能作为 audit 边界。
 - 可以写：3000-label rescue 显示严格 per-box 标签下 `+/-` 仍稀疏，NoCalib signal 不足以放行 Gate。
+- 必须加边界：当前 label audit 还缺 projection anomaly check 和 cross-backend consistency，不能写成完整标签体系已通过。

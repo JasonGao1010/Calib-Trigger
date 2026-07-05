@@ -20,6 +20,10 @@
       "status": "not_ready",
       "reason": "Combined 3000 strict labels have +=87/3000 = 2.90% and -=45/3000 = 1.50%, below the v1.8 3% target."
     },
+    "label_protocol_audit": {
+      "status": "partial",
+      "reason": "p-threshold, effect-size-only, temporal consistency, and manual review candidates are materialized; projection anomaly and cross-backend consistency are still missing."
+    },
     "obs_gate_readiness": {
       "status": "not_ready",
       "reason": "Obs is weak/not passed and Gate remains blocked by strict label distribution."
@@ -43,6 +47,7 @@
   ],
   "next_required_steps": [
     "Run Evid rescue diagnostics for backend instability, label noise, and alternate detector/backend strategy.",
+    "Materialize projection anomaly check and cross-backend label consistency.",
     "Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit.",
     "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until the above pass."
   ]
