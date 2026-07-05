@@ -1,7 +1,7 @@
 {
-  "schema_version": "calibneed.gov.v1",
+  "schema_version": "calibneed.gov.v2",
   "phase": "Gov",
-  "status": "needs_reaudit",
+  "status": "repaired_with_open_research_blockers",
   "protocol_version": "v1.8",
   "workspace_root": "/home/jasongao/Study/CalibNeed",
   "outputs": {
@@ -20,10 +20,13 @@
     "claim_map_distinguishes_allowed_forbidden": true,
     "no_delta_feature_in_mainline_scripts": true,
     "no_candidate_cache_as_mainline_Tb": true,
-    "backend_on_T0_leakage_free": false,
-    "det_sensitivity_protocol_pass": false
+    "backend_on_T0_leakage_free": true,
+    "strict_perbox_labelgen_ready": true,
+    "obs_sparse_benefit_signal": true,
+    "det_sensitivity_protocol_pass": false,
+    "gate_ready": false
   },
-  "current_verdict": "Perturb usable; Det/LabelGen/Obs outputs invalidated or inconclusive under v1.8.",
-  "next_phase": "Det smoke rerun",
-  "next_action": "用修正后的 T0_cam2lidar = Tref_cam2lidar @ delta_camera 重跑 Det smoke；随后修复 leakage-free backend-on-T0 LabelGen。"
+  "current_verdict": "v1.8 smoke chain is repaired, but Det sensitivity is not passed and Obs is sparse evidence only.",
+  "next_phase": "Sensitivity control and evidence expansion",
+  "next_action": "补 LiDAR-only / natural-variation sensitivity control，并扩大 strict LabelGen 后再判断是否进入 Gate。"
 }

@@ -4,8 +4,8 @@
 
 - [x] docs/task.md — 任务定义、在线动作、输入、标签体系、Current-T 协议
 - [x] docs/bound.md — 信息边界，允许/禁止字段清单
-- [x] docs/claim.md — 5 条允许 claim + 6 条禁止 claim + 5 级 claim 强度
-- [x] docs/plan.md — 13 阶段执行计划，含决策门和执行顺序
+- [x] docs/claim.md — 允许和禁止 claim，已补当前可写边界
+- [x] docs/plan.md — 阶段计划，已补 smoke 修复状态和 Gate 阻断
 - [x] out/gov/rep.json — 治理状态报告
 - [x] out/gov/audit.md — 本文件
 
@@ -15,13 +15,26 @@
 |------|:--:|
 | 在线输出只包含 trigger 和 defer | OK |
 | 禁止字段清单明确 | OK |
-| 每个后续阶段都有 audit 输出要求 | OK（协议 §8 已定义） |
+| 每个后续阶段都有 audit 输出要求 | OK |
 | claim map 明确区分 allowed / forbidden | OK |
-| 主线 scripts 不使用 δ 真值作为在线特征 | 已修脚本，旧 parquet 已清列 |
-| 旧 candidate cache 不作为主线 Tb | 已归档 proxy |
-| backend-on-T0 不使用 T_ref/GT 返回 Tb | BLOCKED |
+| 主线 scripts 不使用 delta truth 作为在线特征 | OK |
+| 旧 candidate cache 不作为主线 Tb | OK |
+| backend-on-T0 不使用 T_ref/GT 返回 Tb | OK |
+| Strict LabelGen 使用 class + 3D IoU + Hungarian | OK |
+| Per-box 统计含双向 Wilcoxon 和 exact McNemar | OK |
+| Obs 不使用 GT、delta truth 或 post-calibration outcome | OK |
 | Det sensitivity 满足 v1.8 通过线 | BLOCKED |
+| Obs 足以放行 Gate | BLOCKED |
+
+## 当前证据
+
+- Det smoke：500 samples current-T0 cache 已重跑，输出不含扰动真值列。
+- Detector sensitivity：not passed。nominal 到 severe recall 退化为 0.016058，且不单调；缺 LiDAR-only control 和 natural-variation baseline。
+- LabelGen：500 samples backend-on-T0 `Tb` 已生成，leakage audit 通过。
+- Per-box labels：`0=389, U=89, +=11, -=11`。
+- Obs：NoCalib benefit linear AUC 0.6591 / AP 0.052，ExtraTrees AUC 0.7841 / AP 0.1002；但正例稀疏，`gate_ready=false`。
+- Risk：NoCalib linear AUC 0.2105 / AP 0.0179，不能写成 harm 可控。
 
 ## 结论
 
-Gov 基本文档存在，但执行审计发现 Det / LabelGen / Obs 产物不能作为 v1.8 通过证据。当前允许继续的下一步只有：修正后重跑 Det smoke，并先解决 leakage-free backend-on-T0 LabelGen。
+v1.8 smoke 执行链路已经修复。当前不能开始 Gate、threshold selection、Eval 或 benefit-compute Pareto。下一步应补 Det sensitivity control，并扩大 strict LabelGen 证据。

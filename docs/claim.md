@@ -24,3 +24,11 @@
 3. 方法贡献 —— 需 Gate + Eval 支持
 4. 风险控制 —— 需 HR/WR/UR 支持
 5. 机制解释 —— 需 Abl + case panel 支持
+
+## 当前可写 Claim
+
+- 可以写：v1.8 smoke 链路已经能在不使用 GT、delta truth、post-calibration outcome 的条件下生成 current-T0 detector cache、backend-on-T0 `Tb` 和 strict per-box labels。
+- 可以写：500-sample Obs 中，NoCalib benefit 有 sparse GT-free signal。当前数值是 linear AUC 0.6591 / AP 0.052，ExtraTrees AUC 0.7841 / AP 0.1002。
+- 必须加边界：benefit 正例只有 11 个，test split 只有 4 个，不能支撑 Gate 训练或阈值选择。
+- 不能写：risk 已可控。当前 NoCalib risk 方向失败，linear AUC 0.2105 / AP 0.0179。
+- 不能写：detector sensitivity 已通过。当前报告缺 LiDAR-only control、自然波动基线，且退化不单调。

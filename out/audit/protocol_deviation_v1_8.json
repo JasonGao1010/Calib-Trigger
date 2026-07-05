@@ -1,35 +1,44 @@
 {
-  "schema_version": "calibneed.protocol_audit.v1",
+  "schema_version": "calibneed.protocol_audit.v2",
   "protocol_version": "v1.8",
-  "overall_verdict": "not_strictly_v1_8_compliant",
+  "overall_verdict": "smoke_chain_repaired_with_open_research_blockers",
   "usable": {
-    "perturb_manifest": true
+    "perturb_manifest": true,
+    "det_smoke_current_t0": true,
+    "backend_t0_labelgen": true,
+    "strict_perbox_labels": true,
+    "obs_sparse_benefit_signal": true
   },
-  "invalidated": {
-    "det_smoke_existing_cache": true,
-    "det_sensitivity_existing_report": true,
-    "labelgen_smoke": true,
-    "perbox_labels": true,
-    "obs_smoke": true,
-    "pipeline_1k": true
+  "not_passed": {
+    "det_sensitivity": {
+      "status": "not_passed",
+      "reason": "Recall degradation is not monotonic; LiDAR-only control and natural-variation baseline are missing."
+    },
+    "obs_gate_readiness": {
+      "status": "not_ready",
+      "reason": "Benefit positives are sparse: +=11 total and 4 positives in the test split."
+    },
+    "risk_observability": {
+      "status": "not_passed",
+      "reason": "NoCalib risk linear AUC/AP are 0.2105/0.0179."
+    }
   },
-  "blocked": {
-    "backend_on_T0_LabelGen": "BEVCalib forward uses gt_T_to_camera in the returned prediction path.",
-    "Gate": "No protocol-compliant labels or Obs evidence.",
-    "Eval": "No Gate result."
+  "invalidated_or_archived": {
+    "legacy_labelgen_smoke": true,
+    "legacy_pipeline_1k": true,
+    "proxy_scripts": "archive/proxy/"
   },
   "fixed_in_workspace": [
-    "Shared geometry helper now composes T0 as cam2lidar right-multiplied by camera-frame delta.",
-    "run_det_smoke.py no longer writes perturbation-truth columns into detector parquet.",
-    "Existing smoke_pred.parquet had perturbation-truth columns stripped.",
-    "Archived proxy candidate-cache scripts under archive/proxy.",
-    "run_obs_smoke.py no longer reads perturb manifest or detector delta columns as features."
+    "Shared geometry helper composes T0 as cam2lidar right-multiplied by camera-frame delta.",
+    "Det smoke was rerun after the T0 fix and writes no perturbation-truth columns.",
+    "LabelGen now uses a leakage-free backend-on-T0 path instead of BEVCalib forward's GT return path.",
+    "Per-box labels use class + 3D IoU >= 0.3 + Hungarian matching, bidirectional Wilcoxon, and exact McNemar.",
+    "Obs now uses current-T0 calibration, projection geometry, and detector output features only."
   ],
   "next_required_steps": [
-    "Rerun Det smoke after T0 fix.",
-    "Create or patch a leakage-free backend Tb path for g_b(I,P,T0)->Tb.",
-    "Implement strict class + 3D IoU >= 0.3 + Hungarian matching.",
-    "Implement bidirectional Wilcoxon, exact McNemar, and no-observed-effect equivalence audit.",
-    "Rerun Obs only after LabelGen audit passes."
+    "Add or reproduce LiDAR-only detector control.",
+    "Add a natural-variation baseline for the 2x sensitivity criterion.",
+    "Increase strict LabelGen evidence so +/- labels are not sparse.",
+    "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until the above pass."
   ]
 }

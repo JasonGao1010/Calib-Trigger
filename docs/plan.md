@@ -4,11 +4,11 @@
 
 | 顺序 | 短名 | 目标 | 状态 |
 |------|------|------|:--:|
-| 0 | Gov | 固定项目边界、命名、目录、审计和 claim 规则 | 需补强 |
+| 0 | Gov | 固定项目边界、命名、目录、审计和 claim 规则 | 已同步，保留研究阻断 |
 | — | Perturb | 生成扰动 manifest，记录每个 scene 的 δ 参数 | 基本通过 |
-| — | Det smoke | 500 sample DET_A T^0 缓存 + 敏感性校验 | 已跑但需重跑 |
-| — | LabelGen smoke | backend-on-T0 标签生成 + 审计 | 阻断 |
-| — | Obs 小实验 | Calib-only / Geo-only / Det-only / NoCalib | 不可判定 |
+| — | Det smoke | 500 sample DET_A T^0 缓存 + 敏感性校验 | cache 已修复，sensitivity 未通过 |
+| — | LabelGen smoke | backend-on-T0 标签生成 + 审计 | smoke 通过，标签稀疏 |
+| — | Obs 小实验 | Calib-only / Geo-only / Det-only / NoCalib | sparse benefit signal |
 | 2 | Det | 全量 34,149 sample DET_A T^0 缓存 | 待执行 |
 | 1 | Evid | 全量标签生成 + 在线证据构造 | 待执行 |
 | 3 | Obs | 全量可观测性审计 | 待执行 |
@@ -28,14 +28,13 @@
 - Perturb 通过：scene-level manifest 覆盖全量 scene，并提供 sample_map 或等价映射审计
 - Det smoke 通过：T0 坐标实现与协议一致，detector cache 不含 T_ref/delta/扰动参数真值，敏感性满足单调退化 + 2x 自然波动 + LiDAR-only 对照
 - LabelGen 通过：只允许 g_b(I,P,T0)->Tb，禁止旧 candidate cache；匹配必须是 class + 3D IoU >= 0.3 + Hungarian；统计检验必须含双向 Wilcoxon 和 McNemar
-- Obs 小实验通过：标签至少支撑 +/0/U，最好有少量 -；NoCalib AUC/AP 可计算；不得使用 δ 真值或 post-calibration outcome
+- Obs 小实验通过：标签至少支撑 +/0/U，最好有少量 -；NoCalib AUC/AP 可计算；不得使用 δ 真值或 post-calibration outcome。若 `+/-` 太少，只能记为 sparse signal，不能放行 Gate。
 - Det/Evid/Obs 通过：按协议 §8 各阶段通过线
 
 ## 当前阻断
 
-既有 Det/LabelGen/Obs 输出不能作为 v1.8 通过证据。修复顺序固定为：
+v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 
-1. 重跑修正后的 Det smoke。
-2. 审计或替换 BEVCalib backend，使 Tb 不依赖 T_ref/GT 输入。
-3. 重写 LabelGen 匹配和统计检验。
-4. 标签审计通过后再重跑 Obs。
+1. Detector sensitivity 未通过：recall 退化不单调，缺 LiDAR-only 对照和自然波动基线。
+2. Strict LabelGen 的 `+/-` 标签太少：500 samples 中 `+=11, -=11`。
+3. Obs 只有 sparse benefit signal，不能支持 Gate 训练、threshold selection 或 Eval 主表。
