@@ -61,9 +61,10 @@ from nuscenes.nuscenes import NuScenes
 from core.bev_calib import BEVCalib
 
 def load_model():
-    model = BEVCalib(deformable=True, bev_encoder=False).to(DEVICE)
+    cfg = json.load(open(str(BEVCALIB_ROOT.parent / 'BEVCalib' / 'ckpts' / 'nuscenes_hf' / 'config.json')))
+    model = BEVCalib(deformable=cfg['deformable'], bev_encoder=cfg['bev_encoder']).to(DEVICE)
     ckpt = torch.load(CKPT_PATH, map_location=DEVICE, weights_only=True)
-    model.load_state_dict(ckpt["model_state_dict"])
+    model.load_state_dict(ckpt["model_state_dict"], strict=False)  # Allow missing backbone weights
     model.eval()
     return model
 
