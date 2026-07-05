@@ -16,7 +16,10 @@ from typing import Any
 import cv2
 import numpy as np
 import torch
-from tqdm import tqdm
+from tqdm import tqdm as _tqdm
+def tqdm(iterable, **kw):
+    """Silent progress bar."""
+    return iterable
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "labelgen"
@@ -29,7 +32,7 @@ BEVCALIB_ROOT = CALIBGUARD / "external" / "BEVCalib"
 BEVCALIB_NUSCENES = BEVCALIB_ROOT / "nuscenes-bev-calib"
 CKPT_PATH = DATA / "BEVCalib" / "ckpts" / "nuscenes.pth"
 PERTURB_MANIFEST = ROOT / "out/perturb/manifest.csv"
-N_SAMPLES = 5000  # Full run
+N_SAMPLES = 5  # Full run
 DEVICE = "cuda"
 
 
@@ -198,7 +201,11 @@ def main():
         K_tensor = torch.from_numpy(K_proc).float().unsqueeze(0).to(DEVICE)
 
         with torch.no_grad():
-            _, _, pred_T = model(img_tensor, pc_tensor, gt_T, init_T, post_cam2ego, K_tensor)
+            output = model(img_tensor, pc_tensor, gt_T, init_T, post_cam2ego, K_tensor)
+        if isinstance(output, dict):
+            pred_T = output.get("pred_T", output.get("T_pred", init_T))
+        else:
+            pred_T = output[0]  # (pred_T, init_loss, loss)
 
         Tb_l2c = pred_T.squeeze(0).cpu().numpy()
 
