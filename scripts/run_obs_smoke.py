@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import pickle
 from pathlib import Path
 from typing import Any
@@ -26,8 +27,8 @@ DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
 NUSCENES = DATA_ROOT / "nuscenes"
 TRAIN_INFO = NUSCENES / "nuscenes_infos_10sweeps_train.pkl"
 VAL_INFO = NUSCENES / "nuscenes_infos_10sweeps_val.pkl"
-LABEL_FILE = ROOT / "out" / "labelgen" / "perbox_labels.csv"
-SMOKE_PRED = ROOT / "out" / "det" / "smoke_pred.parquet"
+LABEL_FILE = Path(os.environ.get("CALIBNEED_LABEL_FILE", str(ROOT / "out" / "labelgen" / "perbox_labels.csv")))
+SMOKE_PRED = Path(os.environ.get("CALIBNEED_DET_PRED", str(ROOT / "out" / "det" / "smoke_pred.parquet")))
 SMOKE_INFO = NUSCENES / "calibneed_det_smoke.pkl"
 
 
@@ -256,6 +257,20 @@ def main() -> None:
         rows.append(row)
 
     fdf = pd.DataFrame(rows)
+    if fdf.empty:
+        report = {
+            "schema_version": "calibneed.obs_smoke.v2",
+            "protocol_status": "failed_no_feature_rows",
+            "v1_8_compliant": False,
+            "gate_ready": False,
+            "blockers": [
+                "No overlapping rows between labels, detector cache, and info files."
+            ],
+            "label_file": str(LABEL_FILE),
+            "det_prediction_file": str(SMOKE_PRED),
+        }
+        (OUT_DIR / "smoke_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        raise SystemExit("No overlapping rows between labels and detector cache")
     label_counts = {str(k): int(v) for k, v in fdf["label"].value_counts().to_dict().items()}
     print(f"Feature matrix: {len(fdf)} samples x {len(fdf.columns) - 3} features")
     print(f"Label distribution: {label_counts}")
@@ -328,6 +343,8 @@ def main() -> None:
             "Benefit positives are sparse, so this is not enough for Gate training or threshold selection."
         ] if benefit_sparse else [],
         "n_samples": int(len(fdf)),
+        "label_file": str(LABEL_FILE),
+        "det_prediction_file": str(SMOKE_PRED),
         "label_distribution": label_counts,
         "split": {
             "type": "scene_disjoint",
