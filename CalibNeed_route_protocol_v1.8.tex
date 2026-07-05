@@ -409,7 +409,7 @@ y_i^b = h(T_i^0, T_i^b, GT_i),
 \begin{itemize}
   \item 冻结检测器在不同外参下的 per-box 信号提取。
   \item 多指标配对统计检验（ATE Wilcoxon、IoU Wilcoxon、漏检率 McNemar）。
-  \item 三检验 2/3 一致规则判定 beneficial / harmful / no-risk / unknown（详见第 5.2 节子阶段 E）。
+  \item 三检验 2/3 一致规则判定 beneficial / harmful / no-observed-effect / unknown（详见第 5.2 节子阶段 E）。
   \item 每个标签携带置信度与效应量。
 \end{itemize}
 
@@ -431,7 +431,7 @@ y_i^b = h(T_i^0, T_i^b, GT_i),
 
 \subsubsection{T 的来源}
 
-nuScenes 官方标定精度较高，若直接使用原始标定作为 $T_i^0$，大多数样本可能本来就不需要标定（beneficial 极少、no-risk 占绝对主导），任务退化为极端不平衡分类。因此采用人工扰动策略：在原始标定基础上叠加已知的噪声，模拟不同程度的外参漂移。
+nuScenes 官方标定精度较高，若直接使用原始标定作为 $T_i^0$，大多数样本可能本来就不需要标定（beneficial 极少、no-observed-effect 占绝对主导），任务退化为极端不平衡分类。因此采用人工扰动策略：在原始标定基础上叠加已知的噪声，模拟不同程度的外参漂移。
 
 \[
 T_i^0 = T_i^{\text{ref}} \cdot \delta_i,
@@ -514,7 +514,7 @@ severe & $(0.5, 1.0]$ & $(10, 20]$ \\
 
 \subsubsection{敏感性分析（推荐）}
 
-建议在 Obs 阶段额外报告：不同扰动等级下的 beneficial / harmful / no-risk / U 分布，以及 evidence 的分等级 AUC。若 trigger 只在 severe 等级有效而在 mild 等级失效，说明信号依赖于大幅度漂移，需在论文中诚实讨论方法的适用边界和实际部署中可检测的最小漂移幅度。
+建议在 Obs 阶段额外报告：不同扰动等级下的 beneficial / harmful / no-observed-effect / U 分布，以及 evidence 的分等级 AUC。若 trigger 只在 severe 等级有效而在 mild 等级失效，说明信号依赖于大幅度漂移，需在论文中诚实讨论方法的适用边界和实际部署中可检测的最小漂移幅度。
 
 % =========================================================
 \section{信息边界}
@@ -608,7 +608,7 @@ out/evid/x.csv
 
 \subsection{标签体系}
 
-离线标签 $y_i^b \in \{+, -, 0, U\}$ 是监督学习的基石。$U$（unknown）表示样本信息不足以做出可靠判定（如成对 GT 过少，统计效力不足），不得与 no-risk 混淆。本节定义一套完整的标签生成方法论，确保标签有物理依据、统计可验证、全链路可复现。
+离线标签 $y_i^b \in \{+, -, 0, U\}$ 是监督学习的基石。$U$（unknown）表示样本信息不足以做出可靠判定（如成对 GT 过少，统计效力不足），不得与 no-observed-effect 混淆。本节定义一套完整的标签生成方法论，确保标签有物理依据、统计可验证、全链路可复现。
 
 \subsubsection{标签生成原理}
 
@@ -626,7 +626,7 @@ T_i^b \rightarrow \text{Det} \rightarrow \text{检测结果}^b \xrightarrow{\tex
 
 $\Delta \gg 0$：外参确实有问题，标定修复了 $\rightarrow$ \textbf{beneficial}。
 $\Delta \ll 0$：标定反而搞坏了 $\rightarrow$ \textbf{harmful}。
-$\Delta \approx 0$：标不标没区别 $\rightarrow$ \textbf{no-risk}。
+$\Delta \approx 0$：标不标没区别 $\rightarrow$ \textbf{no-observed-effect}。
 
 \subsubsection{子阶段 A：检测器选型与外参敏感性校验}
 
@@ -1298,11 +1298,28 @@ n_{\mathrm{trig}} = \sum_i \mathbb{1}[\pi(x_i)=1].
 \subsection{Cost}
 
 \[
-\Cost(\pi,b)
+\Cost_{\mathrm{calib}}(\pi,b)
 =
 \sum_{i=1}^{N}
 \mathbb{1}[\pi(x_i)=1] c_b.
 \]
+
+证据提取成本定义为：
+\[
+\Cost_{\mathrm{evid}}(\pi)
+=
+\sum_{i=1}^{N}
+c_{\phi}(x_i).
+\]
+
+总成本定义为：
+\[
+\Cost_{\mathrm{total}}(\pi,b)
+=
+\Cost_{\mathrm{calib}}(\pi,b)+\Cost_{\mathrm{evid}}(\pi).
+\]
+
+未特别说明时，\(\Cost(\pi,b)\) 指论文当前采用的报告口径；仅有 proxy cost 时使用 \(\Cost_{\mathrm{calib}}\)，runtime/evidence cost 就绪后使用 \(\Cost_{\mathrm{total}}\)。
 
 相对成本定义为：
 \[
@@ -1544,7 +1561,7 @@ Rescue-first 要求：
   \item 标定后端全量运行，产生 $T_i^b$（子阶段 B）。
   \item Per-box 信号提取：分别用 $T_i^0$ 和 $T_i^b$ 跑 $\text{DET}_A$，提取匹配对的 ATE、IoU、Confidence（子阶段 C）。
   \item 多指标统计检验：ATE Wilcoxon 检验、IoU Wilcoxon 检验、漏检率 McNemar 检验（子阶段 D）。
-  \item 标签分配：按子阶段 E 的四类规则判定 beneficial / harmful / no-risk / unknown。
+  \item 标签分配：按子阶段 E 的四类规则判定 beneficial / harmful / no-observed-effect / unknown。
   \item 标签置信度与效应量记录（子阶段 F）。
   \item 标签审计七项全部通过（见 5.2 节标签审计清单）。
 \end{enumerate}
@@ -1821,7 +1838,7 @@ Rescue-first 要求：
 
 \begin{itemize}
   \item 若 AUC 弱，先检查 label predictability probe：若 $\text{DET}_A$ 自身特征也预测不准标签，标签可预测性低是主因（标签噪声 / backend 不稳定 / evidence 不足），回到 LabelGen 分析；若 $\text{DET}_A$ 能预测但在线证据不能，说明在线证据不足。
-  \item 若 benefit 信号弱，检查 label 定义、backend-specific 差异和 no-risk 混入。
+  \item 若 benefit 信号弱，检查 label 定义、backend-specific 差异和 no-observed-effect 混入。
   \item 若 risk 高，优先补 risk head、uncertainty、temporal persistence。
   \item 若 waste 高，优先补 nil evidence、stable support 和 low anomaly features。
   \item 若 dev 有信号但 test 弱，先做 scene / condition / density split，不马上降 claim。
@@ -2314,7 +2331,7 @@ y_i^b.
   \item \Need{} 保证标定后一定更好。
   \item \Need{} 在线知道 beneficial。
   \item Oracle 是可执行结果。
-  \item no-risk 等于 beneficial。
+  \item no-observed-effect 等于 beneficial。
   \item full-data best threshold 是最终策略。
   \item 任何包含 GT、post-calibration outcome 或 held-out 派生信息的策略是可执行 trigger。
 \end{itemize}

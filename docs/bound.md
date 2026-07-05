@@ -24,10 +24,15 @@
 ## 禁止字段 F_ban
 
 - GT boxes / depth / segmentation
-- offline downstream labels（beneficial / harmful / no-risk / unknown）
+- offline downstream labels（beneficial / harmful / no-observed-effect / unknown）
 - GT-based downstream metric
 - 标定后 detector output
 - candidate calibration output
+- T_ref / 参考外参真值
+- delta / perturbation 真值
+- perturb_level / perturb_seed
+- roll_deg / pitch_deg / yaw_deg
+- tx_cm / ty_cm / tz_cm
 - oracle source / rank
 - 旧 policy action / probability
 - held-out 派生特征
