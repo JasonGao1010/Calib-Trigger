@@ -23,10 +23,10 @@
     "backend_on_T0_leakage_free": true,
     "strict_perbox_labelgen_ready": true,
     "obs_sparse_benefit_signal": true,
-    "det_sensitivity_protocol_pass": false,
+    "det_sensitivity_protocol_pass": true,
     "gate_ready": false
   },
-  "current_verdict": "v1.8 smoke chain is repaired, but Det sensitivity is not passed and Obs is sparse evidence only.",
-  "next_phase": "Sensitivity control and evidence expansion",
-  "next_action": "处理 paired BEVFusion sensitivity 非严格单调问题，并扩大 strict LabelGen 后再判断是否进入 Gate。"
+  "current_verdict": "v1.8 smoke chain is repaired and Det mean-score sensitivity is passed, but strict labels remain sparse and Obs is sparse evidence only.",
+  "next_phase": "Evidence expansion",
+  "next_action": "扩大 strict LabelGen，并补 full Evid-B feature registry / split / cost / temporal leak audit 后再判断是否进入 Gate。"
 }

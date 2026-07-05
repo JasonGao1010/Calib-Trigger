@@ -2,7 +2,7 @@
 
 Verdict: cannot legally complete the full v1.8 route yet.
 
-First hard blocker: 4 Base
+First hard blocker: 1 Evid-A strict per-box labels
 
 | Stage | Verdict | Evidence | Blockers |
 |---|---|---|---|

@@ -109,7 +109,17 @@ def main() -> None:
         status("D2", "blocked", [], ["D2 is explicitly allowed only after Eval or Bank has strong results"]),
     ]
 
-    first_blocker = next((s for s in stages if s["verdict"] in {"not_passed", "not_ready", "blocked"}), None)
+    first_blocker = next(
+        (
+            s
+            for s in stages
+            if s["verdict"] in {"not_passed", "not_ready", "blocked"}
+            or bool(s["blockers"])
+            or s["verdict"].startswith("partial")
+            or s["verdict"].endswith("sparse")
+        ),
+        None,
+    )
     report = {
         "schema_version": "calibneed.protocol_execution.v1",
         "protocol_version": "v1.8",

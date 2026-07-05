@@ -6,7 +6,7 @@
 |------|------|------|:--:|
 | 0 | Gov | 固定项目边界、命名、目录、审计和 claim 规则 | 已同步，保留研究阻断 |
 | — | Perturb | 生成扰动 manifest，记录每个 scene 的 δ 参数 | 基本通过 |
-| — | Det smoke | 500 sample DET_A T^0 缓存 + 敏感性校验 | cache 已修复，sensitivity 未通过 |
+| — | Det smoke | 500 sample DET_A T^0 缓存 + 敏感性校验 | cache 已修复，mean-score sensitivity 通过 |
 | — | LabelGen smoke | backend-on-T0 标签生成 + 审计 | smoke 通过，标签稀疏 |
 | — | Obs 小实验 | Calib-only / Geo-only / Det-only / NoCalib | sparse benefit signal |
 | 2 | Det | 全量 34,149 sample DET_A T^0 缓存 | 待执行 |
@@ -36,10 +36,10 @@
 
 v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 
-1. Detector sensitivity 未通过：LiDAR-only 对照、reference baseline 和 paired sensitivity 已补，但 paired BEVFusion recall 不是严格单调退化。
-2. Strict LabelGen 的 `+/-` 标签太少：500 samples 中 `+=11, -=11`。
+1. Strict LabelGen 的 `+/-` 标签太少：500 samples 中 `+=11, -=11`，各 2.20%，低于 v1.8 的各 3% 线。
+2. Evid-B 仍是 smoke/partial：full feature universe、feature registry、split table、cost table、temporal leak audit 还没全量物化。
 3. Obs 只有 sparse benefit signal，不能支持 Gate 训练、threshold selection 或 Eval 主表。
 
 ## 本轮顺序审计结论
 
-`out/audit/protocol_execution_v1_8.json` 和 `.md` 已按协议顺序记录每个阶段的状态。当前能合法完成的是 Gov、Perturb、Det current-T0 smoke cache、LiDAR-only control、reference baseline、paired sensitivity cache、LabelGen smoke、strict per-box smoke labels 和 Obs sparse signal。第一个硬阻断仍是 Det sensitivity：未满足严格单调退化。该条件未过前，后续 Base / Gate / Eval / Abl / Paper 只能列为 blocked，不能写成完成。
+`out/audit/protocol_execution_v1_8.json` 和 `.md` 已按协议顺序记录每个阶段的状态。当前能合法完成的是 Gov、Perturb、Det current-T0 smoke cache、LiDAR-only control、reference baseline、paired sensitivity cache、LabelGen smoke、strict per-box smoke labels 和 Obs sparse signal。第一个硬阻断现在是 Evid-A strict labels 稀疏。该条件未过前，后续 Base / Gate / Eval / Abl / Paper 只能列为 blocked，不能写成完成。

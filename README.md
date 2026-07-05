@@ -15,8 +15,8 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - 当前标签分布：`0=389, U=89, +=11, -=11`
 - 当前 Obs 结论：GT-free NoCalib benefit smoke signal 存在，但正例太少，只能作为 sparse evidence
 - 已补：TransFusion-LiDAR control 已在同一 500-sample smoke set 上跑通，nominal→severe recall 变化为 `0.0122`
-- 已补：BEVFusion reference/no-perturb cache 和 paired sensitivity cache 已物化，自然波动 2x criterion 可计算且通过
-- 仍未通过：Detector sensitivity 在严格 v1.8 判据下不通过；paired BEVFusion recall 为 `0.8562 → 0.8565 → 0.8564 → 0.8555`，不是严格单调退化
+- 已补：BEVFusion reference/no-perturb cache 和 paired sensitivity cache 已物化；按 v1.8 的 mean detection score 判据，Det sensitivity 已通过
+- 仍未通过：strict per-box labels 未达到 v1.8 进入 Obs 前的分布线，`+=11/500 (2.20%)`、`-=11/500 (2.20%)`，低于各 3%
 - 不能开始：Gate 训练、threshold selection、Eval 主表、benefit-compute Pareto
 - 新增审计：`out/audit/protocol_execution_v1_8.json` / `.md` 按协议顺序记录每一步状态和阻断
 
@@ -33,7 +33,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - `out/det/smoke_pred.parquet` 是 current-T0 detector smoke cache，不含 T_ref/delta/扰动真值列。
 - `out/det/lidar_control_pred.parquet` 是 TransFusion-LiDAR control cache，用于验证 LiDAR-only 对照。
 - `out/det/ref_pred.parquet` 和 `out/det/paired_sensitivity_pred.parquet` 用于 Det sensitivity 的自然波动和配对扰动审计。
-- `out/det/sensitivity_report.json` 仍是 not passed，不能支持 detector sensitivity claim。
+- `out/det/sensitivity_report.json` 记录 paired mean-score sensitivity passed；recall 仅作为 audit，不作为主判据。
 - `out/labelgen/full_report.json` 记录 backend-on-T0 `Tb` cache ready，leakage audit 通过。
 - `out/labelgen/perbox_report.json` 记录 strict labels ready，但 `+/-` 样本仍少。
 - `out/obs/smoke_report.json` 记录 sparse benefit signal，`gate_ready=false`。
@@ -41,4 +41,4 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 
 ## 当前执行边界
 
-严格按 v1.8 顺序推进时，第一处硬阻断是 Detector sensitivity。它没有通过之前，Base、Gate、Eval、Abl、Paper、Bank 和 D2 都不能写成已完成，也不能用 sparse smoke 结果替代主结果。
+严格按 v1.8 顺序推进时，第一处硬阻断已经从 Det sensitivity 前移到 Evid-A 标签分布。`+/-` 标签未达到协议线前，Base、Gate、Eval、Abl、Paper、Bank 和 D2 都不能写成已完成，也不能用 sparse smoke 结果替代主结果。

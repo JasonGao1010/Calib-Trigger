@@ -3,11 +3,14 @@
   "protocol_version": "v1.8",
   "ordered_execution_verdict": "cannot_legally_complete_full_protocol_yet",
   "first_hard_blocker": {
-    "stage": "4 Base",
-    "verdict": "blocked",
-    "evidence": [],
+    "stage": "1 Evid-A strict per-box labels",
+    "verdict": "usable_sparse",
+    "evidence": [
+      "out/labelgen/perbox_report.json",
+      "out/labelgen/perbox_labels.csv"
+    ],
     "blockers": [
-      "Base requires Det sensitivity and stronger/full evidence to pass first"
+      "beneficial/harmful rates are below the v1.8 pre-Obs target: +=11/500 (2.20%), -=11/500 (2.20%)"
     ]
   },
   "stage_status": [

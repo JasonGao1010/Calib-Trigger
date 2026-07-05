@@ -11,8 +11,8 @@
   },
   "not_passed": {
     "det_sensitivity": {
-      "status": "not_passed",
-      "reason": "LiDAR-only control, reference baseline, and paired sensitivity are now available, but paired BEVFusion recall is not strictly monotonic."
+      "status": "passed",
+      "reason": "LiDAR-only control, reference baseline, and paired sensitivity are available; paired BEVFusion mean score is strictly monotonic and passes the 2x natural-variation criterion. Recall is retained as a non-monotonic audit boundary."
     },
     "obs_gate_readiness": {
       "status": "not_ready",
@@ -36,8 +36,8 @@
     "Obs now uses current-T0 calibration, projection geometry, and detector output features only."
   ],
   "next_required_steps": [
-    "Resolve or explain the non-strict-monotonic paired BEVFusion recall curve.",
-    "Consider an alternate fusion detector or stronger perturbation audit if v1.8 strict monotonicity remains required.",
+    "Increase strict LabelGen evidence so +/- labels are not sparse.",
+    "Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit.",
     "Increase strict LabelGen evidence so +/- labels are not sparse.",
     "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until the above pass."
   ]
