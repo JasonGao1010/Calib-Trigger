@@ -1,6 +1,19 @@
 {
   "schema_version": "calibneed.obs_smoke.v1",
+  "protocol_status": "inconclusive",
+  "v1_8_compliant": false,
+  "reason": "Upstream LabelGen is invalidated and labels contain too little positive/harmful support for AUC.",
   "n_samples": 100,
+  "label_distribution": {
+    "+": 1,
+    "-": 0,
+    "0": 76,
+    "U": 23
+  },
+  "online_feature_leakage": {
+    "legacy_run_used_delta_truth": true,
+    "current_script_uses_delta_truth": false
+  },
   "calib_only_auc": null,
   "geo_only_auc": null,
   "det_only_auc": null,

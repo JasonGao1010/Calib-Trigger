@@ -1,6 +1,13 @@
 {
   "schema_version": "calibneed.perbox.v1",
+  "protocol_status": "invalidated",
+  "v1_8_compliant": false,
   "n": 200,
+  "invalid_reasons": [
+    "Upstream Tb cache is blocked by BEVCalib gt_T leakage.",
+    "Matching was center-distance greedy rather than protocol 3D IoU/Hungarian.",
+    "Existing distribution has no beneficial or harmful labels, so it cannot support Obs."
+  ],
   "dist": {
     "0": 179,
     "U": 21
