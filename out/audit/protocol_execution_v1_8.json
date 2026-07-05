@@ -11,7 +11,8 @@
       "out/labelgen/label_audit.json"
     ],
     "blockers": [
-      "harmful rate 1.53% is below 3%"
+      "beneficial rate 2.90% is below 3%",
+      "harmful rate 1.50% is below 3%"
     ]
   },
   "stage_status": [
@@ -72,7 +73,8 @@
         "out/labelgen/label_audit.json"
       ],
       "blockers": [
-        "harmful rate 1.53% is below 3%"
+        "beneficial rate 2.90% is below 3%",
+        "harmful rate 1.50% is below 3%"
       ]
     },
     {
@@ -87,12 +89,13 @@
     },
     {
       "stage": "3 Obs",
-      "verdict": "label_distribution_blocked_signal",
+      "verdict": "signal_weak_not_passed",
       "evidence": [
         "out/obs/smoke_report.json"
       ],
       "blockers": [
-        "harmful rate 1.53% is below 3%"
+        "beneficial rate 2.90% is below 3%",
+        "harmful rate 1.50% is below 3%"
       ]
     },
     {
@@ -156,10 +159,10 @@
     "perturb_total_scenes": 850,
     "det_sensitivity_pass": true,
     "label_distribution": {
-      "0": 993,
-      "U": 439,
-      "+": 45,
-      "-": 23
+      "0": 2302,
+      "U": 566,
+      "+": 87,
+      "-": 45
     },
     "gate_ready": false
   }

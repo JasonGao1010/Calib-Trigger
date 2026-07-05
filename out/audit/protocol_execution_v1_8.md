@@ -11,9 +11,9 @@ First hard blocker: 1 Evid-A strict per-box labels
 | 2 Det current-T0 cache | usable_smoke | out/det/smoke_pred.parquet<br>out/det/smoke_manifest.json | - |
 | 2 Det sensitivity | passed | out/det/sensitivity_report.json | - |
 | 1 Evid-A LabelGen backend | usable_smoke | out/labelgen/full_report.json<br>out/labelgen/calib_results.jsonl | - |
-| 1 Evid-A strict per-box labels | usable_sparse | out/labelgen/perbox_report.json<br>out/labelgen/perbox_labels.csv<br>out/labelgen/label_audit.json | harmful rate 1.53% is below 3% |
+| 1 Evid-A strict per-box labels | usable_sparse | out/labelgen/perbox_report.json<br>out/labelgen/perbox_labels.csv<br>out/labelgen/label_audit.json | beneficial rate 2.90% is below 3%<br>harmful rate 1.50% is below 3% |
 | 1 Evid-B online evidence | partial_smoke | out/obs/smoke_report.json | full feature universe, feature registry, split table, cost table, and temporal leak audit are not materialized in this workspace |
-| 3 Obs | label_distribution_blocked_signal | out/obs/smoke_report.json | harmful rate 1.53% is below 3% |
+| 3 Obs | signal_weak_not_passed | out/obs/smoke_report.json | beneficial rate 2.90% is below 3%<br>harmful rate 1.50% is below 3% |
 | 4 Base | blocked | - | Base requires Det sensitivity and stronger/full evidence to pass first |
 | 5 Gate | blocked | - | Gate training is not legal while gate_ready=false and +/- labels are sparse |
 | 6 Eval | blocked | - | Eval requires trained trigger, dev-only thresholds, baselines, and cost table |
