@@ -5,6 +5,7 @@
   "protocol_status": "not_passed",
   "monotonic_degradation": false,
   "nominal_to_severe_recall_degradation": 0.016058,
+  "natural_variation_baseline": null,
   "level_stats": {
     "nominal": {
       "n": 138,
@@ -43,12 +44,57 @@
       "matched_mean": 27.535087719298247
     }
   },
+  "lidar_only_control": {
+    "detector": "TransFusion-LiDAR (OpenPCDet)",
+    "prediction_file": "out/det/lidar_control_pred.parquet",
+    "level_stats": {
+      "nominal": {
+        "n": 138,
+        "recall_mean": 0.8585533480293182,
+        "recall_std": 0.15519436556376434,
+        "mean_score": 0.0702023481152407,
+        "n_gt_mean": 27.63768115942029,
+        "n_pred_mean": 200.0,
+        "matched_mean": 24.681159420289855
+      },
+      "mild": {
+        "n": 113,
+        "recall_mean": 0.8966392388637706,
+        "recall_std": 0.09104009156539385,
+        "mean_score": 0.07788348220222538,
+        "n_gt_mean": 31.24778761061947,
+        "n_pred_mean": 199.99115044247787,
+        "matched_mean": 27.884955752212388
+      },
+      "medium": {
+        "n": 135,
+        "recall_mean": 0.8652069518708247,
+        "recall_std": 0.10305546732860288,
+        "mean_score": 0.0712081909745561,
+        "n_gt_mean": 29.355555555555554,
+        "n_pred_mean": 200.0,
+        "matched_mean": 25.68148148148148
+      },
+      "severe": {
+        "n": 114,
+        "recall_mean": 0.8463390119618558,
+        "recall_std": 0.16886746324117513,
+        "mean_score": 0.07512200964392741,
+        "n_gt_mean": 31.07017543859649,
+        "n_pred_mean": 199.99122807017545,
+        "matched_mean": 26.82456140350877
+      }
+    },
+    "nominal_to_severe_recall_degradation": 0.012214,
+    "monotonic_degradation": false,
+    "passes_control": true,
+    "criterion": "absolute nominal-to-severe recall change <= 0.02 on the same smoke sample set"
+  },
   "sensitive": false,
   "protocol_pass": false,
   "v1_8_compliant": false,
   "blockers": [
     "No natural-variation baseline is available, so the 2x-natural-variation criterion cannot be evaluated.",
-    "No LiDAR-only detector control is available.",
     "Monotonic degradation is required by the protocol and must be true for a pass."
   ]
 }
