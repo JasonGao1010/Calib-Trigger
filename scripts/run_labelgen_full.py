@@ -38,7 +38,7 @@ BEVCALIB_ROOT = CALIBGUARD / "external" / "BEVCalib"
 BEVCALIB_NUSCENES = BEVCALIB_ROOT / "nuscenes-bev-calib"
 CKPT_PATH = DATA / "BEVCalib" / "ckpts" / "nuscenes.pth"
 PERTURB_MANIFEST = ROOT / "out" / "perturb" / "manifest.csv"
-DET_SMOKE = ROOT / "out" / "det" / "smoke_pred.parquet"
+DET_SMOKE = Path(os.environ.get("CALIBNEED_DET_PRED", str(ROOT / "out" / "det" / "smoke_pred.parquet")))
 N_SAMPLES = int(os.environ.get("CALIBNEED_LABELGEN_N", "500"))
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -245,7 +245,7 @@ def main() -> None:
         if len(results) % 50 == 0:
             print(f"  Progress: {len(results)}/{N_SAMPLES}")
 
-    out_path = OUT_DIR / "calib_results.jsonl"
+    out_path = Path(os.environ.get("CALIBNEED_LABELGEN_OUT", str(OUT_DIR / "calib_results.jsonl")))
     with out_path.open("w", encoding="utf-8") as f:
         for row in results:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -267,7 +267,10 @@ def main() -> None:
         },
         "model_load_audit": MODEL_LOAD_AUDIT,
     }
-    (OUT_DIR / "full_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    report["det_prediction_file"] = str(DET_SMOKE)
+    report["output"] = str(out_path)
+    report_path = Path(os.environ.get("CALIBNEED_LABELGEN_REPORT", str(OUT_DIR / "full_report.json")))
+    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Done. {len(results)} T^b predictions -> {out_path}")
 
 

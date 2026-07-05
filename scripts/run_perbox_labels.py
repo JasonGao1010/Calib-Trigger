@@ -31,8 +31,8 @@ CKPT = DATA / "checkpoints" / "openpcdet_bevfusion" / "openpcdet-bevfusion.pth"
 SWINT = DATA / "checkpoints" / "openpcdet_bevfusion" / "swint-nuimages-pretrained.pth"
 TRAIN_PKL = DATA / "nuscenes/nuscenes_infos_10sweeps_train.pkl"
 VAL_PKL = DATA / "nuscenes/nuscenes_infos_10sweeps_val.pkl"
-LABELGEN_OUT = ROOT / "out" / "labelgen" / "calib_results.jsonl"
-SMOKE_PRED = ROOT / "out" / "det" / "smoke_pred.parquet"
+LABELGEN_OUT = Path(os.environ.get("CALIBNEED_LABELGEN_OUT", str(ROOT / "out" / "labelgen" / "calib_results.jsonl")))
+SMOKE_PRED = Path(os.environ.get("CALIBNEED_DET_PRED", str(ROOT / "out" / "det" / "smoke_pred.parquet")))
 N_SAMPLES = int(os.environ.get("CALIBNEED_PERBOX_N", "500"))
 TB_INFO_NAME = "calibneed_perbox_Tb.pkl"
 IOU_THRESH = 0.3
@@ -335,7 +335,9 @@ def main() -> None:
         labels.append(label)
 
     ldf = pd.DataFrame(labels)
-    ldf.to_csv(OUT_DIR / "perbox_labels.csv", index=False)
+    labels_out = Path(os.environ.get("CALIBNEED_PERBOX_LABELS_OUT", str(OUT_DIR / "perbox_labels.csv")))
+    labels_out.parent.mkdir(parents=True, exist_ok=True)
+    ldf.to_csv(labels_out, index=False)
     ldf.to_csv(OUT_DIR / "smoke_labels.csv", index=False)
 
     dist = ldf["label"].value_counts().to_dict() if len(ldf) else {}
@@ -347,9 +349,13 @@ def main() -> None:
         "dist": {str(k): int(v) for k, v in dist.items()},
         "matching": "class + 3D IoU >= 0.3 + Hungarian",
         "tests": "bidirectional Wilcoxon + exact McNemar",
+        "det_prediction_file": str(SMOKE_PRED),
+        "labelgen_file": str(LABELGEN_OUT),
+        "output": str(labels_out),
     }
-    (OUT_DIR / "perbox_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Done. Labels -> out/labelgen/perbox_labels.csv; dist={report['dist']}")
+    report_path = Path(os.environ.get("CALIBNEED_PERBOX_REPORT", str(OUT_DIR / "perbox_report.json")))
+    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Done. Labels -> {labels_out}; dist={report['dist']}")
 
 
 if __name__ == "__main__":
