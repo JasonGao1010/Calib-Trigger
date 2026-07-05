@@ -1,63 +1,67 @@
 {
   "schema_version": "calibneed.det_sensitivity.v1",
   "detector": "BEVFusion (OpenPCDet)",
+  "prediction_file": "out/det/paired_sensitivity_pred.parquet",
+  "paired_design": true,
   "n_samples": 500,
   "protocol_status": "not_passed",
   "monotonic_degradation": false,
-  "nominal_to_severe_recall_degradation": 0.016058,
+  "strict_monotonic_degradation": false,
+  "tolerant_monotonic_degradation_0_01": true,
+  "nominal_to_severe_recall_degradation": 0.000721,
   "natural_variation_baseline": {
     "prediction_file": "out/det/ref_pred.parquet",
     "definition": "absolute recall difference between reference calibration and nominal near-zero perturbation on the same nominal subset",
-    "n_nominal": 138,
-    "reference_nominal_recall": 0.8812919619811271,
-    "t0_nominal_recall": 0.8812919619811271,
-    "natural_delta": 0.0,
-    "two_x_natural_delta": 0.0
+    "n_nominal": 125,
+    "reference_nominal_recall": 0.8564668183696336,
+    "t0_nominal_recall": 0.8562382469410621,
+    "natural_delta": 0.00022857142857146684,
+    "two_x_natural_delta": 0.0004571428571429337
   },
   "reference_to_severe_degradation": {
     "definition": "reference calibration recall minus severe-perturbation recall on the same severe subset",
-    "n_severe": 114,
-    "reference_severe_subset_recall": 0.8668966610845102,
-    "t0_severe_recall": 0.8652334644089484,
-    "degradation": 0.0016631966755618066
+    "n_severe": 125,
+    "reference_severe_subset_recall": 0.8564668183696336,
+    "t0_severe_recall": 0.8555176108949784,
+    "degradation": 0.0009492074746552115
   },
   "two_x_natural_variation_pass": true,
   "level_stats": {
     "nominal": {
-      "n": 138,
-      "recall_mean": 0.8812919619811272,
-      "recall_std": 0.14706786866268942,
-      "mean_score": 0.07234710156500579,
-      "n_gt_mean": 27.63768115942029,
-      "n_pred_mean": 200.0,
-      "matched_mean": 25.166666666666668
+      "n": 125,
+      "recall_mean": 0.8562382469410622,
+      "recall_std": 0.15949976843857186,
+      "mean_score": 0.058288458179604465,
+      "n_gt_mean": 22.808,
+      "n_pred_mean": 199.968,
+      "matched_mean": 20.072
     },
     "mild": {
-      "n": 113,
-      "recall_mean": 0.9144496133729543,
-      "recall_std": 0.08090401510112985,
-      "mean_score": 0.08066417741777057,
-      "n_gt_mean": 31.24778761061947,
-      "n_pred_mean": 199.9646017699115,
-      "matched_mean": 28.424778761061948
+      "n": 125,
+      "recall_mean": 0.8564619565418616,
+      "recall_std": 0.15927837933769418,
+      "mean_score": 0.0582509361133665,
+      "n_gt_mean": 22.808,
+      "n_pred_mean": 199.968,
+      "matched_mean": 20.08
     },
     "medium": {
-      "n": 135,
-      "recall_mean": 0.8828591034178522,
-      "recall_std": 0.09229225511339098,
-      "mean_score": 0.0728295289216071,
-      "n_gt_mean": 29.355555555555554,
-      "n_pred_mean": 199.9925925925926,
-      "matched_mean": 26.133333333333333
+      "n": 125,
+      "recall_mean": 0.8564386963102768,
+      "recall_std": 0.15937401409134133,
+      "mean_score": 0.0580989637053754,
+      "n_gt_mean": 22.808,
+      "n_pred_mean": 199.96,
+      "matched_mean": 20.072
     },
     "severe": {
-      "n": 114,
-      "recall_mean": 0.8652334644089487,
-      "recall_std": 0.17060541020484396,
-      "mean_score": 0.07859811977502432,
-      "n_gt_mean": 31.07017543859649,
-      "n_pred_mean": 199.99122807017545,
-      "matched_mean": 27.535087719298247
+      "n": 125,
+      "recall_mean": 0.8555176108949786,
+      "recall_std": 0.16123009706609442,
+      "mean_score": 0.05786818124803652,
+      "n_gt_mean": 22.808,
+      "n_pred_mean": 199.976,
+      "matched_mean": 20.08
     }
   },
   "lidar_only_control": {

@@ -136,7 +136,9 @@ def main() -> None:
 
     # Sensitivity check: recall should degrade from nominal → severe
     recalls = [level_stats[l]["recall_mean"] for l in ["nominal", "mild", "medium", "severe"] if l in level_stats]
-    monotonic_degradation = all(recalls[i] >= recalls[i+1] - 0.01 for i in range(len(recalls)-1))
+    strict_monotonic_degradation = all(recalls[i] >= recalls[i + 1] for i in range(len(recalls) - 1))
+    tolerant_monotonic_degradation = all(recalls[i] >= recalls[i + 1] - 0.01 for i in range(len(recalls) - 1))
+    monotonic_degradation = strict_monotonic_degradation
 
     nominal_recall = level_stats.get("nominal", {}).get("recall_mean", 0)
     severe_recall = level_stats.get("severe", {}).get("recall_mean", 0)
@@ -242,6 +244,8 @@ def main() -> None:
         "n_samples": len(qdf),
         "protocol_status": "not_passed",
         "monotonic_degradation": monotonic_degradation,
+        "strict_monotonic_degradation": strict_monotonic_degradation,
+        "tolerant_monotonic_degradation_0_01": tolerant_monotonic_degradation,
         "nominal_to_severe_recall_degradation": round(degradation, 6),
         "natural_variation_baseline": natural_variation_baseline,
         "reference_to_severe_degradation": reference_to_severe_degradation,

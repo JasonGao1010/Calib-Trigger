@@ -1,0 +1,66 @@
+{
+  "schema_version": "calibneed.det_paired_sensitivity_smoke.v1",
+  "detector": "BEVFusion (OpenPCDet)",
+  "checkpoint_path": "/home/jasongao/Data/CalibGuard/checkpoints/openpcdet_bevfusion/openpcdet-bevfusion.pth",
+  "checkpoint_sha256": "3030d7a9f46b0cef0a1d0cddf26472dc32ba8d85826b0c752c713c95185486e9",
+  "n_base_samples": 125,
+  "n_rows": 500,
+  "levels": [
+    "nominal",
+    "mild",
+    "medium",
+    "severe"
+  ],
+  "level_deltas": {
+    "nominal": {
+      "delta_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta_cm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "mild": {
+      "delta_deg": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "delta_cm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "medium": {
+      "delta_deg": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "delta_cm": [
+        5.0,
+        5.0,
+        5.0
+      ]
+    },
+    "severe": {
+      "delta_deg": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "delta_cm": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    }
+  },
+  "paired_design": true,
+  "output": "out/det/paired_sensitivity_pred.parquet"
+}
