@@ -1,0 +1,35 @@
+{
+  "schema_version": "calibneed.protocol_audit.v1",
+  "protocol_version": "v1.8",
+  "overall_verdict": "not_strictly_v1_8_compliant",
+  "usable": {
+    "perturb_manifest": true
+  },
+  "invalidated": {
+    "det_smoke_existing_cache": true,
+    "det_sensitivity_existing_report": true,
+    "labelgen_smoke": true,
+    "perbox_labels": true,
+    "obs_smoke": true,
+    "pipeline_1k": true
+  },
+  "blocked": {
+    "backend_on_T0_LabelGen": "BEVCalib forward uses gt_T_to_camera in the returned prediction path.",
+    "Gate": "No protocol-compliant labels or Obs evidence.",
+    "Eval": "No Gate result."
+  },
+  "fixed_in_workspace": [
+    "Shared geometry helper now composes T0 as cam2lidar right-multiplied by camera-frame delta.",
+    "run_det_smoke.py no longer writes perturbation-truth columns into detector parquet.",
+    "Existing smoke_pred.parquet had perturbation-truth columns stripped.",
+    "Archived proxy candidate-cache scripts under archive/proxy.",
+    "run_obs_smoke.py no longer reads perturb manifest or detector delta columns as features."
+  ],
+  "next_required_steps": [
+    "Rerun Det smoke after T0 fix.",
+    "Create or patch a leakage-free backend Tb path for g_b(I,P,T0)->Tb.",
+    "Implement strict class + 3D IoU >= 0.3 + Hungarian matching.",
+    "Implement bidirectional Wilcoxon, exact McNemar, and no-observed-effect equivalence audit.",
+    "Rerun Obs only after LabelGen audit passes."
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": "calibneed.gov.v1",
   "phase": "Gov",
-  "status": "passed",
+  "status": "needs_reaudit",
   "protocol_version": "v1.8",
   "workspace_root": "/home/jasongao/Study/CalibNeed",
   "outputs": {
@@ -17,8 +17,13 @@
     "online_output_only_trigger_defer": true,
     "forbidden_field_list_clear": true,
     "each_phase_has_audit_output": true,
-    "claim_map_distinguishes_allowed_forbidden": true
+    "claim_map_distinguishes_allowed_forbidden": true,
+    "no_delta_feature_in_mainline_scripts": true,
+    "no_candidate_cache_as_mainline_Tb": true,
+    "backend_on_T0_leakage_free": false,
+    "det_sensitivity_protocol_pass": false
   },
-  "next_phase": "Perturb",
-  "next_action": "生成 out/perturb/manifest.csv，记录每个 scene 的扰动等级、参数、seed、坐标系"
+  "current_verdict": "Perturb usable; Det/LabelGen/Obs outputs invalidated or inconclusive under v1.8.",
+  "next_phase": "Det smoke rerun",
+  "next_action": "用修正后的 T0_cam2lidar = Tref_cam2lidar @ delta_camera 重跑 Det smoke；随后修复 leakage-free backend-on-T0 LabelGen。"
 }
