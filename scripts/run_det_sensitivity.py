@@ -19,6 +19,7 @@ DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
 TRAIN_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_train.pkl"
 VAL_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_val.pkl"
 SMOKE_PRED = OUT_DIR / "smoke_pred.parquet"
+PAIRED_SENSITIVITY_PRED = OUT_DIR / "paired_sensitivity_pred.parquet"
 LIDAR_CONTROL_PRED = OUT_DIR / "lidar_control_pred.parquet"
 REF_PRED = OUT_DIR / "ref_pred.parquet"
 
@@ -42,7 +43,8 @@ def compute_per_sample_quality(
     results = []
     for _, row in pred_df.iterrows():
         token = row["sample_token"]
-        info = gt_infos.get(token)
+        gt_token = row.get("original_sample_token", token)
+        info = gt_infos.get(gt_token)
         if info is None:
             continue
         gt_boxes = np.asarray(info.get("gt_boxes", []), dtype=np.float64)
@@ -69,7 +71,7 @@ def compute_per_sample_quality(
 
         if n_gt == 0:
             results.append({
-                "sample_token": token, "level": row["level"],
+                "sample_token": token, "original_sample_token": gt_token, "level": row["level"],
                 "n_gt": 0, "n_pred": n_pred, "recall": 0.0,
                 "mean_score": float(np.mean(pred_scores)) if n_pred else 0.0,
             })
@@ -93,7 +95,7 @@ def compute_per_sample_quality(
         mean_score = float(np.mean(pred_scores)) if n_pred else 0.0
 
         results.append({
-            "sample_token": token, "level": row["level"],
+            "sample_token": token, "original_sample_token": gt_token, "level": row["level"],
             "n_gt": n_gt, "n_pred": n_pred,
             "matched": matched, "recall": recall, "mean_score": mean_score,
         })
@@ -102,7 +104,8 @@ def compute_per_sample_quality(
 
 
 def main() -> None:
-    pred_df = pd.read_parquet(SMOKE_PRED)
+    pred_source = PAIRED_SENSITIVITY_PRED if PAIRED_SENSITIVITY_PRED.exists() else SMOKE_PRED
+    pred_df = pd.read_parquet(pred_source)
     print(f"Loading GT infos...")
     gt_infos = load_gt_infos()
     print(f"Loaded {len(gt_infos)} GT infos")
@@ -145,20 +148,16 @@ def main() -> None:
         ref_df = pd.read_parquet(REF_PRED)
         ref_quality = compute_per_sample_quality(ref_df, gt_infos)
         rdf = pd.DataFrame(ref_quality)
-        ref_by_token = rdf.set_index("sample_token")
-        q_by_token = qdf.set_index("sample_token")
-        common_tokens = sorted(set(ref_by_token.index) & set(q_by_token.index))
-        nominal_tokens = [
-            t for t in common_tokens if str(q_by_token.loc[t, "level"]) == "nominal"
-        ]
-        severe_tokens = [
-            t for t in common_tokens if str(q_by_token.loc[t, "level"]) == "severe"
-        ]
+        ref_by_token = rdf.set_index("original_sample_token")
+        nominal_by_token = qdf[qdf["level"] == "nominal"].set_index("original_sample_token")
+        severe_by_token = qdf[qdf["level"] == "severe"].set_index("original_sample_token")
+        nominal_tokens = sorted(set(ref_by_token.index) & set(nominal_by_token.index))
+        severe_tokens = sorted(set(ref_by_token.index) & set(severe_by_token.index))
         if nominal_tokens and severe_tokens:
             ref_nominal = float(ref_by_token.loc[nominal_tokens, "recall"].mean())
-            t0_nominal = float(q_by_token.loc[nominal_tokens, "recall"].mean())
+            t0_nominal = float(nominal_by_token.loc[nominal_tokens, "recall"].mean())
             ref_severe = float(ref_by_token.loc[severe_tokens, "recall"].mean())
-            t0_severe = float(q_by_token.loc[severe_tokens, "recall"].mean())
+            t0_severe = float(severe_by_token.loc[severe_tokens, "recall"].mean())
             natural_delta = abs(ref_nominal - t0_nominal)
             severe_delta = ref_severe - t0_severe
             natural_variation_baseline = {
@@ -238,6 +237,8 @@ def main() -> None:
     report = {
         "schema_version": "calibneed.det_sensitivity.v1",
         "detector": "BEVFusion (OpenPCDet)",
+        "prediction_file": str(pred_source.relative_to(ROOT)),
+        "paired_design": pred_source == PAIRED_SENSITIVITY_PRED,
         "n_samples": len(qdf),
         "protocol_status": "not_passed",
         "monotonic_degradation": monotonic_degradation,
