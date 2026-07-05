@@ -28,7 +28,7 @@
 | LabelGen | `out/labelgen/label_audit.json`, `out/labelgen/label_audit.md` | distribution audit | v1.8 label distribution, level/reason/n_paired diagnostics |
 | LabelGen | `out/labelgen/label_rescue_report.json`, `out/labelgen/label_rescue_report.md` | rescue audit | 1500 + targeted harmful expansion did not pass distribution gate |
 | LabelGen | `out/labelgen/smoke_report.json` | superseded | legacy smoke report, not current evidence |
-| Obs | `out/obs/smoke_report.json` | label-distribution blocked signal | 1500-sample NoCalib benefit/risk weak signal, `gate_ready=false` |
+| Obs | `out/obs/smoke_report.json` | weak / not passed | 3000-sample NoCalib weak signal, `gate_ready=false` |
 | Obs | `out/obs/pipeline_1k_report.json` | archived proxy invalid | not mainline evidence |
 | Audit | `out/audit/protocol_execution_v1_8.json`, `out/audit/protocol_execution_v1_8.md` | current route audit | protocol-order status from Gov through Paper/Bank/D2 |
 
