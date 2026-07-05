@@ -21,9 +21,12 @@
 | Det | `out/det/paired_sensitivity_pred.parquet`, `out/det/paired_sensitivity_report.json` | usable paired audit | 125 base samples x 4 perturbation levels |
 | Det | `out/det/sensitivity_report.json` | passed | paired mean-score detector sensitivity |
 | Det | `out/det/t0_1500_pred.parquet`, `out/det/t0_1500_manifest.json` | usable expanded cache | 1500 current-T0 BEVFusion predictions for LabelGen expansion |
+| Det | `out/det/targeted_harmful_pred.parquet`, `out/det/targeted_harmful_manifest.json` | usable rescue cache | targeted harmful-evidence expansion detector cache |
+| Det | `out/det/t0_3000_pred.parquet`, `out/det/t0_3000_manifest.json` | combined rescue cache | 3000 combined detector cache for Obs |
 | LabelGen | `out/labelgen/full_report.json`, `out/labelgen/calib_results.jsonl` | backend T0 cache ready | leakage-free `Tb` generated from BEVCalib backend |
-| LabelGen | `out/labelgen/perbox_report.json`, `out/labelgen/perbox_labels.csv` | strict labels ready | `0=993, U=439, +=45, -=23`; harmful sparse for Gate |
+| LabelGen | `out/labelgen/perbox_report.json`, `out/labelgen/perbox_labels.csv` | strict labels ready | combined 3000: `0=2302, U=566, +=87, -=45`; `+/-` sparse for Gate |
 | LabelGen | `out/labelgen/label_audit.json`, `out/labelgen/label_audit.md` | distribution audit | v1.8 label distribution, level/reason/n_paired diagnostics |
+| LabelGen | `out/labelgen/label_rescue_report.json`, `out/labelgen/label_rescue_report.md` | rescue audit | 1500 + targeted harmful expansion did not pass distribution gate |
 | LabelGen | `out/labelgen/smoke_report.json` | superseded | legacy smoke report, not current evidence |
 | Obs | `out/obs/smoke_report.json` | label-distribution blocked signal | 1500-sample NoCalib benefit/risk weak signal, `gate_ready=false` |
 | Obs | `out/obs/pipeline_1k_report.json` | archived proxy invalid | not mainline evidence |
@@ -36,6 +39,6 @@
 
 ## Next Required Artifacts
 
-1. Increase harmful strict LabelGen evidence beyond `-=23/1500 = 1.53%` before Gate.
+1. Resolve strict LabelGen distribution after 3000 labels: `+=87/3000 = 2.90%`, `-=45/3000 = 1.50%`.
 2. Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit.
 3. Keep Gate / threshold selection / Eval blocked until Evid and Obs evidence are strong enough.

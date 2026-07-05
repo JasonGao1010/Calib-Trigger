@@ -1,0 +1,64 @@
+{
+  "schema_version": "calibneed.label_rescue.v1",
+  "protocol_version": "v1.8",
+  "verdict": "rescue_attempt_did_not_pass_distribution_gate",
+  "attempts": [
+    {
+      "path": "out/labelgen/combined_3000_perbox_labels.csv",
+      "n": 3000,
+      "counts": {
+        "0": 2302,
+        "U": 566,
+        "+": 87,
+        "-": 45
+      },
+      "rates": {
+        "0": 0.7673333333333333,
+        "U": 0.18866666666666668,
+        "+": 0.029,
+        "-": 0.015
+      },
+      "distribution_pass": false
+    },
+    {
+      "path": "out/labelgen/targeted_harmful_perbox_labels.csv",
+      "n": 1500,
+      "counts": {
+        "0": 1309,
+        "U": 127,
+        "+": 42,
+        "-": 22
+      },
+      "rates": {
+        "0": 0.8726666666666667,
+        "U": 0.08466666666666667,
+        "+": 0.028,
+        "-": 0.014666666666666666
+      },
+      "distribution_pass": false
+    },
+    {
+      "path": "out/labelgen/perbox_labels.csv",
+      "n": 3000,
+      "counts": {
+        "0": 2302,
+        "U": 566,
+        "+": 87,
+        "-": 45
+      },
+      "rates": {
+        "0": 0.7673333333333333,
+        "U": 0.18866666666666668,
+        "+": 0.029,
+        "-": 0.015
+      },
+      "distribution_pass": false
+    }
+  ],
+  "interpretation": "The targeted harmful expansion increased sample count and paired-GT quality, but harmful labels remain rare under the strict v1.8 per-box statistical rule.",
+  "next_options": [
+    "Continue evidence expansion with a different sampling strategy or backend/detector.",
+    "Run v1.8 Evid rescue diagnostics for backend instability and label noise.",
+    "If harmful remains rare after rescue, treat risk head as rare-risk setting rather than starting Gate."
+  ]
+}
