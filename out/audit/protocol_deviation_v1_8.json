@@ -18,11 +18,11 @@
   "not_passed": {
     "label_distribution": {
       "status": "not_ready",
-      "reason": "1500 strict labels have +=45/1500 = 3.00% but -=23/1500 = 1.53%, below the v1.8 3% harmful-label target."
+      "reason": "Combined 3000 strict labels have +=87/3000 = 2.90% and -=45/3000 = 1.50%, below the v1.8 3% target."
     },
     "obs_gate_readiness": {
       "status": "not_ready",
-      "reason": "Obs has weak benefit/risk signal, but Gate remains blocked by harmful-label sparsity."
+      "reason": "Obs is weak/not passed and Gate remains blocked by strict label distribution."
     },
     "risk_observability": {
       "status": "not_passed",
@@ -42,7 +42,7 @@
     "Obs now uses current-T0 calibration, projection geometry, and detector output features only."
   ],
   "next_required_steps": [
-    "Increase harmful strict LabelGen evidence so '-' labels are not sparse.",
+    "Run Evid rescue diagnostics for backend instability, label noise, and alternate detector/backend strategy.",
     "Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit.",
     "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until the above pass."
   ]

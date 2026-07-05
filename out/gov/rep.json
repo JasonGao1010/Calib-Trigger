@@ -26,7 +26,7 @@
     "det_sensitivity_protocol_pass": true,
     "gate_ready": false
   },
-  "current_verdict": "v1.8 chain is repaired through Det mean-score sensitivity and 1500-sample LabelGen, but harmful labels remain sparse and Gate is still blocked.",
+  "current_verdict": "v1.8 chain is repaired through Det mean-score sensitivity and 3000-label rescue, but strict +/- labels remain sparse and Gate is still blocked.",
   "next_phase": "Evidence expansion",
-  "next_action": "优先补 harmful strict LabelGen evidence，并补 full Evid-B feature registry / split / cost / temporal leak audit 后再判断是否进入 Gate。"
+  "next_action": "按 Evid rescue 检查 backend instability / label noise / alternate detector-backend strategy，并补 full Evid-B feature registry / split / cost / temporal leak audit 后再判断是否进入 Gate。"
 }

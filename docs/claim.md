@@ -32,4 +32,4 @@
 - 必须加边界：benefit 正例只有 11 个，test split 只有 4 个，不能支撑 Gate 训练或阈值选择。
 - 不能写：risk 已可控。当前 NoCalib risk 方向失败，linear AUC 0.2105 / AP 0.0179。
 - 可以写：按 v1.8 的 mean detection score 判据，paired BEVFusion detector sensitivity 已通过；recall 不严格单调，只能作为 audit 边界。
-- 可以写：1500-sample Obs 中 NoCalib benefit/risk 有弱可观测信号，但 Gate 仍被 harmful label 稀疏阻断。
+- 可以写：3000-label rescue 显示严格 per-box 标签下 `+/-` 仍稀疏，NoCalib signal 不足以放行 Gate。
