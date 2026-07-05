@@ -10,7 +10,6 @@ Outputs:
 
 from __future__ import annotations
 
-import copy
 import csv
 import json
 import os
@@ -22,6 +21,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import torch
+
+from calibneed_geometry import patch_cam_front_with_t0, sha256_file
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "det"
@@ -42,23 +43,6 @@ SMOKE_N = 500
 SMOKE_INFO_NAME = "calibneed_det_smoke.pkl"
 
 
-def matrix(value: Any) -> np.ndarray:
-    mat = np.asarray(value, dtype=np.float64)
-    if mat.shape != (4, 4):
-        raise ValueError(f"expected 4x4 extrinsic, got {mat.shape}")
-    return mat
-
-
-def lidar_to_camera_from_sensor2lidar(sensor2lidar_rotation: np.ndarray, sensor2lidar_translation: np.ndarray) -> np.ndarray:
-    """Convert sensor2lidar (camera→LiDAR) to lidar2camera (LiDAR→camera)."""
-    r = np.linalg.inv(sensor2lidar_rotation)
-    t = sensor2lidar_translation @ r.T
-    rt = np.eye(4, dtype=np.float64)
-    rt[:3, :3] = r.T
-    rt[3, :3] = -t
-    return rt.T
-
-
 def apply_perturbation(
     info: dict[str, Any],
     delta_deg: tuple[float, float, float],
@@ -69,44 +53,7 @@ def apply_perturbation(
     Per v1.8 protocol: T_i^0 = T_i^ref · δ_i (right-multiply).
     δ is defined in camera coordinate frame.
     """
-    cam = info["cams"]["CAM_FRONT"]
-    s2l_r = np.asarray(cam["sensor2lidar_rotation"], dtype=np.float64)
-    s2l_t = np.asarray(cam["sensor2lidar_translation"], dtype=np.float64)
-
-    # Build T_ref: camera → LiDAR
-    l2c = lidar_to_camera_from_sensor2lidar(s2l_r, s2l_t)
-    T_ref = l2c  # lidar → camera convention in OpenPCDet
-
-    # Build δ in camera frame (right-multiply)
-    rx, ry, rz = [np.deg2rad(d) for d in delta_deg]
-    tx, ty, tz = [d / 100.0 for d in delta_cm]  # cm → m
-
-    # Rotation matrices around x, y, z (camera frame)
-    cx, sx = np.cos(rx), np.sin(rx)
-    Rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]], dtype=np.float64)
-
-    cy, sy = np.cos(ry), np.sin(ry)
-    Ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]], dtype=np.float64)
-
-    cz, sz = np.cos(rz), np.sin(rz)
-    Rz = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]], dtype=np.float64)
-
-    R_delta = Rz @ Ry @ Rx
-    delta_mat = np.eye(4, dtype=np.float64)
-    delta_mat[:3, :3] = R_delta
-    delta_mat[:3, 3] = [tx, ty, tz]
-
-    # T0 = Tref · δ (right-multiply)
-    T0 = T_ref @ delta_mat
-
-    # Convert back to sensor2lidar for info patching
-    new_rotation = np.linalg.inv(T0[:3, :3])
-    new_translation = (-T0[3, :3].reshape(1, 3) @ np.linalg.inv(T0[:3, :3].T)).reshape(3)
-
-    patched = copy.deepcopy(info)
-    patched["cams"]["CAM_FRONT"]["sensor2lidar_rotation"] = new_rotation.astype(np.float64)
-    patched["cams"]["CAM_FRONT"]["sensor2lidar_translation"] = new_translation.astype(np.float64)
-    return patched
+    return patch_cam_front_with_t0(info, delta_deg, delta_cm)
 
 
 def load_all_infos() -> dict[str, dict[str, Any]]:
@@ -189,12 +136,6 @@ def main() -> None:
             "sample_token": token,
             "scene_id": scene_id,
             "level": row["level"],
-            "roll_deg": row["roll_deg"],
-            "pitch_deg": row["pitch_deg"],
-            "yaw_deg": row["yaw_deg"],
-            "tx_cm": row["tx_cm"],
-            "ty_cm": row["ty_cm"],
-            "tz_cm": row["tz_cm"],
         })
         seen_scenes[scene_id] = seen_scenes.get(scene_id, 0) + 1
         if len(smoke_infos) >= SMOKE_N:
@@ -272,12 +213,6 @@ def main() -> None:
             "boxes_lidar": boxes.tolist() if len(boxes) else [],
             "scores": scores.tolist() if len(scores) else [],
             "class_names": names.tolist() if len(names) else [],
-            "roll_deg": row["roll_deg"],
-            "pitch_deg": row["pitch_deg"],
-            "yaw_deg": row["yaw_deg"],
-            "tx_cm": row["tx_cm"],
-            "ty_cm": row["ty_cm"],
-            "tz_cm": row["tz_cm"],
         })
 
     df = pd.DataFrame(records)
@@ -286,13 +221,29 @@ def main() -> None:
     manifest_out = {
         "schema_version": "calibneed.det_smoke.v1",
         "detector": "BEVFusion (OpenPCDet)",
-        "checkpoint_sha256": str(CKPT),
+        "checkpoint_path": str(CKPT),
+        "checkpoint_sha256": sha256_file(CKPT) if CKPT.exists() else None,
         "n_samples": len(records),
         "current_t0": True,
+        "t0_composition": "T0_cam2lidar = Tref_cam2lidar @ delta_camera",
         "pre": True,
         "gtfree": True,
         "post": False,
         "has_metric": False,
+        "leakage_audit": {
+            "contains_delta_truth_columns": False,
+            "forbidden_online_fields": [
+                "T_ref",
+                "delta",
+                "roll_deg",
+                "pitch_deg",
+                "yaw_deg",
+                "tx_cm",
+                "ty_cm",
+                "tz_cm"
+            ]
+        },
+        "sampling_note": "Smoke rows are capped by selected scene and availability; this is not a strict split/level-balanced sample.",
         "sample_tokens": [r["sample_token"] for r in smoke_rows],
     }
     (OUT_DIR / "smoke_manifest.json").write_text(
