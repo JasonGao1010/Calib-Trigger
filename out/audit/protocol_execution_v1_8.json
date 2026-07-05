@@ -11,7 +11,6 @@
       "out/labelgen/label_audit.json"
     ],
     "blockers": [
-      "beneficial rate 3.00% is below 3%",
       "harmful rate 1.53% is below 3%"
     ]
   },
@@ -73,7 +72,6 @@
         "out/labelgen/label_audit.json"
       ],
       "blockers": [
-        "beneficial rate 3.00% is below 3%",
         "harmful rate 1.53% is below 3%"
       ]
     },
@@ -89,11 +87,13 @@
     },
     {
       "stage": "3 Obs",
-      "verdict": "passed",
+      "verdict": "label_distribution_blocked_signal",
       "evidence": [
         "out/obs/smoke_report.json"
       ],
-      "blockers": []
+      "blockers": [
+        "harmful rate 1.53% is below 3%"
+      ]
     },
     {
       "stage": "4 Base",
@@ -161,6 +161,6 @@
       "+": 45,
       "-": 23
     },
-    "gate_ready": true
+    "gate_ready": false
   }
 }

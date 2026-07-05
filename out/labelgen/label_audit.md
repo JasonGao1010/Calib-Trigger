@@ -4,7 +4,7 @@
 - label counts: {'0': 993, 'U': 439, '+': 45, '-': 23}
 - label rates: {'0': 0.662, 'U': 0.2927, '+': 0.03, '-': 0.0153}
 - distribution pass: False
-- blockers: ['beneficial rate 3.00% is below 3%', 'harmful rate 1.53% is below 3%']
+- blockers: ['harmful rate 1.53% is below 3%']
 
 ## By Level
 

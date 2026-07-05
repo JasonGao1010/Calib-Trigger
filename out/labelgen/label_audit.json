@@ -17,7 +17,6 @@
   "distribution_pass": false,
   "distribution_requirement": "beneficial and harmful labels each >= 3% before Obs/Gate",
   "blockers": [
-    "beneficial rate 3.00% is below 3%",
     "harmful rate 1.53% is below 3%"
   ],
   "by_level": {

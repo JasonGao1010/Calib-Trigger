@@ -30,6 +30,7 @@ VAL_INFO = NUSCENES / "nuscenes_infos_10sweeps_val.pkl"
 LABEL_FILE = Path(os.environ.get("CALIBNEED_LABEL_FILE", str(ROOT / "out" / "labelgen" / "perbox_labels.csv")))
 SMOKE_PRED = Path(os.environ.get("CALIBNEED_DET_PRED", str(ROOT / "out" / "det" / "smoke_pred.parquet")))
 SMOKE_INFO = NUSCENES / "calibneed_det_smoke.pkl"
+LABEL_AUDIT = ROOT / "out" / "labelgen" / "label_audit.json"
 
 
 def load_infos() -> dict[str, dict[str, Any]]:
@@ -325,26 +326,36 @@ def main() -> None:
     nonlinear_warn = nocalib_benefit_xt.get("auc") is not None and nocalib_benefit_xt.get("auc") > 0.55
     protocol_pass = bool(linear_pass and nocalib_benefit_linear.get("ap", 0) > 0.05)
     benefit_sparse = int(label_counts.get("+", 0)) < 30 or int(nocalib_benefit_linear.get("n_test_pos", 0)) < 10
+    label_audit = {}
+    if LABEL_AUDIT.exists():
+        label_audit = json.loads(LABEL_AUDIT.read_text(encoding="utf-8"))
+    label_distribution_pass = bool(label_audit.get("distribution_pass", False))
     if protocol_pass and benefit_sparse:
         protocol_status = "sparse_benefit_signal"
+    elif protocol_pass and not label_distribution_pass:
+        protocol_status = "label_distribution_blocked_signal"
     elif protocol_pass:
         protocol_status = "passed"
     elif nonlinear_warn:
         protocol_status = "nonlinear_partial_signal"
     else:
         protocol_status = "signal_weak_not_passed"
+    blockers = []
+    if benefit_sparse:
+        blockers.append("Benefit positives are sparse, so this is not enough for Gate training or threshold selection.")
+    if not label_distribution_pass:
+        blockers.extend(label_audit.get("blockers", ["Label distribution audit has not passed."]))
     report = {
         "schema_version": "calibneed.obs_smoke.v2",
         "protocol_status": protocol_status,
         "v1_8_compliant": True,
         "smoke_threshold_pass": protocol_pass,
-        "gate_ready": bool(protocol_pass and not benefit_sparse),
-        "blockers": [
-            "Benefit positives are sparse, so this is not enough for Gate training or threshold selection."
-        ] if benefit_sparse else [],
+        "gate_ready": bool(protocol_pass and not benefit_sparse and label_distribution_pass),
+        "blockers": blockers,
         "n_samples": int(len(fdf)),
         "label_file": str(LABEL_FILE),
         "det_prediction_file": str(SMOKE_PRED),
+        "label_distribution_pass": label_distribution_pass,
         "label_distribution": label_counts,
         "split": {
             "type": "scene_disjoint",

@@ -1,13 +1,16 @@
 {
   "schema_version": "calibneed.obs_smoke.v2",
-  "protocol_status": "passed",
+  "protocol_status": "label_distribution_blocked_signal",
   "v1_8_compliant": true,
   "smoke_threshold_pass": true,
-  "gate_ready": true,
-  "blockers": [],
+  "gate_ready": false,
+  "blockers": [
+    "harmful rate 1.53% is below 3%"
+  ],
   "n_samples": 1500,
   "label_file": "/home/jasongao/Study/CalibNeed/out/labelgen/perbox_labels.csv",
   "det_prediction_file": "out/det/t0_1500_pred.parquet",
+  "label_distribution_pass": false,
   "label_distribution": {
     "0": 993,
     "U": 439,

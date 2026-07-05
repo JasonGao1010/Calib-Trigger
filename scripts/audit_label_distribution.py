@@ -33,7 +33,14 @@ def main() -> None:
     label_rates = {k: (v / n if n else 0.0) for k, v in label_counts.items()}
     plus_rate = label_rates.get("+", 0.0)
     minus_rate = label_rates.get("-", 0.0)
-    distribution_pass = plus_rate >= 0.03 and minus_rate >= 0.03
+    threshold = 0.03
+    eps = 1e-12
+    distribution_pass = plus_rate + eps >= threshold and minus_rate + eps >= threshold
+    blockers = []
+    if plus_rate + eps < threshold:
+        blockers.append(f"beneficial rate {plus_rate:.2%} is below 3%")
+    if minus_rate + eps < threshold:
+        blockers.append(f"harmful rate {minus_rate:.2%} is below 3%")
 
     n_paired_summary: dict[str, Any] = {}
     if "n_paired" in df:
@@ -56,12 +63,7 @@ def main() -> None:
         "label_rates": label_rates,
         "distribution_pass": distribution_pass,
         "distribution_requirement": "beneficial and harmful labels each >= 3% before Obs/Gate",
-        "blockers": []
-        if distribution_pass
-        else [
-            f"beneficial rate {plus_rate:.2%} is below 3%",
-            f"harmful rate {minus_rate:.2%} is below 3%",
-        ],
+        "blockers": blockers,
         "by_level": nested_counts(df, "level", "label") if {"level", "label"} <= set(df.columns) else {},
         "by_reason": nested_counts(df, "reason", "label") if {"reason", "label"} <= set(df.columns) else {},
         "n_paired": n_paired_summary,
