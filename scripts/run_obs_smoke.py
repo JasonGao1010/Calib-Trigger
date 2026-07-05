@@ -309,10 +309,24 @@ def main() -> None:
     linear_pass = nocalib_benefit_linear.get("auc") is not None and nocalib_benefit_linear.get("auc") > 0.55
     nonlinear_warn = nocalib_benefit_xt.get("auc") is not None and nocalib_benefit_xt.get("auc") > 0.55
     protocol_pass = bool(linear_pass and nocalib_benefit_linear.get("ap", 0) > 0.05)
+    benefit_sparse = int(label_counts.get("+", 0)) < 30 or int(nocalib_benefit_linear.get("n_test_pos", 0)) < 10
+    if protocol_pass and benefit_sparse:
+        protocol_status = "sparse_benefit_signal"
+    elif protocol_pass:
+        protocol_status = "passed"
+    elif nonlinear_warn:
+        protocol_status = "nonlinear_partial_signal"
+    else:
+        protocol_status = "signal_weak_not_passed"
     report = {
         "schema_version": "calibneed.obs_smoke.v2",
-        "protocol_status": "passed" if protocol_pass else ("nonlinear_partial_signal" if nonlinear_warn else "signal_weak_not_passed"),
+        "protocol_status": protocol_status,
         "v1_8_compliant": True,
+        "smoke_threshold_pass": protocol_pass,
+        "gate_ready": bool(protocol_pass and not benefit_sparse),
+        "blockers": [
+            "Benefit positives are sparse, so this is not enough for Gate training or threshold selection."
+        ] if benefit_sparse else [],
         "n_samples": int(len(fdf)),
         "label_distribution": label_counts,
         "split": {
@@ -331,7 +345,15 @@ def main() -> None:
             "uses_post_calibration_output": False,
             "uses_Tb_or_label_features": False,
         },
-        "verdict": "NoCalib benefit signal is above smoke threshold." if protocol_pass else "NoCalib benefit signal is not yet stable enough for a main claim.",
+        "verdict": (
+            "NoCalib benefit signal is above the smoke threshold, but positives are sparse."
+            if protocol_pass and benefit_sparse
+            else (
+                "NoCalib benefit signal is above smoke threshold."
+                if protocol_pass
+                else "NoCalib benefit signal is not yet stable enough for a main claim."
+            )
+        ),
     }
     (OUT_DIR / "smoke_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

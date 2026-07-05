@@ -1,7 +1,12 @@
 {
   "schema_version": "calibneed.obs_smoke.v2",
-  "protocol_status": "passed",
+  "protocol_status": "sparse_benefit_signal",
   "v1_8_compliant": true,
+  "smoke_threshold_pass": true,
+  "gate_ready": false,
+  "blockers": [
+    "Benefit positives are sparse, so this is not enough for Gate training or threshold selection."
+  ],
   "n_samples": 500,
   "label_distribution": {
     "0": 389,
@@ -320,5 +325,5 @@
     "uses_post_calibration_output": false,
     "uses_Tb_or_label_features": false
   },
-  "verdict": "NoCalib benefit signal is above smoke threshold."
+  "verdict": "NoCalib benefit signal is above the smoke threshold, but positives are sparse."
 }
