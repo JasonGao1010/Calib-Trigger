@@ -36,6 +36,26 @@ DEVICE = "cuda"
 # Set up paths before any BEVCalib imports
 sys.path.insert(0, str(BEVCALIB_ROOT))
 sys.path.insert(0, str(BEVCALIB_NUSCENES))
+
+# Create dummy SwinT backbone (pretrained weights unavailable offline)
+import transformers.utils.hub as hub
+from transformers import SwinConfig, SwinModel
+_swin_cfg = SwinConfig(image_size=224, patch_size=4, window_size=7, embed_dim=96, depths=[2,2,6,2], num_heads=[3,6,12,24])
+_dummy = SwinModel(_swin_cfg)
+_dummy.save_pretrained('/tmp/swin_tiny_local')
+_orig_cached = hub.cached_file
+_orig_cached_files = hub.cached_files
+def _patch(path_or_repo_id, filename, **kw):
+    if 'swin-tiny-patch4-window7-224' in str(path_or_repo_id):
+        return str(f'/tmp/swin_tiny_local/{filename}')
+    return _orig_cached(path_or_repo_id, filename, **kw)
+hub.cached_file = _patch
+def _patch_files(path_or_repo_id, filenames, **kw):
+    if 'swin-tiny-patch4-window7-224' in str(path_or_repo_id):
+        return [str(f'/tmp/swin_tiny_local/{f}') for f in filenames]
+    return _orig_cached_files(path_or_repo_id, filenames, **kw)
+hub.cached_files = _patch_files
+
 from nuscenes_dataset import NuscenesDataset
 from nuscenes.nuscenes import NuScenes
 from core.bev_calib import BEVCalib
