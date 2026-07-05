@@ -1,0 +1,12 @@
+{
+  "schema_version": "calibneed.lidar_control_smoke.v1",
+  "detector": "TransFusion-LiDAR (OpenPCDet)",
+  "checkpoint_path": "/home/jasongao/Data/CalibGuard/checkpoints/openpcdet_transfusion/transfusion_lidar.pth",
+  "checkpoint_sha256": "70422866baf5847a641ccd4b78fb1598faf503c80ca1fa871e8ea42d94826a2b",
+  "n_samples": 500,
+  "input_info": "/home/jasongao/Data/CalibGuard/nuscenes/calibneed_det_smoke.pkl",
+  "uses_camera": false,
+  "uses_camera_lidar_extrinsic": false,
+  "control_purpose": "LiDAR-only detector control for v1.8 detector sensitivity substage A",
+  "output": "out/det/lidar_control_pred.parquet"
+}
