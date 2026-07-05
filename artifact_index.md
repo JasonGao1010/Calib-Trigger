@@ -18,7 +18,8 @@
 | Det | `out/det/smoke_pred.parquet` | invalidated | rerun after T0 fix before evidence use |
 | Det | `out/det/sensitivity_report.json` | not passed | diagnostic only |
 | LabelGen | `out/labelgen/full_report.json` | blocked | BEVCalib gt_T leakage audit blocker |
-| LabelGen | `out/labelgen/smoke_report.json`, `out/labelgen/perbox_report.json` | invalidated | diagnostic only |
+| LabelGen | `out/labelgen/smoke_report.json` | invalidated | diagnostic only |
+| LabelGen | `out/labelgen/perbox_report.json` | blocked | strict matching and leakage-free Tb missing |
 | Obs | `out/obs/smoke_report.json` | inconclusive | not Obs evidence |
 | Obs | `out/obs/pipeline_1k_report.json` | archived proxy invalid | not mainline evidence |
 

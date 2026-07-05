@@ -142,6 +142,7 @@ def main() -> None:
         "schema_version": "calibneed.det_sensitivity.v1",
         "detector": "BEVFusion (OpenPCDet)",
         "n_samples": len(qdf),
+        "protocol_status": "not_passed",
         "monotonic_degradation": monotonic_degradation,
         "nominal_to_severe_recall_degradation": round(degradation, 6),
         "level_stats": level_stats,
