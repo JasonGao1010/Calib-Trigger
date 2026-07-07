@@ -45,3 +45,5 @@
 - 必须加边界：不能把这些 slice 写成已解决采样方案，只能作为下一轮 diagnostic sampling 的线索。
 - 可以写：strict enrichment rescue v3 已完成 800 个 diagnostic Det/LabelGen/per-box 标签，结果为 `0=722, U=36, +=36, -=6`；它支持 beneficial 富集信号。
 - 必须加边界：v3 harmful 只有 `6/800 = 0.75%`；诊断性合并主 3000 + v3 后 harmful 仍只有 `51/3800 = 1.34%`。主标签表不改，不能写成 distribution blocker 已缓解、采样方案成功或 Gate 可启动。
+- 可以写：v3 arm autopsy 显示现有 context arm 没有解决 harmful scarcity，后续需要转向 harmful-specific backend semantics、label noise 或替代 detector/backend 诊断。
+- 必须加边界：arm autopsy 是离线标签归因，不能作为在线 trigger 特征或阈值选择依据。
