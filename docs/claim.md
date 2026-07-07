@@ -67,6 +67,8 @@
 - 必须加边界：bundle 只是离线交付材料，不能当作 reviewer 结果、机制确认、标签修复或 Gate-ready 证据。
 - 可以写：external reviewer bundle archive 已物化，单文件归档只包含 reviewer-facing 白名单材料、bundle manifest、README 和 40 张 panel assets。
 - 必须加边界：archive 只是便于发送和复核内容完整性的交付形式，不能当作 reviewer 已完成、机制确认、标签修复或 Gate-ready 证据。
+- 可以写：returned-review intake precheck 已物化，用于在 merge 前检查外部 reviewer 返回的两张 CSV 是否来自当前 handoff、是否只改了允许字段、枚举和值是否完整。
+- 必须加边界：intake precheck 不生成 reviewed packet，不代表 reviewer 已返回，也不能确认机制、修复标签或释放 Gate。
 - 可以写：independent-review merge gate 已物化，当前因视觉盲审 `0/40`、机制判读 `0/131` 完成而拒收；该门也会拒收非法枚举、token 覆盖错误和非填写上下文列漂移。
 - 必须加边界：没有通过 merge gate 前，不能生成或使用 reviewed packet，也不能重跑确认审计得出机制结论。
 - 可以写：confirmation audit 已支持用 `--packet` 审计 reviewed packet；当前 reviewed packet 不存在，提前审计会返回 missing。
