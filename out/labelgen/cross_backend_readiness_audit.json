@@ -1,7 +1,7 @@
 {
   "schema_version": "calibneed.cross_backend_readiness.v1",
   "protocol_version": "v1.8",
-  "status": "blocked_missing_i2p_prediction",
+  "status": "ready",
   "split_ready": true,
   "expected_local_artifacts": [
     "out/i2p/calibneed_i2p_split_report.json",
@@ -13,7 +13,11 @@
   ],
   "local_existing": [
     "out/i2p/calibneed_i2p_split_report.json",
-    "out/i2p/calibneed_i2p_split_manifest.csv"
+    "out/i2p/calibneed_i2p_split_manifest.csv",
+    "out/labelgen/i2p_calib_results.jsonl",
+    "out/labelgen/i2p_calib_results_report.json",
+    "out/labelgen/i2p_perbox_labels.csv",
+    "out/labelgen/i2p_perbox_report.json"
   ],
   "external_i2p_assets_found": 40,
   "external_i2p_assets_sample": [
