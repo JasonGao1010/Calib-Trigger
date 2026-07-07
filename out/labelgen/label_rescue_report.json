@@ -53,11 +53,52 @@
         "-": 0.015
       },
       "distribution_pass": false
+    },
+    {
+      "path": "out/labelgen/harmful_rescue_v2_perbox_labels.csv",
+      "n": 1500,
+      "counts": {
+        "0": 1349,
+        "U": 63,
+        "+": 61,
+        "-": 27
+      },
+      "rates": {
+        "0": 0.8993333333333333,
+        "U": 0.042,
+        "+": 0.04066666666666666,
+        "-": 0.018
+      },
+      "distribution_pass": false
     }
   ],
-  "interpretation": "The targeted harmful expansion increased sample count and paired-GT quality, but harmful labels remain rare under the strict v1.8 per-box statistical rule.",
+  "diagnostic_combined_with_v2": {
+    "n": 4500,
+    "counts": {
+      "0": 3651,
+      "U": 629,
+      "+": 148,
+      "-": 72
+    },
+    "rates": {
+      "0": 0.8113333333333334,
+      "U": 0.13977777777777778,
+      "+": 0.03288888888888889,
+      "-": 0.016
+    },
+    "distribution_pass": false,
+    "path": "diagnostic_combined_unique",
+    "input_rows": 4500,
+    "deduplicated_rows": 4500,
+    "source_files": [
+      "out/labelgen/perbox_labels.csv",
+      "out/labelgen/harmful_rescue_v2_perbox_labels.csv"
+    ]
+  },
+  "interpretation": "The targeted harmful expansions increase sample count and reduce low-information labels, but harmful labels remain rare under the strict v1.8 per-box statistical rule.",
   "next_options": [
-    "Continue evidence expansion with a different sampling strategy or backend/detector.",
+    "Do not start Gate: the main BEVCalib label distribution and diagnostic combined table still fail harmful >= 3%.",
+    "Continue only with diagnostic rescue for backend instability, detector choice, or label-noise analysis.",
     "Run v1.8 Evid rescue diagnostics for backend instability and label noise.",
     "If harmful remains rare after rescue, treat risk head as rare-risk setting rather than starting Gate."
   ]
