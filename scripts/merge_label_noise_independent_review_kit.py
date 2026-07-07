@@ -34,6 +34,58 @@ VALID_MECHANISM = {
     "other_uncertain",
 }
 VALID_CONFIDENCE = {"low", "medium", "high"}
+REVIEW_COLUMNS = {
+    "independent_projection_plausible",
+    "independent_object_support_strength",
+    "independent_mechanism_label",
+    "independent_reviewer_confidence",
+    "independent_notes",
+}
+VISUAL_IMMUTABLE_COLUMNS = [
+    "case_id",
+    "sample_token",
+    "panel",
+    "level",
+    "det_n_boxes",
+    "det_score_mean",
+    "geo_in_image_ratio",
+    "geo_oob_ratio",
+    "cross_lidar_det_density",
+    "ctx_is_intersection",
+    "ctx_is_parking",
+]
+MECHANISM_IMMUTABLE_COLUMNS = [
+    "case_id",
+    "sample_token",
+    "scene_id",
+    "split",
+    "level",
+    "backend_relation",
+    "label_bev",
+    "label_i2p",
+    "reason_bev",
+    "reason_i2p",
+    "confidence_bev",
+    "confidence_i2p",
+    "n_paired_bev",
+    "n_paired_i2p",
+    "ate_effect_bev",
+    "ate_effect_i2p",
+    "iou_effect_bev",
+    "iou_effect_i2p",
+    "miss_delta_bev",
+    "miss_delta_i2p",
+    "instability_type",
+    "instability_note",
+    "panel",
+    "det_n_boxes",
+    "det_score_mean",
+    "geo_in_image_ratio",
+    "geo_oob_ratio",
+    "cross_lidar_det_density",
+    "ctx_is_intersection",
+    "ctx_is_parking",
+]
 
 
 def parse_args() -> argparse.Namespace:
@@ -86,6 +138,79 @@ def duplicate_count(df: pd.DataFrame, col: str) -> int:
     return int(df[col].duplicated().sum())
 
 
+def case_ids(n: int) -> list[str]:
+    return [f"lnm-{idx:04d}" for idx in range(1, n + 1)]
+
+
+def expected_review_templates(packet: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    packet = packet.sort_values(["backend_relation", "sample_token"]).reset_index(drop=True)
+    if "case_id" not in packet.columns:
+        packet = packet.copy()
+        packet.insert(0, "case_id", case_ids(len(packet)))
+
+    visual = packet[packet["panel"].notna()].copy().reset_index(drop=True)
+    mechanism = packet.copy()
+    for df in (visual, mechanism):
+        for col in REVIEW_COLUMNS:
+            if col not in df.columns:
+                df[col] = ""
+
+    for col in VISUAL_IMMUTABLE_COLUMNS:
+        if col not in visual.columns:
+            visual[col] = ""
+    for col in MECHANISM_IMMUTABLE_COLUMNS:
+        if col not in mechanism.columns:
+            mechanism[col] = ""
+    return visual, mechanism
+
+
+def immutable_drift(expected: pd.DataFrame, actual: pd.DataFrame, columns: list[str]) -> dict[str, Any]:
+    missing_columns = [col for col in columns if col not in actual.columns]
+    if "sample_token" not in actual.columns:
+        return {
+            "missing_columns": missing_columns or ["sample_token"],
+            "drift_rows": int(len(expected)),
+            "drift_columns": [],
+            "examples": [],
+        }
+
+    expected_by_token = expected.set_index("sample_token", drop=False)
+    actual_by_token = actual.set_index("sample_token", drop=False)
+    common_tokens = [token for token in expected_by_token.index if token in actual_by_token.index]
+
+    drift_rows = 0
+    drift_columns: set[str] = set()
+    examples: list[dict[str, Any]] = []
+    for token in common_tokens:
+        row_has_drift = False
+        for col in columns:
+            if col not in actual_by_token.columns or col not in expected_by_token.columns:
+                continue
+            expected_value = "" if pd.isna(expected_by_token.at[token, col]) else str(expected_by_token.at[token, col]).strip()
+            actual_value = "" if pd.isna(actual_by_token.at[token, col]) else str(actual_by_token.at[token, col]).strip()
+            if expected_value != actual_value:
+                row_has_drift = True
+                drift_columns.add(col)
+                if len(examples) < 5:
+                    examples.append(
+                        {
+                            "sample_token": str(token),
+                            "column": col,
+                            "expected": expected_value,
+                            "actual": actual_value,
+                        }
+                    )
+        if row_has_drift:
+            drift_rows += 1
+
+    return {
+        "missing_columns": missing_columns,
+        "drift_rows": drift_rows,
+        "drift_columns": sorted(drift_columns),
+        "examples": examples,
+    }
+
+
 def main() -> None:
     args = parse_args()
     packet_path = args.packet
@@ -105,6 +230,7 @@ def main() -> None:
     packet_tokens = set(packet["sample_token"].astype(str))
     visual_tokens = set(visual["sample_token"].astype(str))
     mechanism_tokens = set(mechanism["sample_token"].astype(str))
+    expected_visual, expected_mechanism = expected_review_templates(packet)
 
     visual_required = [
         "independent_projection_plausible",
@@ -130,6 +256,8 @@ def main() -> None:
     }
     invalid_count = sum(len(v) for v in invalid.values())
     visual_panel_tokens = set(packet.loc[packet["panel"].notna(), "sample_token"].astype(str))
+    visual_drift = immutable_drift(expected_visual, visual, VISUAL_IMMUTABLE_COLUMNS)
+    mechanism_drift = immutable_drift(expected_mechanism, mechanism, MECHANISM_IMMUTABLE_COLUMNS)
 
     integrity = {
         "packet_rows": int(len(packet)),
@@ -145,6 +273,8 @@ def main() -> None:
         "visual_complete_rows": int(visual_complete_mask.sum()),
         "mechanism_complete_rows": int(mechanism_complete_mask.sum()),
         "invalid_value_groups": invalid,
+        "visual_immutable_drift": visual_drift,
+        "mechanism_immutable_drift": mechanism_drift,
     }
 
     merge_ready = bool(
@@ -158,6 +288,10 @@ def main() -> None:
         and integrity["visual_complete_rows"] == len(visual)
         and integrity["mechanism_complete_rows"] == len(mechanism)
         and invalid_count == 0
+        and not visual_drift["missing_columns"]
+        and not mechanism_drift["missing_columns"]
+        and visual_drift["drift_rows"] == 0
+        and mechanism_drift["drift_rows"] == 0
     )
 
     if merge_ready:
@@ -240,6 +374,8 @@ def main() -> None:
         f"- visual complete rows: {integrity['visual_complete_rows']} / {integrity['visual_rows']}",
         f"- mechanism complete rows: {integrity['mechanism_complete_rows']} / {integrity['mechanism_rows']}",
         f"- invalid value groups: {invalid_count}",
+        f"- visual immutable drift rows: {visual_drift['drift_rows']}",
+        f"- mechanism immutable drift rows: {mechanism_drift['drift_rows']}",
         "",
         "Boundary: this merge gate is offline-only. It cannot change the main label table, train Gate, select thresholds, create online features, or release the Evid-A blocker.",
         "",
