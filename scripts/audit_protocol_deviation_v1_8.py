@@ -57,6 +57,7 @@ def main() -> None:
     next_axis = read_json("out/labelgen/next_axis_after_v5_audit.json")
     confirmation_packet = read_json("out/labelgen/label_noise_mechanism_confirmation_packet_audit.json")
     confirmation_audit = read_json("out/labelgen/label_noise_mechanism_confirmation_audit.json")
+    independent_review_kit = read_json("out/labelgen/independent_review_kit/review_kit_manifest.json")
 
     label_counts = labels.get("label_counts", {})
     n = int(labels.get("n", 0))
@@ -104,6 +105,7 @@ def main() -> None:
             "next_axis_after_v5": bool(next_axis),
             "label_noise_mechanism_confirmation_packet": bool(confirmation_packet),
             "label_noise_mechanism_confirmation_audit": bool(confirmation_audit),
+            "label_noise_independent_review_kit": bool(independent_review_kit),
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
         "passed": {
@@ -373,6 +375,16 @@ def main() -> None:
                     else "Independent confirmation audit is missing."
                 ),
             },
+            "label_noise_independent_review_kit": {
+                "status": independent_review_kit.get("status", "missing"),
+                "reason": (
+                    f"Review kit has visual first pass rows={independent_review_kit.get('review_design', {}).get('visual_first_pass_rows')} "
+                    f"and mechanism second pass rows={independent_review_kit.get('review_design', {}).get('mechanism_second_pass_rows')}; "
+                    "it is offline-only and cannot release Gate."
+                    if independent_review_kit
+                    else "Independent review kit is missing."
+                ),
+            },
             "risk_observability": {
                 "status": "weak_not_passed",
                 "reason": (
@@ -418,10 +430,11 @@ def main() -> None:
             "Next-axis audit after v5 is materialized and rules out repeating tight harmful-neighbor sampling or backend-union relabeling.",
             "Label-noise mechanism confirmation packet is materialized for offline independent confirmation only.",
             "Independent-confirmation audit is materialized and currently blocks mechanism confirmation because no independent rows are filled.",
+            "Two-pass independent review kit is materialized to reduce prior-hint bias before mechanism confirmation.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [
-            "Fill the label-noise mechanism confirmation packet through an actually independent review pass, then rerun the independent-confirmation audit.",
+            "Use the two-pass independent review kit: finish visual blinded pass, finish mechanism adjudication for all rows, merge independent fields, then rerun the confirmation audit.",
             "Do not keep repeating the same tight harmful-neighbor sampling: v5 found only 79 remaining candidates and harmful stayed below 3%.",
             "Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes.",
             "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass.",
