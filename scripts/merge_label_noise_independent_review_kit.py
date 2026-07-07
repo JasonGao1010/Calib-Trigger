@@ -188,8 +188,14 @@ def main() -> None:
             "can_rerun_confirmation_on_reviewed_packet": merge_ready,
             "can_start_gate": False,
             "can_claim_label_distribution_fixed": False,
+            "confirmation_command_after_merge": (
+                "python scripts/audit_label_noise_mechanism_confirmation.py "
+                "--packet out/labelgen/label_noise_mechanism_confirmation_packet_reviewed.csv "
+                "--out-json out/labelgen/label_noise_mechanism_confirmation_reviewed_audit.json "
+                "--out-md out/labelgen/label_noise_mechanism_confirmation_reviewed_audit.md"
+            ),
             "next_step": (
-                "Run the confirmation audit on the reviewed packet and keep it diagnostic-only."
+                "Run the reviewed-packet confirmation audit command and keep it diagnostic-only."
                 if merge_ready
                 else "Complete all visual and mechanism review fields with valid enum values before merging."
             ),
