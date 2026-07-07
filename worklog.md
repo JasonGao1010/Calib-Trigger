@@ -30,16 +30,17 @@
 13. Harmful scarcity backend-semantics audit 已物化：BEVCalib/I2P harmful 并集为 93，但同号稳定 harmful 只有 6，说明不能用 backend union 重标放行。
 14. Strict label enrichment feasibility audit 已物化：主 3000 里有 6 个 slice 点估计同时过 `+/- >=3%`，但稳健下界候选为 0，不能写成采样方案成功。
 15. Strict enrichment rescue v3 已跑完：800 个 diagnostic 样本完成 Det/LabelGen/per-box，分布为 `0=722, U=36, +=36, -=6`；beneficial 富集成立，但 harmful 只有 0.75%，不能写成采样成功或 Gate ready。
-16. Discordant decisive visual review packet 已物化：40 个代表样本已生成 CAM_FRONT + current-T0 LiDAR 投影面板，供人工复核边界样本；它不训练 trigger、不选阈值、不改主标签。
-17. Manual visual review findings 已补：高细节抽看的代表面板没有明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only。
-18. Manual annotation template 已补：40 个 visual review 样本都有结构化标注行，可逐例填写 projection plausibility、视觉场景条件、object support 和 reviewer confidence。
-19. Initial visual annotation review 已补：40 行均已填写；粗看投影均合理，弱 object support 为 25/40，场景主要是空路面、停车/施工、弯道/路口，仍只支持 diagnostic-only 边界/场景脆弱解释。
-20. Visual/label-instability correlation audit 已补：40 行粗看 projection plausible 全为 yes，弱 object support 为 25/40，进一步支持弱目标/场景边界脆弱诊断。
-21. Alternate detector/backend preflight 已补：MV2D repo/checkpoint/config 存在，是唯一额外 camera-LiDAR detector 候选；TransFusion-LiDAR 只能做 control；CalibGuard 旧 MV2D smoke 未 ready，不能作为 CalibNeed v1.8 evidence。
-22. MV2D current-T0 tiny prepare 已补：8 个代表样本生成 MV2D info/config/COCO stub；输入 pkl 递归检查无 GT/label/delta/post 字段，COCO annotations 为空；还未跑 MV2D 推理。
-23. MV2D current-T0 tiny runtime probe 已尝试：`calibguard-mv2d` 依赖预检通过，但旧 torch-cu113 栈对 RTX 5080 有兼容警告；240 秒内没有生成 prediction，仍是 runtime diagnostic blocker。
-24. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
-25. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
+16. v3 arm autopsy 已补：weak-slice neighbor 的 harmful rate 最高也只有 1.54%，mild 为 2.40%，rain/night 为 2.29%；没有 arm 达到 3%，不应重复同类 context arm。
+17. Discordant decisive visual review packet 已物化：40 个代表样本已生成 CAM_FRONT + current-T0 LiDAR 投影面板，供人工复核边界样本；它不训练 trigger、不选阈值、不改主标签。
+18. Manual visual review findings 已补：高细节抽看的代表面板没有明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only。
+19. Manual annotation template 已补：40 个 visual review 样本都有结构化标注行，可逐例填写 projection plausibility、视觉场景条件、object support 和 reviewer confidence。
+20. Initial visual annotation review 已补：40 行均已填写；粗看投影均合理，弱 object support 为 25/40，场景主要是空路面、停车/施工、弯道/路口，仍只支持 diagnostic-only 边界/场景脆弱解释。
+21. Visual/label-instability correlation audit 已补：40 行粗看 projection plausible 全为 yes，弱 object support 为 25/40，进一步支持弱目标/场景边界脆弱诊断。
+22. Alternate detector/backend preflight 已补：MV2D repo/checkpoint/config 存在，是唯一额外 camera-LiDAR detector 候选；TransFusion-LiDAR 只能做 control；CalibGuard 旧 MV2D smoke 未 ready，不能作为 CalibNeed v1.8 evidence。
+23. MV2D current-T0 tiny prepare 已补：8 个代表样本生成 MV2D info/config/COCO stub；输入 pkl 递归检查无 GT/label/delta/post 字段，COCO annotations 为空；还未跑 MV2D 推理。
+24. MV2D current-T0 tiny runtime probe 已尝试：`calibguard-mv2d` 依赖预检通过，但旧 torch-cu113 栈对 RTX 5080 有兼容警告；240 秒内没有生成 prediction，仍是 runtime diagnostic blocker。
+25. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
+26. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
 
@@ -104,6 +105,8 @@
 v3 current-T0 info cache 曾继承 nuScenes info 的 `gt_boxes` / `gt_names` 等离线字段，已修复 `build_t0_info_cache_from_tokens.py`：输出 detector cache 前剥离 forbidden keys，并写入 `out/det/strict_enrichment_rescue_v3_T0_forbidden_key_audit.json`。重建后的 800-row cache `forbidden_key_pass=true`，残留 forbidden keys 为空。
 
 v3 结果审计为 `beneficial_enriched_harmful_blocked`：`out/labelgen/strict_enrichment_rescue_v3_perbox_labels.csv` 分布为 `0=722, U=36, +=36, -=6`，即 `+=4.50%`、`-=0.75%`。诊断性合并主 3000 + v3 后为 `0=3024, U=602, +=123, -=51`，beneficial 达到 3.24%，但 harmful 只有 1.34%。这说明 weak-slice/context 采样只改善 beneficial，不解决 harmful scarcity；主表不改，Gate 仍 blocked。
+
+已新增 `strict_enrichment_rescue_v3_arm_autopsy.json` / `.md`。按 arm 看，weak-slice neighbor 是 harmful rate 最高的 arm，但也只有 `4/260 = 1.54%`；intersection 为 0，parking 和 medium/severe 约 0.56%。按 level 看，mild 有 `3/125 = 2.40%`；按 rain/night 看为 `4/175 = 2.29%`。这些都没到 3%，所以下一轮不能重复同类 context arm，应转向 harmful-specific backend semantics、label noise、替代 detector/backend 或新的 risk-tail evidence。
 
 已新增 `discordant_decisive_visual_review/`。该目录包含 40 个 representative discordant decisive 样本的 CAM_FRONT + current-T0 LiDAR 投影面板和 contact sheet；状态是 diagnostic-only visual packet，只能用于人工复核，不进入在线 trigger 证据。
 
