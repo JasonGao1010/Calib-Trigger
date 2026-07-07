@@ -32,8 +32,9 @@
 15. Manual annotation template 已补：40 个 visual review 样本都有结构化标注行，可逐例填写 projection plausibility、视觉场景条件、object support 和 reviewer confidence。
 16. Initial visual annotation review 已补：40 行均已填写；粗看投影均合理，弱 object support 为 25/40，场景主要是空路面、停车/施工、弯道/路口，仍只支持 diagnostic-only 边界/场景脆弱解释。
 17. Alternate detector/backend preflight 已补：MV2D repo/checkpoint/config 存在，是唯一额外 camera-LiDAR detector 候选；TransFusion-LiDAR 只能做 control；CalibGuard 旧 MV2D smoke 未 ready，不能作为 CalibNeed v1.8 evidence。
-18. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
-19. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
+18. MV2D current-T0 tiny prepare 已补：8 个代表样本生成 MV2D info/config/COCO stub；输入 pkl 递归检查无 GT/label/delta/post 字段，COCO annotations 为空；还未跑 MV2D 推理。
+19. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
+20. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
 
@@ -98,6 +99,8 @@
 已新增 `manual_annotation_initial_review.csv` / `.json` / `.md`。初始结构化标注覆盖全部 40 行：粗看 current-T0 投影均合理，25 行 object support 为 weak，场景以 empty road、parked/construction、curve/intersection 为主。该结果只支持“边界/场景脆弱”诊断，仍需要独立人工确认或替代 detector/backend 诊断。
 
 已新增 `alternate_detector_backend_preflight.json` / `.md`。预检显示 BEVFusion 是当前主 detector，不是替代诊断；TransFusion-LiDAR 不使用 camera-LiDAR extrinsic，只能 control；MV2D 有 repo/checkpoint/config，但 CalibNeed v1.8 仍需 current-T0 package、runtime、parser 和 leakage audit，不能复用 CalibGuard 旧产物直接当 evidence。
+
+已新增 `out/det/mv2d_current_t0_tiny/`。该目录包含 8-row current-T0 MV2D prepare-only package：`mv2d_current_t0_tiny_infos.pkl`、COCO stub、config、case manifest 和 input contract audit。模型输入 pkl 已剥离 `gt_*`、label、delta truth、post-calibration outcome 等字段；case manifest 保留离线诊断列但不作为模型输入。下一步若继续，只能做 tiny runtime probe。
 
 ## 2026-07-07 backend-specific Obs diagnostic
 

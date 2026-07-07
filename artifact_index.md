@@ -23,6 +23,7 @@
 | Det | `out/det/t0_1500_pred.parquet`, `out/det/t0_1500_manifest.json` | usable expanded cache | 1500 current-T0 BEVFusion predictions for LabelGen expansion |
 | Det | `out/det/targeted_harmful_pred.parquet`, `out/det/targeted_harmful_manifest.json` | usable rescue cache | targeted harmful-evidence expansion detector cache |
 | Det | `out/det/t0_3000_pred.parquet`, `out/det/t0_3000_manifest.json` | combined rescue cache | 3000 combined detector cache for Obs |
+| Det | `out/det/mv2d_current_t0_tiny/report.json`, `out/det/mv2d_current_t0_tiny/input_contract_audit.csv` | prepare-only diagnostic | 8-row MV2D current-T0 package; no inference; forbidden-key audit passes |
 | LabelGen | `out/labelgen/full_report.json`, `out/labelgen/calib_results.jsonl` | backend T0 cache ready | leakage-free `Tb` generated from BEVCalib backend |
 | LabelGen | `out/labelgen/perbox_report.json`, `out/labelgen/perbox_labels.csv` | strict labels ready | combined 3000: `0=2302, U=566, +=87, -=45`; `+/-` sparse for Gate |
 | LabelGen | `out/labelgen/label_audit.json`, `out/labelgen/label_audit.md` | distribution audit | v1.8 label distribution, level/reason/n_paired diagnostics |
@@ -68,5 +69,5 @@
 
 1. Resolve strict LabelGen distribution after 3000 labels: BEVCalib needs `+3` more beneficial and `+45` more harmful labels to reach 3% on n=3000.
 2. Continue only with diagnostic rescue for backend instability, detector choice, or label-noise analysis; harmful rescue v2 still fails harmful >= 3%.
-3. Run MV2D current-T0 prepare-only preflight or independently confirm the visual annotations; current discordance is mostly strict-rule and scene-boundary fragility.
+3. If continuing detector diagnosis, run only a tiny MV2D runtime probe from the prepared current-T0 package; do not use it as Gate evidence.
 4. Keep Gate / threshold selection / Eval blocked until Evid-A label distribution and Obs evidence are strong enough.

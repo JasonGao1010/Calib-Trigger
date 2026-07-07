@@ -38,6 +38,7 @@ def main() -> None:
     visual_template = read_json("out/labelgen/discordant_decisive_visual_review/manual_annotation_template_report.json")
     visual_initial = read_json("out/labelgen/discordant_decisive_visual_review/manual_annotation_initial_review_report.json")
     alt_detector = read_json("out/audit/alternate_detector_backend_preflight.json")
+    mv2d_tiny = read_json("out/det/mv2d_current_t0_tiny/report.json")
     backend_obs = read_json("out/obs/backend_specific_obs_diagnostic.json")
 
     label_counts = labels.get("label_counts", {})
@@ -67,6 +68,7 @@ def main() -> None:
             "manual_visual_annotation_template": bool(visual_template),
             "manual_visual_initial_annotation": bool(visual_initial),
             "alternate_detector_backend_preflight": bool(alt_detector),
+            "mv2d_current_t0_tiny_prepare": bool(mv2d_tiny),
             "backend_specific_obs_diagnostic": bool(backend_obs),
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
@@ -164,6 +166,14 @@ def main() -> None:
                     else "Alternate detector/backend preflight is missing."
                 ),
             },
+            "mv2d_current_t0_tiny_prepare": {
+                "status": mv2d_tiny.get("status", "missing"),
+                "reason": (
+                    f"MV2D tiny current-T0 package has {mv2d_tiny.get('summary', {}).get('n_rows')} rows and forbidden-key pass={mv2d_tiny.get('summary', {}).get('package_forbidden_key_pass')}; no detector inference has been run."
+                    if mv2d_tiny
+                    else "MV2D current-T0 tiny prepare package is missing."
+                ),
+            },
             "backend_specific_obs": {
                 "status": backend_obs.get("status", "missing"),
                 "reason": (
@@ -201,6 +211,7 @@ def main() -> None:
             "Manual visual annotation template is materialized as offline review infrastructure.",
             "Initial manual visual annotation review is materialized as diagnostic-only scene-fragility evidence.",
             "Alternate detector/backend preflight is materialized; MV2D is candidate-only and not CalibNeed-ready evidence.",
+            "MV2D current-T0 tiny prepare-only package is materialized with forbidden-key audit pass and no inference.",
             "Backend-specific Obs diagnostic is materialized with dev summaries separated from test-audit-only metrics.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
