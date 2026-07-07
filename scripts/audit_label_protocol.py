@@ -170,6 +170,8 @@ def main() -> None:
     cross_backend = {}
     if CROSS_BACKEND_READINESS.exists():
         cross_backend = json.loads(CROSS_BACKEND_READINESS.read_text(encoding="utf-8"))
+    cross_backend_pass = bool(cross_backend.get("passes_consistency_gate"))
+    cross_backend_status = cross_backend.get("consistency_status") or cross_backend.get("status")
     base = counts_and_rates(df["label"])
     threshold = {}
     for p in [0.03, 0.05, 0.07]:
@@ -223,7 +225,11 @@ def main() -> None:
         "manual_review_candidates": str(review_path.relative_to(ROOT)),
         "blocking_items": [
             *([] if projection else ["projection anomaly check missing"]),
-            "cross-backend consistency missing",
+            *(
+                []
+                if cross_backend_pass
+                else [f"cross-backend consistency not passed: {cross_backend_status or 'missing'}"]
+            ),
         ],
     }
     (OUT / "label_protocol_audit.json").write_text(
@@ -237,6 +243,8 @@ def main() -> None:
         f"- p-threshold flip rates: { {k: round(v['flip_rate_vs_main'], 4) for k, v in threshold.items()} }",
         f"- effect-only flip rate: {effect_summary['flip_rate_vs_main']:.4f}",
         f"- temporal consistency: {temporal}",
+        f"- cross-backend status: {cross_backend_status or 'missing'}",
+        f"- cross-backend passes: {cross_backend_pass}",
         f"- blocking items: {report['blocking_items']}",
         "",
     ]

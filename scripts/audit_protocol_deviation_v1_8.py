@@ -29,6 +29,7 @@ def main() -> None:
     protocol = read_json("out/labelgen/label_protocol_audit.json")
     obs = read_json("out/obs/smoke_report.json")
     projection = read_json("out/labelgen/projection_anomaly_audit.json")
+    cross_backend = read_json("out/labelgen/cross_backend_readiness_audit.json")
 
     label_counts = labels.get("label_counts", {})
     n = int(labels.get("n", 0))
@@ -64,8 +65,12 @@ def main() -> None:
                 "reason": f"Combined {n} strict labels have +={plus}/{n} = {plus_rate:.2%} and -={minus}/{n} = {minus_rate:.2%}; v1.8 requires each to reach 3% before Gate.",
             },
             "label_protocol_audit": {
-                "status": "partial",
-                "reason": "p-threshold, effect-size-only, projection anomaly, temporal consistency, and manual review candidates are materialized; cross-backend consistency is still missing.",
+                "status": "passed" if cross_backend.get("passes_consistency_gate") else "partial",
+                "reason": (
+                    f"p-threshold, effect-size-only, projection anomaly, temporal consistency, manual review candidates, and cross-backend consistency are materialized; all-label Cohen kappa = {cross_backend.get('consistency', {}).get('all_label', {}).get('cohen_kappa')}."
+                    if cross_backend.get("passes_consistency_gate")
+                    else "p-threshold, effect-size-only, projection anomaly, temporal consistency, and manual review candidates are materialized; cross-backend consistency is not passed or still missing."
+                ),
             },
             "obs_gate_readiness": {
                 "status": "not_ready",
@@ -91,10 +96,10 @@ def main() -> None:
             "LabelGen uses a leakage-free backend-on-T0 path instead of BEVCalib forward's GT return path.",
             "Per-box labels use class + 3D IoU >= 0.3 + Hungarian matching, bidirectional Wilcoxon, and exact McNemar.",
             "Projection anomaly sanity audit is now materialized from current-T0 projection geometry.",
+            "I2PNet same-protocol labels are materialized and cross-backend Cohen kappa is machine-audited.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [
-            "Materialize cross-backend label consistency after I2P labels are available.",
             "Run Evid rescue diagnostics for backend instability, label noise, and alternate detector/backend strategy.",
             "Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit.",
             "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass.",
