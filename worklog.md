@@ -9,7 +9,7 @@
 | Det smoke | usable smoke | 已按 current-T0 重跑 500 samples，输出不含扰动真值列 |
 | Detector sensitivity | passed | LiDAR-only、reference baseline、paired sensitivity 均已补；mean score 严格单调退化 |
 | LabelGen backend | usable smoke | BEVCalib backend-on-T0 已生成两个 1500-sample leakage-free `Tb` batch，并合并为 3000 strict labels |
-| Per-box 标签 | usable sparse | combined 3000 strict labels：`0=2302, U=566, +=87, -=45`；`+/-` 均未达 3% |
+| Per-box 标签 | usable sparse | BEVCalib combined 3000 strict labels：`0=2302, U=566, +=87, -=45`；I2P 同协议 labels 已补；`+/-` 主分布仍未达 3% |
 | Obs | weak / not passed | 3000 NoCalib signal weak，label distribution blocker 未解除，不能放行 Gate |
 | Protocol audit | blocked at Evid-A label distribution | 已按 v1.8 顺序落盘每阶段状态，Base/Gate/Eval/Abl/Paper 不能合法启动 |
 
@@ -21,7 +21,7 @@
 4. Strict LabelGen 已扩到 3000，说明链路不再卡在工程层；真正的问题变成严格标签定义下 `+/-` 都稀疏。
 5. 3000 Obs 的 NoCalib benefit signal 变弱：linear AUC 0.5826 / AP 0.0498；risk linear AUC 0.5139 / AP 0.1058。
 6. 不能写 Gate ready：`+=87/3000 = 2.90%`、`-=45/3000 = 1.50%`，未达到 v1.8 的 3% 线。
-7. Label protocol audit 已补 p-threshold sensitivity、effect-only ablation、projection anomaly sanity check、时序一致性和人工抽查候选；仍缺 cross-backend consistency。
+7. Label protocol audit 已补 p-threshold sensitivity、effect-only ablation、projection anomaly sanity check、时序一致性、人工抽查候选和 cross-backend consistency。I2P 同协议 3000 labels 为 `0=2282, U=589, +=75, -=54`，all-label Cohen kappa 为 0.517，超过 v1.8 的 0.2 线。
 7. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
@@ -42,15 +42,19 @@
 
 ## 2026-07-07 protocol v1.8 drift repair
 
-已修复 docs/claim、gov audit 和 deviation audit 里残留的 500/1500 smoke 旧口径，统一到当前 3000-label rescue 事实：`0=2302, U=566, +=87, -=45`，Obs weak/not passed，Gate blocked。已新增 projection anomaly label sanity check；该审计已经物化，但不能解除 `+/-` distribution blocker。cross-backend consistency 仍需 I2P labels，不能伪造为通过。
+已修复 docs/claim、gov audit 和 deviation audit 里残留的 500/1500 smoke 旧口径，统一到当前 3000-label rescue 事实：`0=2302, U=566, +=87, -=45`，Obs weak/not passed，Gate blocked。已新增 projection anomaly label sanity check；该审计已经物化，但不能解除 `+/-` distribution blocker。cross-backend consistency 当时仍需 I2P labels，不能伪造为通过。
 
 ## 2026-07-07 cross-backend readiness audit
 
-已新增 `out/labelgen/cross_backend_readiness_audit.json` / `.md`。审计结论是 CalibNeed 本地没有 v1.8 同协议 I2P per-box labels；CalibGuard 里虽然有 I2PNet 历史资产，但 sample 语义、T0、detector 和 label schema 不等同，不能拿来补 CalibNeed 的 cross-backend consistency。
+已新增 `out/labelgen/cross_backend_readiness_audit.json` / `.md`。初始审计结论是 CalibNeed 本地没有 v1.8 同协议 I2P per-box labels；CalibGuard 里虽然有 I2PNet 历史资产，但 sample 语义、T0、detector 和 label schema 不等同，不能拿来补 CalibNeed 的 cross-backend consistency。随后已在 2026-07-07 生成 CalibNeed 同协议 I2P labels，并把该审计升级为 Cohen kappa 检查。
 
 ## 2026-07-07 I2P v1.8 split preflight
 
-已新增 `prepare_i2p_calibneed_split.py` 和 `parse_i2p_prediction_for_calibneed.py`。前者按 I2PNet loader 的内部 `Pr` 生成补偿 split，使 `init_extrinsic = T0`，不把 `T_ref`、delta truth 或标签放进后端输入；后者把 I2PNet `prediction.txt` 解析成 CalibNeed 需要的 `i2p_calib_results.jsonl`。这一步只打通严格执行入口，不等于 I2P labels 已经物化。
+已新增 `prepare_i2p_calibneed_split.py` 和 `parse_i2p_prediction_for_calibneed.py`。前者按 I2PNet loader 的内部 `Pr` 生成补偿 split，使 `init_extrinsic = T0`，不把 `T_ref`、delta truth 或标签放进后端输入；后者把 I2PNet `prediction.txt` 解析成 CalibNeed 需要的 `i2p_calib_results.jsonl`。随后已运行 I2PNet 并生成 I2P strict labels，分布为 `0=2282, U=589, +=75, -=54`。
+
+## 2026-07-07 I2P same-protocol labels and cross-backend audit
+
+已按 v1.8 路线运行 I2PNet：split 补偿使 I2PNet loader 看到的 `init_extrinsic` 等于 CalibNeed 的 `T0`，解析报告 `max_init_abs_error=1.754e-06`。随后用同一 `run_perbox_labels.py` 和同一个 `out/det/t0_3000_pred.parquet` 生成 I2P 3000 strict labels。cross-backend all-label Cohen kappa 为 0.517，超过 v1.8 的 0.2 线；但 decisive-union 子集 kappa 为 -0.341，说明 `+/-` 边界样本仍不稳定，只能作为风险边界。第一硬阻断仍是 BEVCalib 主标签分布：`+=2.90%`、`-=1.50%`。
 
 ## 2026-07-05 v1.8 顺序复核
 
