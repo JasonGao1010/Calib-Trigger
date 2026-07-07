@@ -162,7 +162,7 @@
     },
     "label_noise_independent_review_kit": {
       "status": "review_kit_ready_awaiting_independent_review",
-      "reason": "Review kit has visual first pass rows=40 and mechanism second pass rows=131; it is offline-only and cannot release Gate."
+      "reason": "Review kit has visual first pass rows=40 and mechanism second pass rows=131; return contract forbids non-review column edits=True; it is offline-only and cannot release Gate."
     },
     "label_noise_independent_review_merge_gate": {
       "status": "merge_blocked_incomplete_or_invalid_review",
@@ -221,7 +221,7 @@
     "Next-axis audit after v5 is materialized and rules out repeating tight harmful-neighbor sampling or backend-union relabeling.",
     "Label-noise mechanism confirmation packet is materialized for offline independent confirmation only.",
     "Independent-confirmation audit is materialized and currently blocks mechanism confirmation because no independent rows are filled.",
-    "Two-pass independent review kit is materialized to reduce prior-hint bias before mechanism confirmation.",
+    "Two-pass independent review kit is materialized with a reviewer return contract that forbids non-review column edits.",
     "Independent-review merge gate is materialized and currently rejects the empty review kit, invalid enum values, and immutable context drift.",
     "Reviewed-packet confirmation precheck is materialized and currently reports the reviewed packet is missing.",
     "Label-noise review pipeline self-test is materialized and proves empty/invalid/tampered-context reviews cannot be merged.",
