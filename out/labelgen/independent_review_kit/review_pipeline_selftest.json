@@ -13,6 +13,7 @@
   "scenarios": {
     "empty_review_blocked": true,
     "invalid_review_blocked": true,
+    "tampered_context_blocked": true,
     "complete_review_can_merge": true,
     "complete_review_confirmation_is_diagnostic_only": true
   },

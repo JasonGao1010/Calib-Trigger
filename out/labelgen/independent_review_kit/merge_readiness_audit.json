@@ -41,6 +41,18 @@
       "mechanism.independent_object_support_strength": {},
       "mechanism.independent_mechanism_label": {},
       "mechanism.independent_reviewer_confidence": {}
+    },
+    "visual_immutable_drift": {
+      "missing_columns": [],
+      "drift_rows": 0,
+      "drift_columns": [],
+      "examples": []
+    },
+    "mechanism_immutable_drift": {
+      "missing_columns": [],
+      "drift_rows": 0,
+      "drift_columns": [],
+      "examples": []
     }
   },
   "decision": {
