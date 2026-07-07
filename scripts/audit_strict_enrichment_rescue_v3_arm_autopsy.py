@@ -11,7 +11,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 LABEL_DIR = ROOT / "out" / "labelgen"
-候选 = LABEL_DIR / "strict_enrichment_rescue_candidates_v3.csv"
+V3_CANDIDATES = LABEL_DIR / "strict_enrichment_rescue_candidates_v3.csv"
 LABELS = LABEL_DIR / "strict_enrichment_rescue_v3_perbox_labels.csv"
 OUT_JSON = LABEL_DIR / "strict_enrichment_rescue_v3_arm_autopsy.json"
 OUT_MD = LABEL_DIR / "strict_enrichment_rescue_v3_arm_autopsy.md"
@@ -37,7 +37,7 @@ def summarize(df: pd.DataFrame, col: str) -> list[dict[str, Any]]:
 
 
 def main() -> None:
-    candidates = pd.read_csv(候选)
+    candidates = pd.read_csv(V3_CANDIDATES)
     labels = pd.read_csv(LABELS)
     df = candidates.merge(
         labels,
