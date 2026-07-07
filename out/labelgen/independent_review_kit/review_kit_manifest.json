@@ -73,6 +73,6 @@
   "decision": {
     "can_start_gate": false,
     "can_claim_mechanism_confirmed": false,
-    "next_step": "Complete visual first pass where panels exist, then complete mechanism second pass for all 131 rows and merge independent fields back into the packet before rerunning the confirmation audit."
+    "next_step": "Complete visual first pass where panels exist, complete mechanism second pass for all 131 rows, run merge_label_noise_independent_review_kit.py, then run audit_label_noise_mechanism_confirmation.py with --packet out/labelgen/label_noise_mechanism_confirmation_packet_reviewed.csv."
   }
 }

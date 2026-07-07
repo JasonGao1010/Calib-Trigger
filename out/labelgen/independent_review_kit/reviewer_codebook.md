@@ -30,4 +30,4 @@ Allowed `independent_mechanism_label` values:
 - context_control_or_beneficial_anchor
 - other_uncertain
 
-Completion condition: every row in the original packet must have independent projection/object-support/mechanism/confidence fields filled with valid values before the confirmation audit can become ready.
+Completion condition: every row in the original packet must have independent projection/object-support/mechanism/confidence fields filled with valid values. Then run `python scripts/merge_label_noise_independent_review_kit.py`; only after it writes the reviewed packet should you run `python scripts/audit_label_noise_mechanism_confirmation.py --packet out/labelgen/label_noise_mechanism_confirmation_packet_reviewed.csv --out-json out/labelgen/label_noise_mechanism_confirmation_reviewed_audit.json --out-md out/labelgen/label_noise_mechanism_confirmation_reviewed_audit.md`.
