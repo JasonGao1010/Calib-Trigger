@@ -1,7 +1,8 @@
 # Cross-Backend Readiness Audit
 
-- status: blocked_missing_calibneed_i2p_labels
-- local existing: none
+- status: blocked_missing_i2p_prediction
+- split ready: True
+- local existing: ['out/i2p/calibneed_i2p_split_report.json', 'out/i2p/calibneed_i2p_split_manifest.csv']
 - external I2P assets found: 40
 - reuse decision: external CalibGuard I2P assets are not v1.8 CalibNeed labels.
-- next: Materialize CalibNeed v1.8 I2P backend Tb and per-box labels on the same sample set, then compute Cohen kappa against BEVCalib labels.
+- next: Run I2PNet with the CalibNeed T0-compensated split, parse i2p_calib_results.jsonl, then run the shared per-box label script to produce i2p_perbox_labels.csv and compute Cohen kappa.
