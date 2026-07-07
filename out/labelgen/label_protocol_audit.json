@@ -162,13 +162,20 @@
   "cross_backend_consistency": {
     "schema_version": "calibneed.cross_backend_readiness.v1",
     "protocol_version": "v1.8",
-    "status": "blocked_missing_calibneed_i2p_labels",
+    "status": "blocked_missing_i2p_prediction",
+    "split_ready": true,
     "expected_local_artifacts": [
+      "out/i2p/calibneed_i2p_split_report.json",
+      "out/i2p/calibneed_i2p_split_manifest.csv",
+      "out/labelgen/i2p_calib_results.jsonl",
+      "out/labelgen/i2p_calib_results_report.json",
       "out/labelgen/i2p_perbox_labels.csv",
-      "out/labelgen/i2p_labels.csv",
-      "out/labelgen/i2p_calib_results.jsonl"
+      "out/labelgen/i2p_perbox_report.json"
     ],
-    "local_existing": [],
+    "local_existing": [
+      "out/i2p/calibneed_i2p_split_report.json",
+      "out/i2p/calibneed_i2p_split_manifest.csv"
+    ],
     "external_i2p_assets_found": 40,
     "external_i2p_assets_sample": [
       "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep.jsonl",
@@ -213,7 +220,7 @@
       "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_3584_4095.log"
     ],
     "reuse_decision": "Do not reuse CalibGuard I2PNet stage outputs for CalibNeed v1.8 cross-backend consistency unless they are regenerated as sample-level labels with the same T0, detector, per-box matching, and label schema.",
-    "next_required_step": "Materialize CalibNeed v1.8 I2P backend Tb and per-box labels on the same sample set, then compute Cohen kappa against BEVCalib labels."
+    "next_required_step": "Run I2PNet with the CalibNeed T0-compensated split, parse i2p_calib_results.jsonl, then run the shared per-box label script to produce i2p_perbox_labels.csv and compute Cohen kappa."
   },
   "temporal_consistency": {
     "n_transitions": 2641,
