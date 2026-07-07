@@ -1,0 +1,41 @@
+feature,group,source,time_boundary,gt_free,executable,stratification_only,cost_layer,leakage_risk
+calib_t0_trans_norm,calib,current T0 extrinsic,current_sample_only,True,True,False,metadata,low
+calib_t0_rot_angle_rad,calib,current T0 extrinsic,current_sample_only,True,True,False,metadata,low
+calib_t0_det,calib,current T0 extrinsic,current_sample_only,True,True,False,metadata,low
+geo_point_count,geo,current T0 projection of current LiDAR points,current_sample_only,True,True,False,lightweight_evidence,low
+geo_front_ratio,geo,current T0 projection of current LiDAR points,current_sample_only,True,True,False,lightweight_evidence,low
+geo_in_image_ratio,geo,current T0 projection of current LiDAR points,current_sample_only,True,True,False,lightweight_evidence,low
+geo_oob_ratio,geo,current T0 projection of current LiDAR points,current_sample_only,True,True,False,lightweight_evidence,low
+geo_depth_mean,geo,current T0 projection of current LiDAR points,current_sample_only,True,True,False,lightweight_evidence,low
+geo_depth_std,geo,current T0 projection of current LiDAR points,current_sample_only,True,True,False,lightweight_evidence,low
+geo_depth_span,geo,current T0 projection of current LiDAR points,current_sample_only,True,True,False,lightweight_evidence,low
+det_n_boxes,det,current T0 detector output,current_sample_only,True,True,False,normal_perception_stack,low
+det_score_mean,det,current T0 detector output,current_sample_only,True,True,False,normal_perception_stack,low
+det_score_std,det,current T0 detector output,current_sample_only,True,True,False,normal_perception_stack,low
+det_score_top1,det,current T0 detector output,current_sample_only,True,True,False,normal_perception_stack,low
+det_low_score_ratio,det,current T0 detector output,current_sample_only,True,True,False,normal_perception_stack,low
+det_class_entropy,det,current T0 detector output,current_sample_only,True,True,False,normal_perception_stack,low
+det_box_xy_spread,det,current T0 detector output,current_sample_only,True,True,False,normal_perception_stack,low
+img_mean_luma,img,current CAM_FRONT image,current_sample_only,True,True,False,lightweight_evidence,low
+img_std_luma,img,current CAM_FRONT image,current_sample_only,True,True,False,lightweight_evidence,low
+img_edge_density,img,current CAM_FRONT image,current_sample_only,True,True,False,lightweight_evidence,low
+lidar_point_count,lidar,current LiDAR point cloud,current_sample_only,True,True,False,lightweight_evidence,low
+lidar_range_mean,lidar,current LiDAR point cloud,current_sample_only,True,True,False,lightweight_evidence,low
+lidar_range_std,lidar,current LiDAR point cloud,current_sample_only,True,True,False,lightweight_evidence,low
+ego_speed_past,ego,current and previous ego pose,current_or_past_only,True,True,False,metadata,low
+ego_yaw_rate_past,ego,current and previous ego pose,current_or_past_only,True,True,False,metadata,low
+ego_pose_z,ego,current and previous ego pose,current_or_past_only,True,True,False,metadata,low
+ctx_is_intersection,ctx,scene description metadata,current_sample_only,True,True,True,metadata,low
+ctx_is_parking,ctx,scene description metadata,current_sample_only,True,True,True,metadata,low
+ctx_is_rain_or_night,ctx,scene description metadata,current_sample_only,True,True,True,metadata,low
+cross_overlap_consistency_proxy,cross,GT-free cross-source feature composition,current_sample_only,True,True,False,lightweight_evidence,low
+cross_calib_param_projection_proxy,cross,GT-free cross-source feature composition,current_sample_only,True,True,False,lightweight_evidence,low
+cross_lidar_det_density,cross,GT-free cross-source feature composition,current_sample_only,True,True,False,lightweight_evidence,low
+tmp_geo_in_image_ratio_drift,tmp,past-only rolling online feature window,current_or_past_only,True,True,False,lightweight_evidence,low
+tmp_geo_in_image_ratio_trend,tmp,past-only rolling online feature window,current_or_past_only,True,True,False,lightweight_evidence,low
+tmp_geo_in_image_ratio_spike,tmp,past-only rolling online feature window,current_or_past_only,True,True,False,lightweight_evidence,low
+tmp_geo_in_image_ratio_window_std,tmp,past-only rolling online feature window,current_or_past_only,True,True,False,lightweight_evidence,low
+tmp_det_score_mean_drift,tmp,past-only rolling online feature window,current_or_past_only,True,True,False,lightweight_evidence,low
+tmp_det_score_mean_trend,tmp,past-only rolling online feature window,current_or_past_only,True,True,False,lightweight_evidence,low
+tmp_det_score_mean_spike,tmp,past-only rolling online feature window,current_or_past_only,True,True,False,lightweight_evidence,low
+tmp_det_score_mean_window_std,tmp,past-only rolling online feature window,current_or_past_only,True,True,False,lightweight_evidence,low
