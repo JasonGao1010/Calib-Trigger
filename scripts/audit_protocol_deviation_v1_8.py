@@ -37,6 +37,7 @@ def main() -> None:
     manual_visual = read_json("out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json")
     visual_template = read_json("out/labelgen/discordant_decisive_visual_review/manual_annotation_template_report.json")
     visual_initial = read_json("out/labelgen/discordant_decisive_visual_review/manual_annotation_initial_review_report.json")
+    alt_detector = read_json("out/audit/alternate_detector_backend_preflight.json")
     backend_obs = read_json("out/obs/backend_specific_obs_diagnostic.json")
 
     label_counts = labels.get("label_counts", {})
@@ -65,6 +66,7 @@ def main() -> None:
             "manual_visual_review_findings": bool(manual_visual),
             "manual_visual_annotation_template": bool(visual_template),
             "manual_visual_initial_annotation": bool(visual_initial),
+            "alternate_detector_backend_preflight": bool(alt_detector),
             "backend_specific_obs_diagnostic": bool(backend_obs),
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
@@ -154,6 +156,14 @@ def main() -> None:
                     else "Initial manual visual annotation review is missing."
                 ),
             },
+            "alternate_detector_backend_preflight": {
+                "status": alt_detector.get("status", "missing"),
+                "reason": (
+                    f"MV2D candidate status is {alt_detector.get('candidates', {}).get('mv2d', {}).get('status')}; TransFusion-LiDAR remains {alt_detector.get('candidates', {}).get('transfusion_lidar', {}).get('status')}."
+                    if alt_detector
+                    else "Alternate detector/backend preflight is missing."
+                ),
+            },
             "backend_specific_obs": {
                 "status": backend_obs.get("status", "missing"),
                 "reason": (
@@ -190,6 +200,7 @@ def main() -> None:
             "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
             "Manual visual annotation template is materialized as offline review infrastructure.",
             "Initial manual visual annotation review is materialized as diagnostic-only scene-fragility evidence.",
+            "Alternate detector/backend preflight is materialized; MV2D is candidate-only and not CalibNeed-ready evidence.",
             "Backend-specific Obs diagnostic is materialized with dev summaries separated from test-audit-only metrics.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],

@@ -53,6 +53,7 @@
 | LabelGen | `out/labelgen/manual_review_candidates.csv` | review packet | high-gain, high-loss, edge-significant, and mixed/weak label candidates |
 | LabelGen | `out/labelgen/label_rescue_report.json`, `out/labelgen/label_rescue_report.md` | rescue audit | 1500 + targeted harmful expansion did not pass distribution gate |
 | LabelGen | `out/labelgen/smoke_report.json` | superseded | legacy smoke report, not current evidence |
+| Audit | `out/audit/alternate_detector_backend_preflight.json`, `out/audit/alternate_detector_backend_preflight.md` | diagnostic preflight | MV2D is candidate detector diagnostic but not CalibNeed-ready; LiDAR-only remains control-only |
 | Obs | `out/obs/smoke_report.json` | weak / not passed | 3000-sample NoCalib weak signal, `gate_ready=false` |
 | Obs | `out/obs/backend_specific_obs_diagnostic.json`, `out/obs/backend_specific_obs_diagnostic.md` | diagnostic only | backend-specific observability from Evid-B features; dev summaries separated from test audit |
 | Obs | `out/obs/pipeline_1k_report.json` | archived proxy invalid | not mainline evidence |
@@ -67,5 +68,5 @@
 
 1. Resolve strict LabelGen distribution after 3000 labels: BEVCalib needs `+3` more beneficial and `+45` more harmful labels to reach 3% on n=3000.
 2. Continue only with diagnostic rescue for backend instability, detector choice, or label-noise analysis; harmful rescue v2 still fails harmful >= 3%.
-3. Independently confirm the initial visual annotations or run an alternate detector/backend diagnostic; current discordance is mostly strict-rule and scene-boundary fragility.
+3. Run MV2D current-T0 prepare-only preflight or independently confirm the visual annotations; current discordance is mostly strict-rule and scene-boundary fragility.
 4. Keep Gate / threshold selection / Eval blocked until Evid-A label distribution and Obs evidence are strong enough.
