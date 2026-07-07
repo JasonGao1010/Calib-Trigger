@@ -59,6 +59,7 @@ def main() -> None:
     confirmation_audit = read_json("out/labelgen/label_noise_mechanism_confirmation_audit.json")
     independent_review_kit = read_json("out/labelgen/independent_review_kit/review_kit_manifest.json")
     review_merge = read_json("out/labelgen/independent_review_kit/merge_readiness_audit.json")
+    reviewed_confirmation_precheck = read_json("out/labelgen/independent_review_kit/reviewed_confirmation_precheck.json")
 
     label_counts = labels.get("label_counts", {})
     n = int(labels.get("n", 0))
@@ -108,6 +109,7 @@ def main() -> None:
             "label_noise_mechanism_confirmation_audit": bool(confirmation_audit),
             "label_noise_independent_review_kit": bool(independent_review_kit),
             "label_noise_independent_review_merge_gate": bool(review_merge),
+            "label_noise_reviewed_confirmation_precheck": bool(reviewed_confirmation_precheck),
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
         "passed": {
@@ -400,6 +402,16 @@ def main() -> None:
                     else "Independent review merge gate is missing."
                 ),
             },
+            "label_noise_reviewed_confirmation_precheck": {
+                "status": reviewed_confirmation_precheck.get("status", "missing"),
+                "reason": (
+                    f"Reviewed-packet confirmation precheck status={reviewed_confirmation_precheck.get('status')}; "
+                    f"input={reviewed_confirmation_precheck.get('inputs', {}).get('packet')}; "
+                    "this is expected until merge gate writes the reviewed packet."
+                    if reviewed_confirmation_precheck
+                    else "Reviewed-packet confirmation precheck is missing."
+                ),
+            },
             "risk_observability": {
                 "status": "weak_not_passed",
                 "reason": (
@@ -447,6 +459,7 @@ def main() -> None:
             "Independent-confirmation audit is materialized and currently blocks mechanism confirmation because no independent rows are filled.",
             "Two-pass independent review kit is materialized to reduce prior-hint bias before mechanism confirmation.",
             "Independent-review merge gate is materialized and currently rejects the empty review kit.",
+            "Reviewed-packet confirmation precheck is materialized and currently reports the reviewed packet is missing.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [
