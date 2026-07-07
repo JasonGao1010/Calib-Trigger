@@ -36,6 +36,8 @@
 | LabelGen | `out/labelgen/harmful_rescue_v2_perbox_labels.csv`, `out/labelgen/harmful_rescue_v2_perbox_report.json` | diagnostic labels | rescue v2: `0=1349, U=63, +=61, -=27`; harmful still below 3% |
 | LabelGen | `out/labelgen/backend_instability_label_noise_audit.json`, `out/labelgen/backend_instability_label_noise_audit.md` | diagnostic audit | BEVCalib/I2P decisive labels are unstable; stable same-sign decisive `+14/-6` |
 | LabelGen | `out/labelgen/backend_instability_discordant_review.csv` | review packet | discordant decisive samples for manual label-noise/backend-instability review |
+| LabelGen | `out/labelgen/discordant_decisive_label_review.json`, `out/labelgen/discordant_decisive_label_review.md` | diagnostic audit | discordant decisive breakdown: 2-of-3 fragility dominates, opposite sign is rare |
+| LabelGen | `out/labelgen/discordant_decisive_label_review_classified.csv`, `out/labelgen/discordant_decisive_label_review_packet.csv` | review packet | classified discordant decisive rows and representative samples |
 | Evid-B | `out/evid/x.csv`, `out/evid/q.csv`, `out/evid/c.csv` | materialized label-blocked | GT-free feature matrix, quality table, and cost table for 3000 samples |
 | Evid-B | `out/evid/reg.csv`, `out/evid/leak.csv`, `out/evid/leak_temporal.csv` | materialized label-blocked | feature registry and leakage audits; no label/Tb/delta/post-calibration features |
 | Evid-B | `out/evid/split.csv`, `out/evid/rep.json`, `out/evid/audit.md` | materialized label-blocked | scene-disjoint split and machine audit; artifact gate passed but label distribution blocks Gate |
@@ -61,5 +63,5 @@
 
 1. Resolve strict LabelGen distribution after 3000 labels: BEVCalib needs `+3` more beneficial and `+45` more harmful labels to reach 3% on n=3000.
 2. Continue only with diagnostic rescue for backend instability, detector choice, or label-noise analysis; harmful rescue v2 still fails harmful >= 3%.
-3. Review backend-instability discordant decisive samples or test alternate detector/backend as diagnostic evidence; backend-specific Obs is only diagnostic.
+3. Manually inspect representative discordant decisive samples or test alternate detector/backend as diagnostic evidence; current discordance is mostly strict-rule fragility.
 4. Keep Gate / threshold selection / Eval blocked until Evid-A label distribution and Obs evidence are strong enough.
