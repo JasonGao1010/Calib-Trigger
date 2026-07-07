@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 from typing import Any
@@ -55,9 +56,93 @@ def value_counts(values: pd.Series) -> dict[str, int]:
     return {str(k): int(v) for k, v in nonblank.value_counts().to_dict().items()}
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--packet", type=Path, default=PACKET, help="Packet CSV to audit.")
+    parser.add_argument("--packet-audit", type=Path, default=PACKET_AUDIT, help="Packet selection audit JSON.")
+    parser.add_argument("--out-json", type=Path, default=OUT_JSON, help="Output JSON audit path.")
+    parser.add_argument("--out-md", type=Path, default=OUT_MD, help="Output Markdown audit path.")
+    return parser.parse_args()
+
+
+def rel(path: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 def main() -> None:
-    packet = pd.read_csv(PACKET)
-    packet_audit = read_json(PACKET_AUDIT)
+    args = parse_args()
+    packet_path = args.packet
+    packet_audit_path = args.packet_audit
+    out_json = args.out_json
+    out_md = args.out_md
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_md.parent.mkdir(parents=True, exist_ok=True)
+
+    packet_audit = read_json(packet_audit_path)
+    if not packet_path.exists():
+        report = {
+            "schema_version": "calibneed.label_noise_mechanism_confirmation_audit.v1",
+            "protocol_version": "v1.8",
+            "status": "missing_packet_for_independent_confirmation",
+            "online_boundary": {
+                "offline_independent_review_only": True,
+                "does_not_train_trigger": True,
+                "does_not_select_threshold": True,
+                "does_not_change_main_label_table": True,
+                "does_not_create_online_features": True,
+                "does_not_release_gate": True,
+                "cannot_override_evid_a_distribution_blocker": True,
+            },
+            "inputs": {
+                "packet": rel(packet_path),
+                "packet_audit": rel(packet_audit_path),
+            },
+            "review_requirements": {
+                "required_complete_rows": 0,
+                "required_columns": [],
+                "valid_projection_values": sorted(VALID_PROJECTION),
+                "valid_object_support_values": sorted(VALID_SUPPORT),
+                "valid_mechanism_values": sorted(VALID_MECHANISM),
+                "valid_confidence_values": sorted(VALID_CONFIDENCE),
+            },
+            "review_progress": {
+                "n_rows": 0,
+                "filled_any_independent_field_rows": 0,
+                "complete_independent_review_rows": 0,
+                "missing_columns": [],
+                "invalid_values": {},
+            },
+            "packet_selection": packet_audit.get("selection", {}),
+            "mechanism_agreement": {"available": False},
+            "decision": {
+                "independent_confirmation_ready": False,
+                "can_start_gate": False,
+                "can_claim_label_distribution_fixed": False,
+                "next_step": "Run the merge readiness gate first; no reviewed packet exists yet.",
+            },
+        }
+        out_json.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        out_md.write_text(
+            "\n".join(
+                [
+                    "# Label-noise mechanism confirmation audit",
+                    "",
+                    "- status: missing_packet_for_independent_confirmation",
+                    f"- packet: `{rel(packet_path)}`",
+                    "",
+                    "Boundary: missing packet; no mechanism confirmation can be claimed.",
+                    "",
+                ]
+            ),
+            encoding="utf-8",
+        )
+        print(json.dumps({"status": report["status"], "rows": 0, "complete_rows": 0}, indent=2))
+        return
+
+    packet = pd.read_csv(packet_path)
 
     required_cols = [
         "independent_projection_plausible",
@@ -128,8 +213,8 @@ def main() -> None:
             "cannot_override_evid_a_distribution_blocker": True,
         },
         "inputs": {
-            "packet": str(PACKET.relative_to(ROOT)),
-            "packet_audit": str(PACKET_AUDIT.relative_to(ROOT)),
+            "packet": rel(packet_path),
+            "packet_audit": rel(packet_audit_path),
         },
         "review_requirements": {
             "required_complete_rows": n_rows,
@@ -162,7 +247,7 @@ def main() -> None:
         },
     }
 
-    OUT_JSON.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    out_json.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     lines = [
         "# Label-noise mechanism confirmation audit",
         "",
@@ -179,7 +264,7 @@ def main() -> None:
     ]
     lines.extend(f"- {item}" for item in sorted(VALID_MECHANISM))
     lines.append("")
-    OUT_MD.write_text("\n".join(lines), encoding="utf-8")
+    out_md.write_text("\n".join(lines), encoding="utf-8")
 
     print(json.dumps({"status": status, "rows": n_rows, "complete_rows": complete_rows}, indent=2))
 
