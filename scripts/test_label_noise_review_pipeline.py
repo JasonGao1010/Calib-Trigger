@@ -15,6 +15,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "out" / "labelgen" / "label_noise_mechanism_confirmation_packet.csv"
 MAIN_REVIEWED_PACKET = ROOT / "out" / "labelgen" / "label_noise_mechanism_confirmation_packet_reviewed.csv"
+OUT_JSON = ROOT / "out" / "labelgen" / "independent_review_kit" / "review_pipeline_selftest.json"
+OUT_MD = ROOT / "out" / "labelgen" / "independent_review_kit" / "review_pipeline_selftest.md"
 
 VALID_REVIEW = {
     "independent_projection_plausible": "yes",
@@ -143,18 +145,50 @@ def main() -> None:
     if MAIN_REVIEWED_PACKET.exists():
         raise AssertionError(f"Self-test polluted the main reviewed packet: {MAIN_REVIEWED_PACKET}")
 
-    print(
-        json.dumps(
-            {
-                "status": "passed",
-                "empty_review_blocked": True,
-                "invalid_review_blocked": True,
-                "complete_review_diagnostic_only": True,
-                "main_reviewed_packet_exists": False,
-            },
-            indent=2,
-        )
+    report = {
+        "schema_version": "calibneed.label_noise_review_pipeline_selftest.v1",
+        "protocol_version": "v1.8",
+        "status": "passed",
+        "online_boundary": {
+            "uses_temporary_fixture_only": True,
+            "does_not_write_main_reviewed_packet": True,
+            "does_not_change_main_label_table": True,
+            "does_not_train_trigger": True,
+            "does_not_select_threshold": True,
+            "does_not_release_gate": True,
+        },
+        "scenarios": {
+            "empty_review_blocked": True,
+            "invalid_review_blocked": True,
+            "complete_review_can_merge": True,
+            "complete_review_confirmation_is_diagnostic_only": True,
+        },
+        "decision": {
+            "can_start_gate": False,
+            "can_claim_label_distribution_fixed": False,
+            "main_reviewed_packet_exists": False,
+        },
+    }
+    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
+    OUT_JSON.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    OUT_MD.write_text(
+        "\n".join(
+            [
+                "# Label-noise review pipeline self-test",
+                "",
+                "- status: passed",
+                "- empty review blocked: true",
+                "- invalid enum review blocked: true",
+                "- complete fixture review reaches diagnostic-only confirmation: true",
+                "- main reviewed packet exists after self-test: false",
+                "",
+                "Boundary: this self-test uses temporary fixture files only. It does not create the main reviewed packet, change labels, train Gate, select thresholds, or release the Evid-A blocker.",
+                "",
+            ]
+        ),
+        encoding="utf-8",
     )
+    print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":
