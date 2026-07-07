@@ -56,6 +56,7 @@ def main() -> None:
     backend_obs = read_json("out/obs/backend_specific_obs_diagnostic.json")
     next_axis = read_json("out/labelgen/next_axis_after_v5_audit.json")
     confirmation_packet = read_json("out/labelgen/label_noise_mechanism_confirmation_packet_audit.json")
+    confirmation_audit = read_json("out/labelgen/label_noise_mechanism_confirmation_audit.json")
 
     label_counts = labels.get("label_counts", {})
     n = int(labels.get("n", 0))
@@ -102,6 +103,7 @@ def main() -> None:
             "backend_specific_obs_diagnostic": bool(backend_obs),
             "next_axis_after_v5": bool(next_axis),
             "label_noise_mechanism_confirmation_packet": bool(confirmation_packet),
+            "label_noise_mechanism_confirmation_audit": bool(confirmation_audit),
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
         "passed": {
@@ -361,6 +363,16 @@ def main() -> None:
                     else "Label-noise mechanism confirmation packet is missing."
                 ),
             },
+            "label_noise_mechanism_confirmation_audit": {
+                "status": confirmation_audit.get("status", "missing"),
+                "reason": (
+                    f"Independent confirmation audit has {confirmation_audit.get('review_progress', {}).get('complete_independent_review_rows')}/"
+                    f"{confirmation_audit.get('review_progress', {}).get('n_rows')} complete rows; "
+                    "it explicitly cannot override Evid-A distribution or release Gate."
+                    if confirmation_audit
+                    else "Independent confirmation audit is missing."
+                ),
+            },
             "risk_observability": {
                 "status": "weak_not_passed",
                 "reason": (
@@ -405,10 +417,11 @@ def main() -> None:
             "Backend-specific Obs diagnostic is materialized with dev summaries separated from test-audit-only metrics.",
             "Next-axis audit after v5 is materialized and rules out repeating tight harmful-neighbor sampling or backend-union relabeling.",
             "Label-noise mechanism confirmation packet is materialized for offline independent confirmation only.",
+            "Independent-confirmation audit is materialized and currently blocks mechanism confirmation because no independent rows are filled.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [
-            "Use the label-noise mechanism confirmation packet for independent review; do not turn it into online features or labels.",
+            "Fill the label-noise mechanism confirmation packet through an actually independent review pass, then rerun the independent-confirmation audit.",
             "Do not keep repeating the same tight harmful-neighbor sampling: v5 found only 79 remaining candidates and harmful stayed below 3%.",
             "Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes.",
             "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass.",

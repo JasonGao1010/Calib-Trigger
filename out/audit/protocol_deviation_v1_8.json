@@ -33,6 +33,7 @@
     "backend_specific_obs_diagnostic": true,
     "next_axis_after_v5": true,
     "label_noise_mechanism_confirmation_packet": true,
+    "label_noise_mechanism_confirmation_audit": true,
     "obs_3000_weak_signal": true
   },
   "passed": {
@@ -150,6 +151,10 @@
       "status": "packet_ready_offline_confirmation_only",
       "reason": "Offline confirmation packet has 131 rows, including 93 harmful-union rows, 6 stable harmful rows, and 40 visual-reviewed rows; it does not change labels or release Gate."
     },
+    "label_noise_mechanism_confirmation_audit": {
+      "status": "awaiting_independent_confirmation",
+      "reason": "Independent confirmation audit has 0/131 complete rows; it explicitly cannot override Evid-A distribution or release Gate."
+    },
     "risk_observability": {
       "status": "weak_not_passed",
       "reason": "Geo+Det risk linear AUC/AP are 0.5139/0.1058."
@@ -190,10 +195,11 @@
     "Backend-specific Obs diagnostic is materialized with dev summaries separated from test-audit-only metrics.",
     "Next-axis audit after v5 is materialized and rules out repeating tight harmful-neighbor sampling or backend-union relabeling.",
     "Label-noise mechanism confirmation packet is materialized for offline independent confirmation only.",
+    "Independent-confirmation audit is materialized and currently blocks mechanism confirmation because no independent rows are filled.",
     "Obs uses current-T0 calibration, projection geometry, and detector output features only."
   ],
   "next_required_steps": [
-    "Use the label-noise mechanism confirmation packet for independent review; do not turn it into online features or labels.",
+    "Fill the label-noise mechanism confirmation packet through an actually independent review pass, then rerun the independent-confirmation audit.",
     "Do not keep repeating the same tight harmful-neighbor sampling: v5 found only 79 remaining candidates and harmful stayed below 3%.",
     "Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes.",
     "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass."
