@@ -26,6 +26,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - 已补 strict label enrichment feasibility audit：主 3000 里有 `6` 个 slice 点估计同时过 `+/- >=3%`，但稳健下界候选为 `0`；只能指导下一轮诊断采样，不能作为采样方案成功
 - 已跑完 strict enrichment rescue v3：800 个诊断样本完成 Det/LabelGen/per-box；分布为 `0=722, U=36, +=36, -=6`，beneficial 达到 `4.50%`，但 harmful 只有 `0.75%`
 - v3 结论：候选富集只改善 beneficial；诊断性合并主 3000 + v3 后 `+=123/3800 = 3.24%`，`-=51/3800 = 1.34%`，harmful 仍阻断 Gate
+- v3 归因：四个采样 arm 都没达到 harmful 3%；不能重复同一批 context arm 当作 harmful rescue
 - 已补视觉复核包：40 个 representative discordant decisive 样本已渲染为 CAM_FRONT + current-T0 LiDAR 投影面板；这只是人工复核材料，还不能写成视觉解释结论
 - 已初步人工复核：高细节抽看的代表面板没有显示明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only
 - 已生成结构化标注入口：40 行 manual annotation template 已落盘，下一步可逐例填写 projection plausibility、视觉场景条件和 reviewer confidence
@@ -71,6 +72,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - `out/det/strict_enrichment_rescue_v3_pred.parquet` 和 `out/det/strict_enrichment_rescue_v3_manifest.json` 记录 v3 current-T0 BEVFusion detector 诊断输出。
 - `out/labelgen/strict_enrichment_rescue_v3_full_report.json` 和 `out/labelgen/strict_enrichment_rescue_v3_calib_results.jsonl` 记录 v3 BEVCalib backend-on-T0 `Tb` 诊断输出。
 - `out/labelgen/strict_enrichment_rescue_v3_perbox_report.json`、`out/labelgen/strict_enrichment_rescue_v3_perbox_labels.csv` 和 `out/labelgen/strict_enrichment_rescue_v3_result_audit.json` 记录 v3 strict per-box 结果：beneficial 富集，harmful 仍不足。
+- `out/labelgen/strict_enrichment_rescue_v3_arm_autopsy.json` 记录 v3 按 arm/level/context 的失败归因：没有任何 arm 解决 harmful scarcity。
 - `out/labelgen/discordant_decisive_visual_review/report.json` 和 `contact_sheet.png` 是 40 个代表性 discordant decisive 样本的离线视觉复核包，不能进入在线特征。
 - `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json` 记录人工视觉初查：没有明显全局投影错误，当前更像边界/场景脆弱诊断。
 - `out/labelgen/discordant_decisive_visual_review/manual_annotation_template.csv` 是 40 行结构化人工标注表，仍然只属于离线复核。

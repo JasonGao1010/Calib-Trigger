@@ -37,6 +37,7 @@ def main() -> None:
     enrichment_feasibility = read_json("out/labelgen/strict_label_enrichment_feasibility_audit.json")
     enrichment_candidates = read_json("out/labelgen/strict_enrichment_rescue_candidates_v3_report.json")
     enrichment_v3_result = read_json("out/labelgen/strict_enrichment_rescue_v3_result_audit.json")
+    enrichment_v3_arm_autopsy = read_json("out/labelgen/strict_enrichment_rescue_v3_arm_autopsy.json")
     enrichment_v3_info_audit = read_json("out/det/strict_enrichment_rescue_v3_T0_forbidden_key_audit.json")
     discordant_visual = read_json("out/labelgen/discordant_decisive_visual_review/report.json")
     manual_visual = read_json("out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json")
@@ -74,6 +75,7 @@ def main() -> None:
             "strict_label_enrichment_feasibility": bool(enrichment_feasibility),
             "strict_enrichment_rescue_candidates_v3": bool(enrichment_candidates),
             "strict_enrichment_rescue_v3_result": bool(enrichment_v3_result),
+            "strict_enrichment_rescue_v3_arm_autopsy": bool(enrichment_v3_arm_autopsy),
             "strict_enrichment_rescue_v3_t0_cache_audit": bool(enrichment_v3_info_audit),
             "discordant_decisive_visual_review": bool(discordant_visual),
             "manual_visual_review_findings": bool(manual_visual),
@@ -186,6 +188,15 @@ def main() -> None:
                     else "Strict enrichment rescue v3 T0 cache forbidden-key audit is missing."
                 ),
             },
+            "strict_enrichment_rescue_v3_arm_autopsy": {
+                "status": enrichment_v3_arm_autopsy.get("status", "missing"),
+                "reason": (
+                    f"Best harmful arm is {enrichment_v3_arm_autopsy.get('best_minus_groups', {}).get('rescue_arm')}; "
+                    f"decision={enrichment_v3_arm_autopsy.get('decision', {}).get('why')}."
+                    if enrichment_v3_arm_autopsy
+                    else "Strict enrichment rescue v3 arm autopsy is missing."
+                ),
+            },
             "discordant_decisive_visual_review": {
                 "status": discordant_visual.get("status", "missing"),
                 "reason": (
@@ -288,6 +299,7 @@ def main() -> None:
             "Harmful scarcity backend-semantics audit is materialized and shows backend-union harmful would be noisy rather than Gate-ready.",
             "Strict label enrichment feasibility audit is materialized; observed slices are weak candidates but not a robust sampling solution.",
             "Strict enrichment rescue v3 Det/LabelGen/per-box diagnostics are materialized; beneficial density improves but harmful remains sparse.",
+            "Strict enrichment rescue v3 arm autopsy is materialized and shows the same context arms should not be repeated for harmful rescue.",
             "Strict enrichment rescue v3 T0 info cache strips GT/label fields and records a forbidden-key audit.",
             "Discordant decisive visual review packet is materialized for offline manual inspection only.",
             "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",

@@ -47,6 +47,7 @@
 | Det | `out/det/strict_enrichment_rescue_v3_pred.parquet`, `out/det/strict_enrichment_rescue_v3_manifest.json` | diagnostic detector cache | 800 current-T0 BEVFusion predictions for strict enrichment rescue v3 |
 | LabelGen | `out/labelgen/strict_enrichment_rescue_v3_full_report.json`, `out/labelgen/strict_enrichment_rescue_v3_calib_results.jsonl` | diagnostic backend cache | leakage-free BEVCalib `Tb` for rescue v3 |
 | LabelGen | `out/labelgen/strict_enrichment_rescue_v3_perbox_labels.csv`, `out/labelgen/strict_enrichment_rescue_v3_perbox_report.json`, `out/labelgen/strict_enrichment_rescue_v3_result_audit.json` | beneficial enriched / harmful blocked | v3: `0=722, U=36, +=36, -=6`; beneficial 4.50%, harmful 0.75%; no Gate release |
+| LabelGen | `out/labelgen/strict_enrichment_rescue_v3_arm_autopsy.json`, `out/labelgen/strict_enrichment_rescue_v3_arm_autopsy.md` | diagnostic autopsy | no v3 arm reaches harmful 3%; do not repeat same context arms as harmful rescue |
 | LabelGen | `out/labelgen/discordant_decisive_visual_review/report.json`, `out/labelgen/discordant_decisive_visual_review/contact_sheet.png` | diagnostic visual packet | 40 representative discordant decisive samples with CAM_FRONT + current-T0 LiDAR projection for offline manual review |
 | LabelGen | `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json`, `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.md` | diagnostic visual findings | preliminary manual review: no obvious global projection failure; likely weak-object/occlusion/scene-boundary fragility |
 | LabelGen | `out/labelgen/discordant_decisive_visual_review/manual_annotation_template.csv`, `out/labelgen/discordant_decisive_visual_review/manual_annotation_template_report.json` | diagnostic annotation template | structured 40-row sheet for offline human panel review |
@@ -78,6 +79,6 @@
 
 1. Resolve strict LabelGen distribution after 3000 labels: BEVCalib main table still has `+=87/3000 = 2.90%` and `-=45/3000 = 1.50%`; v3 does not change that main table.
 2. v3 diagnostic rescue improved beneficial density but failed harmful density: diagnostic main+v3 gives `+=123/3800 = 3.24%`, `-=51/3800 = 1.34%`.
-3. Continue only with harmful-specific diagnostic rescue for backend instability, detector choice, label-noise semantics, or a new validated sampling route; do not treat v3 as sampling success.
+3. Continue only with harmful-specific diagnostic rescue for backend instability, detector choice, label-noise semantics, or a new validated sampling route; v3 arm autopsy says not to repeat the same context arms.
 4. Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes; the current attempt timed out without prediction and remains diagnostic-only.
 5. Keep Gate / threshold selection / Eval blocked until Evid-A label distribution and Obs evidence are strong enough.
