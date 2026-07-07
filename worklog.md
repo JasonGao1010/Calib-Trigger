@@ -38,7 +38,7 @@
 
 ## 2026-07-05 label protocol audit
 
-已新增 `out/labelgen/label_protocol_audit.json` / `.md` 和 `manual_review_candidates.csv`。p 阈值敏感性显示即使放宽到 0.07，harmful 也只有 2.8%；effect-size-only ablation 下 `+/-` 更少；时序 LAR 为 0.786，`+↔-` 直接翻转率为 0.00076。当前标签审计的硬缺口是 projection anomaly check 和 cross-backend consistency 尚未物化。
+已新增 `out/labelgen/label_protocol_audit.json` / `.md` 和 `manual_review_candidates.csv`。p 阈值敏感性显示即使放宽到 0.07，harmful 也只有 2.8%；effect-size-only ablation 下 `+/-` 更少；时序 LAR 为 0.786，`+↔-` 直接翻转率为 0.00076。当时标签审计的硬缺口是 projection anomaly check 和 cross-backend consistency 尚未物化；其中 projection anomaly 已在 2026-07-07 补审计。
 
 ## 2026-07-07 protocol v1.8 drift repair
 
