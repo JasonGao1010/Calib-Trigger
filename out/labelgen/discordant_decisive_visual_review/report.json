@@ -1,0 +1,33 @@
+{
+  "schema_version": "calibneed.discordant_decisive_visual_review.v1",
+  "protocol_version": "v1.8",
+  "status": "diagnostic_only_visual_packet",
+  "online_boundary": {
+    "offline_visual_review_only": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_change_main_label_table": true,
+    "does_not_create_online_features": true
+  },
+  "input": "out/labelgen/discordant_decisive_label_review_packet.csv",
+  "panel_count": 40,
+  "missing_info_count": 0,
+  "missing_info_sample_tokens": [],
+  "instability_type_counts_in_packet": {
+    "low_power_boundary": 8,
+    "mixed_or_weak_boundary": 8,
+    "statistical_threshold_fragility": 8,
+    "two_of_three_fragility": 8,
+    "backend_effect_suppression": 4,
+    "effect_threshold_fragility": 2,
+    "opposite_decisive_direction": 2
+  },
+  "contact_sheet": "out/labelgen/discordant_decisive_visual_review/contact_sheet.png",
+  "index": "out/labelgen/discordant_decisive_visual_review/index.csv",
+  "panels_dir": "out/labelgen/discordant_decisive_visual_review/panels",
+  "diagnosis": [
+    "This is a human-review packet for discordant decisive samples, not executable trigger evidence.",
+    "Panels overlay current-T0 LiDAR projection on CAM_FRONT to support image-level review of boundary cases.",
+    "A reviewer still needs to inspect the panels before claiming a visual explanation for label instability."
+  ]
+}
