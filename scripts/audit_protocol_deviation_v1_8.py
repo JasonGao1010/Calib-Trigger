@@ -61,6 +61,7 @@ def main() -> None:
     review_kit_handoff = read_json("out/labelgen/independent_review_kit/review_kit_handoff_audit.json")
     review_bundle = read_json("out/labelgen/independent_review_kit/external_reviewer_bundle/bundle_manifest.json")
     review_archive = read_json("out/labelgen/independent_review_kit/external_reviewer_bundle_archive_manifest.json")
+    returned_review_intake = read_json("out/labelgen/independent_review_kit/returned_review_intake_precheck.json")
     review_merge = read_json("out/labelgen/independent_review_kit/merge_readiness_audit.json")
     reviewed_confirmation_precheck = read_json("out/labelgen/independent_review_kit/reviewed_confirmation_precheck.json")
     review_pipeline_selftest = read_json("out/labelgen/independent_review_kit/review_pipeline_selftest.json")
@@ -116,6 +117,7 @@ def main() -> None:
             "label_noise_review_kit_handoff_audit": bool(review_kit_handoff),
             "label_noise_external_review_bundle": bool(review_bundle),
             "label_noise_external_review_archive": bool(review_archive),
+            "label_noise_returned_review_intake_precheck": bool(returned_review_intake),
             "label_noise_independent_review_merge_gate": bool(review_merge),
             "label_noise_reviewed_confirmation_precheck": bool(reviewed_confirmation_precheck),
             "label_noise_review_pipeline_selftest": bool(review_pipeline_selftest),
@@ -436,6 +438,17 @@ def main() -> None:
                     else "External review archive manifest is missing."
                 ),
             },
+            "label_noise_returned_review_intake_precheck": {
+                "status": returned_review_intake.get("status", "missing"),
+                "reason": (
+                    f"Returned-review intake status={returned_review_intake.get('status')}; "
+                    f"missing returned files={returned_review_intake.get('checks', {}).get('missing_returned_files')}; "
+                    f"ready for merge gate={returned_review_intake.get('decision', {}).get('ready_for_merge_gate')}; "
+                    "this precheck does not merge reviews or complete independent confirmation."
+                    if returned_review_intake
+                    else "Returned-review intake precheck is missing."
+                ),
+            },
             "label_noise_independent_review_merge_gate": {
                 "status": review_merge.get("status", "missing"),
                 "reason": (
@@ -527,6 +540,7 @@ def main() -> None:
             "Review-kit handoff audit is materialized with file hashes and visual panel asset checks, and confirms the package is ready to send for external review.",
             "External reviewer bundle is materialized with codebook, review CSVs, contact sheet, and panel assets.",
             "External reviewer bundle archive is materialized as a single-file, whitelist-audited offline handoff package.",
+            "Returned-review intake precheck is materialized and currently waits for completed external reviewer CSVs.",
             "Independent-review merge gate is materialized and currently rejects the empty review kit, invalid enum values, and immutable context drift.",
             "Reviewed-packet confirmation precheck is materialized and currently reports the reviewed packet is missing.",
             "Label-noise review pipeline self-test is materialized and proves empty/invalid/tampered-context reviews cannot be merged.",
