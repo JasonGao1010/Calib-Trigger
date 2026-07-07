@@ -57,7 +57,7 @@ v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 19. Independent-confirmation audit 已补：当前 `0/131` 行完成独立复核，状态为 `awaiting_independent_confirmation`；因此不能写成 label-noise mechanism 已确认。
 20. Two-pass independent review kit 已补：40 行视觉盲审表隐藏后端标签，131 行机制判读表不带 prior mechanism hint；codebook/manifest 已写明只能填写独立复核字段，其他上下文/证据列不能改。它只是复核入口，不能释放 Gate。
 21. Review kit blinding/coverage audit 已补：视觉盲审表无后端标签、prior hint 或旧人工解释；机制判读表排除 prior mechanism hint 和旧人工解释，覆盖与 131 行 packet 对齐。这只证明复核入口合规，不是真实复核完成。
-22. Review kit handoff audit 已补：记录 codebook、两张复核表、blinding audit、merge audit 和 self-test 的哈希，当前状态为可交付等待外部独立复核。这只证明交付包版本一致，不是真实复核完成。
+22. Review kit handoff audit 已补：记录 codebook、两张复核表、40 张视觉 panel assets、blinding audit、merge audit 和 self-test 的哈希，当前状态为可交付等待外部独立复核。这只证明交付包版本一致且视觉材料齐全，不是真实复核完成。
 23. Independent-review merge gate 已补：当前视觉盲审 `0/40`、机制判读 `0/131` 完成，merge 被拒收；空复核、非法枚举、token 覆盖错误或误改上下文列都不会生成 reviewed packet。
 24. Reviewed-packet confirmation 入口已补：confirmation audit 支持 `--packet` 指向 reviewed packet；当前 reviewed packet 缺失，提前审计只会返回 missing，不会确认机制。
 25. Review pipeline self-test 已补：临时样本证明空复核、非法枚举和误改上下文列都会被 merge gate 拒收，完整临时复核也只进入 diagnostic-only confirmation；这不是真实独立复核完成。

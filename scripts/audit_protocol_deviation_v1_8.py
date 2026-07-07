@@ -401,6 +401,8 @@ def main() -> None:
                 "reason": (
                     f"Review-kit handoff audit ready={review_kit_handoff.get('decision', {}).get('ready_for_external_reviewer')}; "
                     f"file hashes recorded={bool(review_kit_handoff.get('files'))}; "
+                    f"visual panel assets={review_kit_handoff.get('checks', {}).get('panel_assets', {}).get('n_existing_panels')}/"
+                    f"{review_kit_handoff.get('checks', {}).get('panel_assets', {}).get('n_unique_referenced_panels')}; "
                     "this is handoff readiness only and does not complete independent review."
                     if review_kit_handoff
                     else "Review-kit handoff audit is missing."
@@ -494,7 +496,7 @@ def main() -> None:
             "Label-noise mechanism confirmation packet is materialized for offline independent confirmation only.",
             "Independent-confirmation audit is materialized and currently blocks mechanism confirmation because no independent rows are filled.",
             "Two-pass independent review kit is materialized with a reviewer return contract that forbids non-review column edits.",
-            "Review-kit handoff audit is materialized with file hashes and confirms the package is ready to send for external review.",
+            "Review-kit handoff audit is materialized with file hashes and visual panel asset checks, and confirms the package is ready to send for external review.",
             "Independent-review merge gate is materialized and currently rejects the empty review kit, invalid enum values, and immutable context drift.",
             "Reviewed-packet confirmation precheck is materialized and currently reports the reviewed packet is missing.",
             "Label-noise review pipeline self-test is materialized and proves empty/invalid/tampered-context reviews cannot be merged.",
