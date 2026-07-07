@@ -401,6 +401,8 @@ def main() -> None:
                     f"{review_merge.get('integrity', {}).get('visual_rows')}, "
                     f"mechanism complete={review_merge.get('integrity', {}).get('mechanism_complete_rows')}/"
                     f"{review_merge.get('integrity', {}).get('mechanism_rows')}; "
+                    f"visual immutable drift={review_merge.get('integrity', {}).get('visual_immutable_drift', {}).get('drift_rows')}, "
+                    f"mechanism immutable drift={review_merge.get('integrity', {}).get('mechanism_immutable_drift', {}).get('drift_rows')}; "
                     "no reviewed packet can be used until this passes."
                     if review_merge
                     else "Independent review merge gate is missing."
@@ -419,7 +421,7 @@ def main() -> None:
             "label_noise_review_pipeline_selftest": {
                 "status": review_pipeline_selftest.get("status", "missing"),
                 "reason": (
-                    "Temporary-fixture self-test blocks empty review, blocks invalid enum review, and confirms a complete fixture review remains diagnostic-only; "
+                    "Temporary-fixture self-test blocks empty review, invalid enum review, and tampered context columns, and confirms a complete fixture review remains diagnostic-only; "
                     f"main reviewed packet exists={review_pipeline_selftest.get('decision', {}).get('main_reviewed_packet_exists')}."
                     if review_pipeline_selftest
                     else "Label-noise review pipeline self-test is missing."
@@ -479,9 +481,9 @@ def main() -> None:
             "Label-noise mechanism confirmation packet is materialized for offline independent confirmation only.",
             "Independent-confirmation audit is materialized and currently blocks mechanism confirmation because no independent rows are filled.",
             "Two-pass independent review kit is materialized to reduce prior-hint bias before mechanism confirmation.",
-            "Independent-review merge gate is materialized and currently rejects the empty review kit.",
+            "Independent-review merge gate is materialized and currently rejects the empty review kit, invalid enum values, and immutable context drift.",
             "Reviewed-packet confirmation precheck is materialized and currently reports the reviewed packet is missing.",
-            "Label-noise review pipeline self-test is materialized and proves empty/invalid reviews cannot be merged.",
+            "Label-noise review pipeline self-test is materialized and proves empty/invalid/tampered-context reviews cannot be merged.",
             "Label-noise review kit blinding audit is materialized and verifies two-pass review coverage and prior-information exclusion.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],

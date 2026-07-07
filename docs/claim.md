@@ -61,9 +61,9 @@
 - 必须加边界：review kit 是复核入口，不是复核结果；不能据此写成机制解释、标签修复或 Gate-ready。
 - 可以写：review kit blinding/coverage audit 已物化，确认视觉盲审表没有后端标签/先验解释，机制判读表排除了 prior mechanism hint 和旧人工解释，并且 token 覆盖对齐。
 - 必须加边界：blinding/coverage audit 只验证复核材料结构，不代表独立 reviewer 已完成，也不能确认 label-noise mechanism。
-- 可以写：independent-review merge gate 已物化，当前因视觉盲审 `0/40`、机制判读 `0/131` 完成而拒收。
+- 可以写：independent-review merge gate 已物化，当前因视觉盲审 `0/40`、机制判读 `0/131` 完成而拒收；该门也会拒收非法枚举、token 覆盖错误和非填写上下文列漂移。
 - 必须加边界：没有通过 merge gate 前，不能生成或使用 reviewed packet，也不能重跑确认审计得出机制结论。
 - 可以写：confirmation audit 已支持用 `--packet` 审计 reviewed packet；当前 reviewed packet 不存在，提前审计会返回 missing。
 - 必须加边界：支持 reviewed packet 入口不等于 reviewed packet 已存在，也不等于 independent confirmation ready。
-- 可以写：review pipeline self-test 已物化，临时样本证明空复核和非法枚举会被 merge gate 拒收，完整临时复核也只进入 diagnostic-only confirmation。
+- 可以写：review pipeline self-test 已物化，临时样本证明空复核、非法枚举和上下文列漂移会被 merge gate 拒收，完整临时复核也只进入 diagnostic-only confirmation。
 - 必须加边界：self-test 只验证复核管线，不是独立 reviewer 结果；不能据此写成真实复核完成、机制已确认、标签分布已修复或 Gate-ready。

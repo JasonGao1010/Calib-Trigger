@@ -36,7 +36,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - 已补 independent-confirmation audit：当前 131 行 packet 中 `0/131` 行完成独立复核，状态为 `awaiting_independent_confirmation`；不能写成机制已确认
 - 已生成 two-pass independent review kit：40 行视觉盲审 + 131 行机制判读，第一遍隐藏后端标签，第二遍不带 prior mechanism hint；仍是 offline-only
 - 已补 review kit blinding/coverage audit：视觉盲审表未暴露后端标签或先验解释，机制判读表排除了 prior mechanism hint 和旧人工解释；这只证明复核入口合规
-- 已补 independent-review merge gate：当前视觉盲审 `0/40`、机制判读 `0/131` 完成，merge 被拒收，不会生成 reviewed packet
+- 已补 independent-review merge gate：当前视觉盲审 `0/40`、机制判读 `0/131` 完成，merge 被拒收；空复核、非法枚举或误改上下文列都不会生成 reviewed packet
 - 已补 reviewed-packet confirmation 入口：confirmation audit 支持 `--packet out/labelgen/label_noise_mechanism_confirmation_packet_reviewed.csv`；当前 reviewed packet 不存在，所以不能得出机制确认
 - 已补 review pipeline self-test：临时样本验证空复核和非法枚举会被拒收，完整复核也只能进入 diagnostic-only confirmation；这不代表真实复核已完成
 - 已补视觉复核包：40 个 representative discordant decisive 样本已渲染为 CAM_FRONT + current-T0 LiDAR 投影面板；这只是人工复核材料，还不能写成视觉解释结论
@@ -94,7 +94,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - `out/labelgen/label_noise_mechanism_confirmation_audit.json` 记录独立确认验收门：当前 `0/131` 行完成，所以只是 awaiting，不是机制结论。
 - `out/labelgen/independent_review_kit/review_kit_manifest.json` 记录两段式独立复核包：视觉盲审 40 行、机制判读 131 行，不能释放 Gate。
 - `out/labelgen/independent_review_kit/review_kit_blinding_audit.json` 记录复核包盲审/覆盖审计：视觉表无后端/先验泄漏，机制表排除 prior hint 和旧人工解释。
-- `out/labelgen/independent_review_kit/merge_readiness_audit.json` 记录复核合并门：当前 review kit 不完整，不能生成 reviewed packet。
+- `out/labelgen/independent_review_kit/merge_readiness_audit.json` 记录复核合并门：当前 review kit 不完整，且会拒收非法枚举或非填写列漂移，不能生成 reviewed packet。
 - `out/labelgen/independent_review_kit/reviewed_confirmation_precheck.json` 记录提前审计 reviewed packet 的结果：reviewed packet 缺失，不能确认机制。
 - `out/labelgen/independent_review_kit/review_pipeline_selftest.json` 记录复核管线自测：空复核和非法枚举会被拒收，完整临时复核仍只允许 diagnostic-only confirmation。
 - `out/labelgen/discordant_decisive_visual_review/report.json` 和 `contact_sheet.png` 是 40 个代表性 discordant decisive 样本的离线视觉复核包，不能进入在线特征。

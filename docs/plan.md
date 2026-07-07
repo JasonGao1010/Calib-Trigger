@@ -57,9 +57,9 @@ v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 19. Independent-confirmation audit 已补：当前 `0/131` 行完成独立复核，状态为 `awaiting_independent_confirmation`；因此不能写成 label-noise mechanism 已确认。
 20. Two-pass independent review kit 已补：40 行视觉盲审表隐藏后端标签，131 行机制判读表不带 prior mechanism hint；它只是复核入口，不能释放 Gate。
 21. Review kit blinding/coverage audit 已补：视觉盲审表无后端标签、prior hint 或旧人工解释；机制判读表排除 prior mechanism hint 和旧人工解释，覆盖与 131 行 packet 对齐。这只证明复核入口合规，不是真实复核完成。
-22. Independent-review merge gate 已补：当前视觉盲审 `0/40`、机制判读 `0/131` 完成，merge 被拒收，不会生成 reviewed packet。
+22. Independent-review merge gate 已补：当前视觉盲审 `0/40`、机制判读 `0/131` 完成，merge 被拒收；空复核、非法枚举、token 覆盖错误或误改上下文列都不会生成 reviewed packet。
 23. Reviewed-packet confirmation 入口已补：confirmation audit 支持 `--packet` 指向 reviewed packet；当前 reviewed packet 缺失，提前审计只会返回 missing，不会确认机制。
-24. Review pipeline self-test 已补：临时样本证明空复核和非法枚举会被 merge gate 拒收，完整临时复核也只进入 diagnostic-only confirmation；这不是真实独立复核完成。
+24. Review pipeline self-test 已补：临时样本证明空复核、非法枚举和误改上下文列都会被 merge gate 拒收，完整临时复核也只进入 diagnostic-only confirmation；这不是真实独立复核完成。
 25. Discordant decisive visual review packet 已补：40 个代表样本已生成视觉面板，但还需要人工逐例复核，不能直接转成结论或特征。
 26. Manual visual review findings 已补：初查未见明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；仍需结构化标注或替代 detector/backend 验证。
 27. Manual annotation template 已补：40 个视觉样本已转成统一人工标注表，下一步可填写 projection plausibility、视觉场景条件和 reviewer confidence。
