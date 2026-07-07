@@ -13,7 +13,7 @@
   "max_init_abs_error": 5.329070518200751e-15,
   "contains_gt_or_label_features": false,
   "contains_delta_truth": false,
-  "installed_to": null,
+  "installed_to": "/home/jasongao/Study/CalibGuard/external/I2PNet/nuScenes_datasplit/test_dataset_randominfo_proj_day.list",
   "i2pnet_data_root": "/home/jasongao/Data/CalibGuard/I2PNet/nuscenes_root",
   "link_state": {
     "trainval": "ok",
