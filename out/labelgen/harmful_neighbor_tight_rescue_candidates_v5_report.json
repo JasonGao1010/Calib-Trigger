@@ -1,7 +1,7 @@
 {
   "schema_version": "calibneed.harmful_neighbor_tight_rescue_candidates.v5",
   "protocol_version": "v1.8",
-  "status": "candidate_design_only",
+  "status": "candidate_exhausted_design_only",
   "n_candidates": 79,
   "target_n": 800,
   "quotas": {
@@ -68,6 +68,7 @@
   },
   "online_boundary": {
     "diagnostic_sampling_plan_only": true,
+    "candidate_pool_exhausted": true,
     "uses_offline_labels_for_anchors": true,
     "uses_offline_gt_count_for_sampling": true,
     "does_not_run_detector": true,
@@ -82,12 +83,12 @@
     "ready_for_diagnostic_det_run": true,
     "can_release_gate": false,
     "can_claim_sampling_success": false,
-    "why": "This is only a tighter harmful-neighbor diagnostic candidate set to test whether v4's local any-harmful-neighbor signal expands.",
+    "why": "This is only a tighter harmful-neighbor diagnostic candidate set to test whether v4's local any-harmful-neighbor signal expands. The pool is exhausted if n_candidates is below target_n.",
     "next_commands": [
       "CALIBNEED_TOKEN_CSV=out/labelgen/harmful_neighbor_tight_rescue_candidates_v5.csv CALIBNEED_INFO_OUT=/home/jasongao/Data/CalibGuard/nuscenes/calibneed_harmful_neighbor_tight_rescue_v5_T0.pkl CALIBNEED_INFO_AUDIT_OUT=out/det/harmful_neighbor_tight_rescue_v5_T0_forbidden_key_audit.json python scripts/build_t0_info_cache_from_tokens.py",
       "CALIBNEED_DET_INFO_CACHE=/home/jasongao/Data/CalibGuard/nuscenes/calibneed_harmful_neighbor_tight_rescue_v5_T0.pkl CALIBNEED_DET_INFO_NAME=calibneed_harmful_neighbor_tight_rescue_v5_T0.pkl CALIBNEED_DET_OUT=harmful_neighbor_tight_rescue_v5_pred.parquet CALIBNEED_DET_REPORT=harmful_neighbor_tight_rescue_v5_manifest.json python scripts/run_det_from_info_cache.py",
-      "CALIBNEED_DET_PRED=out/det/harmful_neighbor_tight_rescue_v5_pred.parquet CALIBNEED_LABELGEN_OUT=out/labelgen/harmful_neighbor_tight_rescue_v5_calib_results.jsonl CALIBNEED_LABELGEN_REPORT=out/labelgen/harmful_neighbor_tight_rescue_v5_full_report.json CALIBNEED_LABELGEN_N=800 python scripts/run_labelgen_full.py",
-      "CALIBNEED_LABELGEN_OUT=out/labelgen/harmful_neighbor_tight_rescue_v5_calib_results.jsonl CALIBNEED_DET_PRED=out/det/harmful_neighbor_tight_rescue_v5_pred.parquet CALIBNEED_PERBOX_LABELS_OUT=out/labelgen/harmful_neighbor_tight_rescue_v5_perbox_labels.csv CALIBNEED_PERBOX_REPORT=out/labelgen/harmful_neighbor_tight_rescue_v5_perbox_report.json CALIBNEED_PERBOX_N=800 python scripts/run_perbox_labels.py"
+      "CALIBNEED_DET_PRED=out/det/harmful_neighbor_tight_rescue_v5_pred.parquet CALIBNEED_LABELGEN_OUT=out/labelgen/harmful_neighbor_tight_rescue_v5_calib_results.jsonl CALIBNEED_LABELGEN_REPORT=out/labelgen/harmful_neighbor_tight_rescue_v5_full_report.json CALIBNEED_LABELGEN_N=79 python scripts/run_labelgen_full.py",
+      "CALIBNEED_LABELGEN_OUT=out/labelgen/harmful_neighbor_tight_rescue_v5_calib_results.jsonl CALIBNEED_DET_PRED=out/det/harmful_neighbor_tight_rescue_v5_pred.parquet CALIBNEED_PERBOX_LABELS_OUT=out/labelgen/harmful_neighbor_tight_rescue_v5_perbox_labels.csv CALIBNEED_PERBOX_REPORT=out/labelgen/harmful_neighbor_tight_rescue_v5_perbox_report.json CALIBNEED_PERBOX_N=79 python scripts/run_perbox_labels.py"
     ]
   }
 }
