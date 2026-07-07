@@ -107,7 +107,6 @@ def main() -> None:
         on="sample_token",
         how="left",
     )
-    )
     harmful_by_scene: dict[str, list[int]] = {}
     for frame in (bev_order, i2p_order):
         for row in frame[frame["label"] == "-"].itertuples(index=False):
