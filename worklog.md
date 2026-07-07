@@ -33,16 +33,18 @@
 16. v3 arm autopsy 已补：weak-slice neighbor 的 harmful rate 最高也只有 1.54%，mild 为 2.40%，rain/night 为 2.29%；没有 arm 达到 3%，不应重复同类 context arm。
 17. Harmful-specific rescue v4 已跑完：800 个 diagnostic 样本完成 Det/LabelGen/per-box，分布为 `0=701, U=59, +=22, -=18`；harmful 提升到 2.25%，但仍低于 3%，不能放行 Gate。
 18. v4 子臂归因显示 `any_harmful_neighbor_tight` 达到 `8/247 = 3.24%`，是目前唯一过 3% 的局部线索；但它只是小子集，不能替代主分布或整体采样成功。
-19. Discordant decisive visual review packet 已物化：40 个代表样本已生成 CAM_FRONT + current-T0 LiDAR 投影面板，供人工复核边界样本；它不训练 trigger、不选阈值、不改主标签。
-20. Manual visual review findings 已补：高细节抽看的代表面板没有明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only。
-21. Manual annotation template 已补：40 个 visual review 样本都有结构化标注行，可逐例填写 projection plausibility、视觉场景条件、object support 和 reviewer confidence。
-22. Initial visual annotation review 已补：40 行均已填写；粗看投影均合理，弱 object support 为 25/40，场景主要是空路面、停车/施工、弯道/路口，仍只支持 diagnostic-only 边界/场景脆弱解释。
-23. Visual/label-instability correlation audit 已补：40 行粗看 projection plausible 全为 yes，弱 object support 为 25/40，进一步支持弱目标/场景边界脆弱诊断。
-24. Alternate detector/backend preflight 已补：MV2D repo/checkpoint/config 存在，是唯一额外 camera-LiDAR detector 候选；TransFusion-LiDAR 只能做 control；CalibGuard 旧 MV2D smoke 未 ready，不能作为 CalibNeed v1.8 evidence。
-25. MV2D current-T0 tiny prepare 已补：8 个代表样本生成 MV2D info/config/COCO stub；输入 pkl 递归检查无 GT/label/delta/post 字段，COCO annotations 为空；还未跑 MV2D 推理。
-26. MV2D current-T0 tiny runtime probe 已尝试：`calibguard-mv2d` 依赖预检通过，但旧 torch-cu113 栈对 RTX 5080 有兼容警告；240 秒内没有生成 prediction，仍是 runtime diagnostic blocker。
-27. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
-28. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
+19. Harmful-neighbor tight rescue v5 已跑完：排除全部已标注样本后只剩 79 个紧邻候选，分布为 `0=74, +=3, U=1, -=1`；v4 局部 harmful 富集没有复现。
+20. v5 结论：tight harmful-neighbor 采样池已基本耗尽，不应继续重复同一路线；下一步必须换到 backend semantics、label-noise mechanism、替代 detector/backend 或新的 evidence axis。
+21. Discordant decisive visual review packet 已物化：40 个代表样本已生成 CAM_FRONT + current-T0 LiDAR 投影面板，供人工复核边界样本；它不训练 trigger、不选阈值、不改主标签。
+22. Manual visual review findings 已补：高细节抽看的代表面板没有明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only。
+23. Manual annotation template 已补：40 个 visual review 样本都有结构化标注行，可逐例填写 projection plausibility、视觉场景条件、object support 和 reviewer confidence。
+24. Initial visual annotation review 已补：40 行均已填写；粗看投影均合理，弱 object support 为 25/40，场景主要是空路面、停车/施工、弯道/路口，仍只支持 diagnostic-only 边界/场景脆弱解释。
+25. Visual/label-instability correlation audit 已补：40 行粗看 projection plausible 全为 yes，弱 object support 为 25/40，进一步支持弱目标/场景边界脆弱诊断。
+26. Alternate detector/backend preflight 已补：MV2D repo/checkpoint/config 存在，是唯一额外 camera-LiDAR detector 候选；TransFusion-LiDAR 只能做 control；CalibGuard 旧 MV2D smoke 未 ready，不能作为 CalibNeed v1.8 evidence。
+27. MV2D current-T0 tiny prepare 已补：8 个代表样本生成 MV2D info/config/COCO stub；输入 pkl 递归检查无 GT/label/delta/post 字段，COCO annotations 为空；还未跑 MV2D 推理。
+28. MV2D current-T0 tiny runtime probe 已尝试：`calibguard-mv2d` 依赖预检通过，但旧 torch-cu113 栈对 RTX 5080 有兼容警告；240 秒内没有生成 prediction，仍是 runtime diagnostic blocker。
+29. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
+30. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
 
@@ -117,6 +119,14 @@ v3 结果审计为 `beneficial_enriched_harmful_blocked`：`out/labelgen/strict_
 已执行 v4 diagnostic Det → BEVCalib backend-on-T0 → strict per-box labels。v4 T0 info cache 的 forbidden-key audit 通过，剥离了 `gt_boxes`、`gt_names` 等离线字段；detector manifest 为 current-T0 / gt-free。最终 per-box 分布为 `0=701, U=59, +=22, -=18`，即 `+=2.75%`、`-=2.25%`。这比 v3 的 harmful 0.75% 更接近协议线，但仍未达到 3%。
 
 `harmful_specific_rescue_v4_result_audit.json` 记录了关键边界：v4 只能写成 harmful-specific 方向改善，不是采样成功。诊断性 main+v4 为 `0=3003, U=625, +=109, -=63`，`+=2.87%`、`-=1.66%`；所有 rescue 诊断合并为 `0=5074, U=724, +=206, -=96`，harmful 也只有 1.57%。唯一局部亮点是 `any_harmful_neighbor_tight` 子臂：`8/247 = 3.24%` harmful，说明下一步若继续，只能更紧地围绕任一后端 harmful 邻域或后端语义边界做诊断，而不能把这个子臂直接写成 Gate-ready。
+
+## 2026-07-08 harmful-neighbor tight rescue v5
+
+已新增 `plan_harmful_neighbor_tight_rescue_candidates_v5.py`，专门检查 v4 的 `any_harmful_neighbor_tight` 局部信号能否扩展。它排除了主 3000、I2P 同协议、rescue v2、v3、v4 的全部已标注 token，共 6100 个唯一已标注样本。结果只找到 79 个剩余紧邻候选，远低于目标 800，报告状态为 `candidate_exhausted_design_only`。这说明 tight harmful-neighbor 可采样池本身已经被前几轮诊断消耗得很薄。
+
+已对 79 个候选执行 current-T0 cache、Det、BEVCalib backend-on-T0 和 strict per-box labels。T0 cache forbidden-key audit 通过；LabelGen 报告 `v1_8_compliant=true`。最终分布为 `0=74, +=3, U=1, -=1`，即 `+=3.80%`、`-=1.27%`。这没有复现 v4 子臂的 `8/247 = 3.24%` harmful 信号。
+
+`harmful_neighbor_tight_rescue_v5_result_audit.json` 将该路线记为 `tight_harmful_neighbor_exhausted_not_reproduced`。结论是：不能继续机械重复 tight harmful-neighbor 采样；下一步必须改变轴线，例如后端语义不稳定、label-noise mechanism、替代 detector/backend，或新的 GT-free evidence source。
 
 已新增 `discordant_decisive_visual_review/`。该目录包含 40 个 representative discordant decisive 样本的 CAM_FRONT + current-T0 LiDAR 投影面板和 contact sheet；状态是 diagnostic-only visual packet，只能用于人工复核，不进入在线 trigger 证据。
 
