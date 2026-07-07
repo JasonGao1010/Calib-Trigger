@@ -48,6 +48,11 @@
 | LabelGen | `out/labelgen/strict_enrichment_rescue_v3_full_report.json`, `out/labelgen/strict_enrichment_rescue_v3_calib_results.jsonl` | diagnostic backend cache | leakage-free BEVCalib `Tb` for rescue v3 |
 | LabelGen | `out/labelgen/strict_enrichment_rescue_v3_perbox_labels.csv`, `out/labelgen/strict_enrichment_rescue_v3_perbox_report.json`, `out/labelgen/strict_enrichment_rescue_v3_result_audit.json` | beneficial enriched / harmful blocked | v3: `0=722, U=36, +=36, -=6`; beneficial 4.50%, harmful 0.75%; no Gate release |
 | LabelGen | `out/labelgen/strict_enrichment_rescue_v3_arm_autopsy.json`, `out/labelgen/strict_enrichment_rescue_v3_arm_autopsy.md` | diagnostic autopsy | no v3 arm reaches harmful 3%; do not repeat same context arms as harmful rescue |
+| LabelGen | `out/labelgen/harmful_specific_rescue_candidates_v4.csv`, `out/labelgen/harmful_specific_rescue_candidates_v4_report.json` | diagnostic candidate set | 800 harmful-specific candidates after v3; stable anchors scarce, mild/rain-night dominates |
+| Det | `out/det/harmful_specific_rescue_v4_T0_forbidden_key_audit.json` | passed cache audit | v4 current-T0 info cache stripped GT/label fields before detector use |
+| Det | `out/det/harmful_specific_rescue_v4_pred.parquet`, `out/det/harmful_specific_rescue_v4_manifest.json` | diagnostic detector cache | 800 current-T0 BEVFusion predictions for harmful-specific rescue v4 |
+| LabelGen | `out/labelgen/harmful_specific_rescue_v4_full_report.json`, `out/labelgen/harmful_specific_rescue_v4_calib_results.jsonl` | diagnostic backend cache | leakage-free BEVCalib `Tb` for rescue v4 |
+| LabelGen | `out/labelgen/harmful_specific_rescue_v4_perbox_labels.csv`, `out/labelgen/harmful_specific_rescue_v4_perbox_report.json`, `out/labelgen/harmful_specific_rescue_v4_result_audit.json` | harmful improved / still blocked | v4: `0=701, U=59, +=22, -=18`; harmful 2.25%; best arm `any_harmful_neighbor_tight` reaches 3.24% locally |
 | LabelGen | `out/labelgen/discordant_decisive_visual_review/report.json`, `out/labelgen/discordant_decisive_visual_review/contact_sheet.png` | diagnostic visual packet | 40 representative discordant decisive samples with CAM_FRONT + current-T0 LiDAR projection for offline manual review |
 | LabelGen | `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json`, `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.md` | diagnostic visual findings | preliminary manual review: no obvious global projection failure; likely weak-object/occlusion/scene-boundary fragility |
 | LabelGen | `out/labelgen/discordant_decisive_visual_review/manual_annotation_template.csv`, `out/labelgen/discordant_decisive_visual_review/manual_annotation_template_report.json` | diagnostic annotation template | structured 40-row sheet for offline human panel review |
@@ -79,6 +84,7 @@
 
 1. Resolve strict LabelGen distribution after 3000 labels: BEVCalib main table still has `+=87/3000 = 2.90%` and `-=45/3000 = 1.50%`; v3 does not change that main table.
 2. v3 diagnostic rescue improved beneficial density but failed harmful density: diagnostic main+v3 gives `+=123/3800 = 3.24%`, `-=51/3800 = 1.34%`.
-3. Continue only with harmful-specific diagnostic rescue for backend instability, detector choice, label-noise semantics, or a new validated sampling route; v3 arm autopsy says not to repeat the same context arms.
-4. Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes; the current attempt timed out without prediction and remains diagnostic-only.
-5. Keep Gate / threshold selection / Eval blocked until Evid-A label distribution and Obs evidence are strong enough.
+3. v4 harmful-specific rescue improved harmful density to `18/800 = 2.25%`, but still fails the 3% line; only the `any_harmful_neighbor_tight` sub-arm is locally promising at `8/247 = 3.24%`.
+4. Continue only with tighter harmful-neighbor diagnostics, backend semantics, detector choice, label-noise semantics, or a new validated sampling route; do not treat the v4 local sub-arm as Gate-ready.
+5. Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes; the current attempt timed out without prediction and remains diagnostic-only.
+6. Keep Gate / threshold selection / Eval blocked until Evid-A label distribution and Obs evidence are strong enough.
