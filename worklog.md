@@ -31,11 +31,12 @@
 14. Manual visual review findings 已补：高细节抽看的代表面板没有明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only。
 15. Manual annotation template 已补：40 个 visual review 样本都有结构化标注行，可逐例填写 projection plausibility、视觉场景条件、object support 和 reviewer confidence。
 16. Initial visual annotation review 已补：40 行均已填写；粗看投影均合理，弱 object support 为 25/40，场景主要是空路面、停车/施工、弯道/路口，仍只支持 diagnostic-only 边界/场景脆弱解释。
-17. Alternate detector/backend preflight 已补：MV2D repo/checkpoint/config 存在，是唯一额外 camera-LiDAR detector 候选；TransFusion-LiDAR 只能做 control；CalibGuard 旧 MV2D smoke 未 ready，不能作为 CalibNeed v1.8 evidence。
-18. MV2D current-T0 tiny prepare 已补：8 个代表样本生成 MV2D info/config/COCO stub；输入 pkl 递归检查无 GT/label/delta/post 字段，COCO annotations 为空；还未跑 MV2D 推理。
-19. MV2D current-T0 tiny runtime probe 已尝试：`calibguard-mv2d` 依赖预检通过，但旧 torch-cu113 栈对 RTX 5080 有兼容警告；240 秒内没有生成 prediction，仍是 runtime diagnostic blocker。
-20. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
-21. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
+17. Visual/label-instability correlation audit 已补：40 行粗看 projection plausible 全为 yes，弱 object support 为 25/40，进一步支持弱目标/场景边界脆弱诊断。
+18. Alternate detector/backend preflight 已补：MV2D repo/checkpoint/config 存在，是唯一额外 camera-LiDAR detector 候选；TransFusion-LiDAR 只能做 control；CalibGuard 旧 MV2D smoke 未 ready，不能作为 CalibNeed v1.8 evidence。
+19. MV2D current-T0 tiny prepare 已补：8 个代表样本生成 MV2D info/config/COCO stub；输入 pkl 递归检查无 GT/label/delta/post 字段，COCO annotations 为空；还未跑 MV2D 推理。
+20. MV2D current-T0 tiny runtime probe 已尝试：`calibguard-mv2d` 依赖预检通过，但旧 torch-cu113 栈对 RTX 5080 有兼容警告；240 秒内没有生成 prediction，仍是 runtime diagnostic blocker。
+21. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
+22. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
 
@@ -98,6 +99,8 @@
 已新增 `manual_annotation_template.csv` 和 `manual_annotation_template_report.json`，把 40 个视觉复核样本转成统一标注表。该表仍是 offline manual review，不进入 trigger feature，也不改变 label distribution blocker。
 
 已新增 `manual_annotation_initial_review.csv` / `.json` / `.md`。初始结构化标注覆盖全部 40 行：粗看 current-T0 投影均合理，25 行 object support 为 weak，场景以 empty road、parked/construction、curve/intersection 为主。该结果只支持“边界/场景脆弱”诊断，仍需要独立人工确认或替代 detector/backend 诊断。
+
+已新增 `visual_label_instability_correlation_report.json` / `.csv` / `.md`。它把 40 行视觉初标和 discordant decisive instability 类型按 sample token 合并，确认粗看 projection plausible 为 40/40，weak object support 为 25/40，instability 类型分布较均衡。这进一步支持“弱目标/场景边界脆弱”解释，但仍是 offline diagnostic，不进入在线特征、LabelGen、阈值或 Gate。
 
 已新增 `alternate_detector_backend_preflight.json` / `.md`。预检显示 BEVFusion 是当前主 detector，不是替代诊断；TransFusion-LiDAR 不使用 camera-LiDAR extrinsic，只能 control；MV2D 有 repo/checkpoint/config，但 CalibNeed v1.8 仍需 current-T0 package、runtime、parser 和 leakage audit，不能复用 CalibGuard 旧产物直接当 evidence。
 
