@@ -167,7 +167,7 @@
     },
     "label_noise_review_kit_handoff_audit": {
       "status": "handoff_ready_awaiting_external_review",
-      "reason": "Review-kit handoff audit ready=True; file hashes recorded=True; this is handoff readiness only and does not complete independent review."
+      "reason": "Review-kit handoff audit ready=True; file hashes recorded=True; visual panel assets=40/40; this is handoff readiness only and does not complete independent review."
     },
     "label_noise_independent_review_merge_gate": {
       "status": "merge_blocked_incomplete_or_invalid_review",
@@ -227,7 +227,7 @@
     "Label-noise mechanism confirmation packet is materialized for offline independent confirmation only.",
     "Independent-confirmation audit is materialized and currently blocks mechanism confirmation because no independent rows are filled.",
     "Two-pass independent review kit is materialized with a reviewer return contract that forbids non-review column edits.",
-    "Review-kit handoff audit is materialized with file hashes and confirms the package is ready to send for external review.",
+    "Review-kit handoff audit is materialized with file hashes and visual panel asset checks, and confirms the package is ready to send for external review.",
     "Independent-review merge gate is materialized and currently rejects the empty review kit, invalid enum values, and immutable context drift.",
     "Reviewed-packet confirmation precheck is materialized and currently reports the reviewed packet is missing.",
     "Label-noise review pipeline self-test is materialized and proves empty/invalid/tampered-context reviews cannot be merged.",
