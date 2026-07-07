@@ -148,12 +148,6 @@ v3 结果审计为 `beneficial_enriched_harmful_blocked`：`out/labelgen/strict_
 
 已新增 `out/obs/backend_specific_obs_diagnostic.json` / `.md`，用 Evid-B 的 GT-free features 分别诊断 BEVCalib 和 I2PNet 标签可观测性。报告只用 dev 摘要选择最优组，test 仅作为 audit-only，不做阈值选择。BEVCalib dev benefit/risk AUC 最高约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`。这些数字说明有局部可观测信号，但不能覆盖 strict label distribution 和 backend decisive instability 两个 blocker。
 
-## 2026-07-08 v5 后下一证据轴与机制确认 packet
-
-已新增 `audit_next_axis_after_v5.py`，输出 `out/labelgen/next_axis_after_v5_audit.json` / `.md`。审计结论是：v3-v5 已足够说明继续重复 tight harmful-neighbor 采样不合理，backend union 重标会把后端特异性噪声写进主标签，MV2D tiny runtime 在当前本机环境仍 blocked；下一步最合适的协议内动作是 label-noise mechanism / independent confirmation。该审计不改标签、不训练 Gate、不选阈值。
-
-已新增 `build_label_noise_mechanism_confirmation_packet.py`，输出 `out/labelgen/label_noise_mechanism_confirmation_packet.csv` 和 `_audit.json` / `.md`。packet 共 131 行，覆盖 93 个 harmful-union、6 个 stable harmful、14 个 stable beneficial 和 40 个已有视觉复核样本，并保留独立复核字段。它是 offline confirmation 材料，不能进入在线特征、主标签表、threshold selection 或 Gate。
-
 ## 2026-07-05 v1.8 顺序复核
 
 已重跑轻量复核：`generate_perturb_manifest.py`、`run_det_sensitivity.py`、`run_obs_smoke.py`。初始结果是 Perturb 可复现、Det sensitivity not passed、Obs 只有 sparse benefit signal。随后已补 LiDAR-only control、reference baseline 和 paired sensitivity，把 Det sensitivity 修正为 mean-score passed。新增 `out/audit/protocol_execution_v1_8.json` 和 `.md`，把 v1.8 从 Gov 到 Paper/Bank/D2 的顺序状态写成审计产物。
@@ -165,3 +159,9 @@ v3 结果审计为 `beneficial_enriched_harmful_blocked`：`out/labelgen/strict_
 ## 2026-07-05 Reference + paired sensitivity
 
 已新增并运行 `run_det_reference_smoke.py` 和 `run_det_paired_sensitivity_smoke.py`。reference/no-perturb cache 写入 `out/det/ref_pred.parquet`，paired sensitivity 写入 `out/det/paired_sensitivity_pred.parquet`。paired 设计为 125 个 base samples × nominal/mild/medium/severe 四等级。按协议里的 mean detection score 判据，BEVFusion score 为 `0.058288 → 0.058251 → 0.058099 → 0.057868`，严格单调退化，且 severe degradation 超过 2x natural baseline。recall 不严格单调，只保留为 audit。
+
+## 2026-07-08 v5 后下一证据轴与机制确认 packet
+
+已新增 `audit_next_axis_after_v5.py`，输出 `out/labelgen/next_axis_after_v5_audit.json` / `.md`。审计结论是：v3-v5 已足够说明继续重复 tight harmful-neighbor 采样不合理，backend union 重标会把后端特异性噪声写进主标签，MV2D tiny runtime 在当前本机环境仍 blocked；下一步最合适的协议内动作是 label-noise mechanism / independent confirmation。该审计不改标签、不训练 Gate、不选阈值。
+
+已新增 `build_label_noise_mechanism_confirmation_packet.py`，输出 `out/labelgen/label_noise_mechanism_confirmation_packet.csv` 和 `_audit.json` / `.md`。packet 共 131 行，覆盖 93 个 harmful-union、6 个 stable harmful、14 个 stable beneficial 和 40 个已有视觉复核样本，并保留独立复核字段。它是 offline confirmation 材料，不能进入在线特征、主标签表、threshold selection 或 Gate。
