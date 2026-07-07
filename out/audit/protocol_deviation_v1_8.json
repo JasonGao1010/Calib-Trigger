@@ -11,6 +11,7 @@
     "backend_instability_audit": true,
     "discordant_decisive_review": true,
     "discordant_decisive_visual_review": true,
+    "manual_visual_review_findings": true,
     "backend_specific_obs_diagnostic": true,
     "obs_3000_weak_signal": true
   },
@@ -53,6 +54,10 @@
       "status": "diagnostic_only_visual_packet",
       "reason": "Offline visual packet has 40 panels and 0 missing info rows; it still requires human review and is not trigger evidence."
     },
+    "manual_visual_review_findings": {
+      "status": "diagnostic_only_preliminary_visual_review",
+      "reason": "Preliminary visual findings cover 40 contact-sheet panels and 11 high-detail panels; findings are diagnostic-only and do not release Gate."
+    },
     "backend_specific_obs": {
       "status": "diagnostic_only_label_distribution_blocked",
       "reason": "Backend-specific Obs diagnostics are materialized, but remain diagnostic-only because strict label distribution and backend decisive agreement are blocked."
@@ -78,6 +83,7 @@
     "Backend-instability and label-noise audit is materialized for BEVCalib/I2P decisive labels.",
     "Discordant decisive label review is materialized and confirms the main issue is boundary/statistical fragility, not stable opposite-sign conflict.",
     "Discordant decisive visual review packet is materialized for offline manual inspection only.",
+    "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
     "Backend-specific Obs diagnostic is materialized with dev summaries separated from test-audit-only metrics.",
     "Obs uses current-T0 calibration, projection geometry, and detector output features only."
   ],
