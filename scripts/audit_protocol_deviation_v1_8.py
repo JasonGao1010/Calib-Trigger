@@ -58,6 +58,7 @@ def main() -> None:
     confirmation_packet = read_json("out/labelgen/label_noise_mechanism_confirmation_packet_audit.json")
     confirmation_audit = read_json("out/labelgen/label_noise_mechanism_confirmation_audit.json")
     independent_review_kit = read_json("out/labelgen/independent_review_kit/review_kit_manifest.json")
+    review_merge = read_json("out/labelgen/independent_review_kit/merge_readiness_audit.json")
 
     label_counts = labels.get("label_counts", {})
     n = int(labels.get("n", 0))
@@ -106,6 +107,7 @@ def main() -> None:
             "label_noise_mechanism_confirmation_packet": bool(confirmation_packet),
             "label_noise_mechanism_confirmation_audit": bool(confirmation_audit),
             "label_noise_independent_review_kit": bool(independent_review_kit),
+            "label_noise_independent_review_merge_gate": bool(review_merge),
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
         "passed": {
@@ -385,6 +387,19 @@ def main() -> None:
                     else "Independent review kit is missing."
                 ),
             },
+            "label_noise_independent_review_merge_gate": {
+                "status": review_merge.get("status", "missing"),
+                "reason": (
+                    f"Merge ready={review_merge.get('merge_ready')}; "
+                    f"visual complete={review_merge.get('integrity', {}).get('visual_complete_rows')}/"
+                    f"{review_merge.get('integrity', {}).get('visual_rows')}, "
+                    f"mechanism complete={review_merge.get('integrity', {}).get('mechanism_complete_rows')}/"
+                    f"{review_merge.get('integrity', {}).get('mechanism_rows')}; "
+                    "no reviewed packet can be used until this passes."
+                    if review_merge
+                    else "Independent review merge gate is missing."
+                ),
+            },
             "risk_observability": {
                 "status": "weak_not_passed",
                 "reason": (
@@ -431,10 +446,11 @@ def main() -> None:
             "Label-noise mechanism confirmation packet is materialized for offline independent confirmation only.",
             "Independent-confirmation audit is materialized and currently blocks mechanism confirmation because no independent rows are filled.",
             "Two-pass independent review kit is materialized to reduce prior-hint bias before mechanism confirmation.",
+            "Independent-review merge gate is materialized and currently rejects the empty review kit.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [
-            "Use the two-pass independent review kit: finish visual blinded pass, finish mechanism adjudication for all rows, merge independent fields, then rerun the confirmation audit.",
+            "Use the two-pass independent review kit, pass the merge readiness gate, then rerun the confirmation audit on the reviewed packet.",
             "Do not keep repeating the same tight harmful-neighbor sampling: v5 found only 79 remaining candidates and harmful stayed below 3%.",
             "Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes.",
             "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass.",
