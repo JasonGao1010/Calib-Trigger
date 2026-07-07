@@ -8,6 +8,7 @@
     "backend_t0_labelgen": true,
     "strict_perbox_labels": true,
     "evid_b_materialized": true,
+    "backend_instability_audit": true,
     "obs_3000_weak_signal": true
   },
   "passed": {
@@ -37,6 +38,10 @@
       "status": "materialized_artifact_gate_passed_label_distribution_blocked",
       "reason": "Evid-B artifacts are materialized and leakage-audited, but they cannot release Gate while strict label distribution is blocked."
     },
+    "backend_instability": {
+      "status": "diagnostic_only",
+      "reason": "BEVCalib/I2P decisive-union agreement is 0.08368200836820083; stable same-sign decisive counts are {'+': 14, '-': 6}."
+    },
     "risk_observability": {
       "status": "weak_not_passed",
       "reason": "Geo+Det risk linear AUC/AP are 0.5139/0.1058."
@@ -55,6 +60,7 @@
     "Projection anomaly sanity audit is now materialized from current-T0 projection geometry.",
     "I2PNet same-protocol labels are materialized and cross-backend Cohen kappa is machine-audited.",
     "Evid-B GT-free feature matrix, registry, split, cost, cross, context, and temporal leak audits are materialized.",
+    "Backend-instability and label-noise audit is materialized for BEVCalib/I2P decisive labels.",
     "Obs uses current-T0 calibration, projection geometry, and detector output features only."
   ],
   "next_required_steps": [
