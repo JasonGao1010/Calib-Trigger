@@ -48,6 +48,10 @@
 
 已新增 `out/labelgen/cross_backend_readiness_audit.json` / `.md`。审计结论是 CalibNeed 本地没有 v1.8 同协议 I2P per-box labels；CalibGuard 里虽然有 I2PNet 历史资产，但 sample 语义、T0、detector 和 label schema 不等同，不能拿来补 CalibNeed 的 cross-backend consistency。
 
+## 2026-07-07 I2P v1.8 split preflight
+
+已新增 `prepare_i2p_calibneed_split.py` 和 `parse_i2p_prediction_for_calibneed.py`。前者按 I2PNet loader 的内部 `Pr` 生成补偿 split，使 `init_extrinsic = T0`，不把 `T_ref`、delta truth 或标签放进后端输入；后者把 I2PNet `prediction.txt` 解析成 CalibNeed 需要的 `i2p_calib_results.jsonl`。这一步只打通严格执行入口，不等于 I2P labels 已经物化。
+
 ## 2026-07-05 v1.8 顺序复核
 
 已重跑轻量复核：`generate_perturb_manifest.py`、`run_det_sensitivity.py`、`run_obs_smoke.py`。初始结果是 Perturb 可复现、Det sensitivity not passed、Obs 只有 sparse benefit signal。随后已补 LiDAR-only control、reference baseline 和 paired sensitivity，把 Det sensitivity 修正为 mean-score passed。新增 `out/audit/protocol_execution_v1_8.json` 和 `.md`，把 v1.8 从 Gov 到 Paper/Bank/D2 的顺序状态写成审计产物。

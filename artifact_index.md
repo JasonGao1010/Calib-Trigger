@@ -29,6 +29,7 @@
 | LabelGen | `out/labelgen/label_protocol_audit.json`, `out/labelgen/label_protocol_audit.md` | protocol audit | p-threshold sensitivity, effect-only ablation, temporal consistency, manual review packet |
 | LabelGen | `out/labelgen/projection_anomaly_audit.json`, `out/labelgen/projection_anomaly_scores.csv` | sanity audit | projection anomaly top-5% label sanity check |
 | LabelGen | `out/labelgen/cross_backend_readiness_audit.json`, `out/labelgen/cross_backend_readiness_audit.md` | blocker audit | checks whether v1.8 I2P labels exist for cross-backend consistency |
+| I2P | `out/i2p/calibneed_i2p_split_report.json`, `out/i2p/calibneed_i2p_split_manifest.csv` | ready-to-run preflight | CalibNeed T0-compensated I2PNet split for same 3000 samples |
 | LabelGen | `out/labelgen/manual_review_candidates.csv` | review packet | high-gain, high-loss, edge-significant, and mixed/weak label candidates |
 | LabelGen | `out/labelgen/label_rescue_report.json`, `out/labelgen/label_rescue_report.md` | rescue audit | 1500 + targeted harmful expansion did not pass distribution gate |
 | LabelGen | `out/labelgen/smoke_report.json` | superseded | legacy smoke report, not current evidence |
