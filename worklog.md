@@ -44,6 +44,10 @@
 
 已修复 docs/claim、gov audit 和 deviation audit 里残留的 500/1500 smoke 旧口径，统一到当前 3000-label rescue 事实：`0=2302, U=566, +=87, -=45`，Obs weak/not passed，Gate blocked。已新增 projection anomaly label sanity check；该审计已经物化，但不能解除 `+/-` distribution blocker。cross-backend consistency 仍需 I2P labels，不能伪造为通过。
 
+## 2026-07-07 cross-backend readiness audit
+
+已新增 `out/labelgen/cross_backend_readiness_audit.json` / `.md`。审计结论是 CalibNeed 本地没有 v1.8 同协议 I2P per-box labels；CalibGuard 里虽然有 I2PNet 历史资产，但 sample 语义、T0、detector 和 label schema 不等同，不能拿来补 CalibNeed 的 cross-backend consistency。
+
 ## 2026-07-05 v1.8 顺序复核
 
 已重跑轻量复核：`generate_perturb_manifest.py`、`run_det_sensitivity.py`、`run_obs_smoke.py`。初始结果是 Perturb 可复现、Det sensitivity not passed、Obs 只有 sparse benefit signal。随后已补 LiDAR-only control、reference baseline 和 paired sensitivity，把 Det sensitivity 修正为 mean-score passed。新增 `out/audit/protocol_execution_v1_8.json` 和 `.md`，把 v1.8 从 Gov 到 Paper/Bank/D2 的顺序状态写成审计产物。

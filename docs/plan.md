@@ -37,7 +37,7 @@
 v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 
 1. Strict LabelGen 的 `+/-` 标签仍太少：3000 samples 中 `+=87` 为 2.90%，`-=45` 为 1.50%，均未达到 v1.8 的 3% 线。
-2. Label protocol audit 已补 projection anomaly sanity check，但该方向性检查未支持 beneficial 富集；cross-backend consistency 仍因 I2P labels 缺失而阻塞。
+2. Label protocol audit 已补 projection anomaly sanity check，但该方向性检查未支持 beneficial 富集；cross-backend readiness audit 确认本地缺 v1.8 同协议 I2P labels，因此 consistency 仍阻塞。
 3. Evid-B 仍是 smoke/partial：full feature universe、feature registry、split table、cost table、temporal leak audit 还没全量物化。
 4. Obs 有 3000-sample weak signal，但 label distribution 未过，所以不能支持 Gate 训练、threshold selection 或 Eval 主表。
 

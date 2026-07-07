@@ -17,6 +17,7 @@ OUT = ROOT / "out" / "labelgen"
 LABELS = OUT / "perbox_labels.csv"
 NUSCENES_ROOT = Path("/home/jasongao/Data/CalibGuard/nuscenes")
 PROJECTION_AUDIT = OUT / "projection_anomaly_audit.json"
+CROSS_BACKEND_READINESS = OUT / "cross_backend_readiness_audit.json"
 
 
 def assign_label_at_p(row: pd.Series, p_thresh: float) -> str:
@@ -166,6 +167,9 @@ def main() -> None:
     projection = {}
     if PROJECTION_AUDIT.exists():
         projection = json.loads(PROJECTION_AUDIT.read_text(encoding="utf-8"))
+    cross_backend = {}
+    if CROSS_BACKEND_READINESS.exists():
+        cross_backend = json.loads(CROSS_BACKEND_READINESS.read_text(encoding="utf-8"))
     base = counts_and_rates(df["label"])
     threshold = {}
     for p in [0.03, 0.05, 0.07]:
@@ -210,7 +214,8 @@ def main() -> None:
             "status": "missing_required_artifact",
             "reason": "raw projection anomaly table is not materialized in this workspace.",
         },
-        "cross_backend_consistency": {
+        "cross_backend_consistency": cross_backend
+        or {
             "status": "missing_required_backend",
             "reason": "Only BEVCalib backend labels are materialized; I2P labels are not available.",
         },
