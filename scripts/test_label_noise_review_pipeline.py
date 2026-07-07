@@ -128,7 +128,7 @@ def write_fixture(base: Path, mode: str) -> dict[str, Path]:
     if mode == "invalid":
         mechanism.loc[mechanism.index[0], "independent_mechanism_label"] = "not_a_valid_mechanism"
     if mode == "tampered_context":
-        mechanism.loc[mechanism.index[0], "label_bev"] = "U"
+        mechanism.loc[mechanism.index[0], "label_bev"] = "tampered_label"
 
     paths = {
         "packet": base / f"{mode}_packet.csv",
