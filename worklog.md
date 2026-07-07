@@ -22,6 +22,7 @@
 5. 3000 Obs 的 NoCalib benefit signal 变弱：linear AUC 0.5826 / AP 0.0498；risk linear AUC 0.5139 / AP 0.1058。
 6. 不能写 Gate ready：`+=87/3000 = 2.90%`、`-=45/3000 = 1.50%`，未达到 v1.8 的 3% 线。
 7. Label protocol audit 已补 p-threshold sensitivity、effect-only ablation、projection anomaly sanity check、时序一致性、人工抽查候选和 cross-backend consistency。I2P 同协议 3000 labels 为 `0=2282, U=589, +=75, -=54`，all-label Cohen kappa 为 0.517，超过 v1.8 的 0.2 线。
+8. Label distribution autopsy 已补，结论是当前硬阻断不是缺 I2P，也不是单纯 paired GT 不足；BEVCalib 主表还差 3 个 beneficial 和 45 个 harmful 才到 3%，harmful 稀疏是主要问题。
 7. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
@@ -55,6 +56,10 @@
 ## 2026-07-07 I2P same-protocol labels and cross-backend audit
 
 已按 v1.8 路线运行 I2PNet：split 补偿使 I2PNet loader 看到的 `init_extrinsic` 等于 CalibNeed 的 `T0`，解析报告 `max_init_abs_error=1.754e-06`。随后用同一 `run_perbox_labels.py` 和同一个 `out/det/t0_3000_pred.parquet` 生成 I2P 3000 strict labels。cross-backend all-label Cohen kappa 为 0.517，超过 v1.8 的 0.2 线；但 decisive-union 子集 kappa 为 -0.341，说明 `+/-` 边界样本仍不稳定，只能作为风险边界。第一硬阻断仍是 BEVCalib 主标签分布：`+=2.90%`、`-=1.50%`。
+
+## 2026-07-07 label distribution autopsy
+
+已新增 `out/labelgen/label_distribution_autopsy.json` / `.md`。诊断结论：BEVCalib 主表需要再增加 `+3` 个 beneficial 和 `+45` 个 harmful 才能达到 3%；I2P 同协议表也仍未达到 3%。p-threshold sensitivity 到 0.07 时 harmful 仍只有 2.8%，effect-size-only 反而更少，projection anomaly 也不支持 beneficial 富集。下一步只能做 harmful-scarce condition-specific Evid rescue 或 full Evid-B 物化，仍不能进入 Gate。
 
 ## 2026-07-05 v1.8 顺序复核
 
