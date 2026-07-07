@@ -1,0 +1,86 @@
+{
+  "schema_version": "calibneed.label_noise_review_kit_handoff.v1",
+  "protocol_version": "v1.8",
+  "status": "handoff_ready_awaiting_external_review",
+  "online_boundary": {
+    "handoff_material_only": true,
+    "does_not_complete_independent_review": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_change_main_label_table": true,
+    "does_not_create_online_features": true,
+    "does_not_release_gate": true
+  },
+  "files": {
+    "out/labelgen/independent_review_kit/review_kit_manifest.json": {
+      "exists": true,
+      "sha256": "61fcaf0084215e839579f5fe3a1e178713105a60452fed0baa14dd1cabd30e4b",
+      "bytes": 3658
+    },
+    "out/labelgen/independent_review_kit/reviewer_codebook.md": {
+      "exists": true,
+      "sha256": "eb85de5ec3f4b225caeaea5fd21eb40ed44999359b465d9af324fa4f58c987c1",
+      "bytes": 2300
+    },
+    "out/labelgen/independent_review_kit/visual_first_pass_blinded.csv": {
+      "exists": true,
+      "sha256": "2201968d299f31a8d190697ead9d0f2e53028b4e5f547c3684bb0828fec48b1e",
+      "bytes": 6968
+    },
+    "out/labelgen/independent_review_kit/mechanism_second_pass_adjudication.csv": {
+      "exists": true,
+      "sha256": "22000a6dee538e432d78b0e0c6aa80738a382165b197350802c5862290711543",
+      "bytes": 57671
+    },
+    "out/labelgen/independent_review_kit/review_kit_blinding_audit.json": {
+      "exists": true,
+      "sha256": "8d93db6bc56f65c40f9f97d23279936c6ffb0d214868b712df13cb50e0070765",
+      "bytes": 2601
+    },
+    "out/labelgen/independent_review_kit/merge_readiness_audit.json": {
+      "exists": true,
+      "sha256": "967999ac82fe6bd17f04219d92b73dd0deac7c06d926f1536de4f92a362e10c2",
+      "bytes": 2578
+    },
+    "out/labelgen/independent_review_kit/review_pipeline_selftest.json": {
+      "exists": true,
+      "sha256": "2192a05a858f26ac721c7647682970fd8401b5898ad8eac2b53246ee33e0f94f",
+      "bytes": 770
+    }
+  },
+  "checks": {
+    "all_files_exist": true,
+    "manifest_status": "review_kit_ready_awaiting_independent_review",
+    "manifest_has_return_contract": true,
+    "codebook_required_phrase_missing": [],
+    "visual_rows": 40,
+    "mechanism_rows": 131,
+    "visual_review_field_nonblank_counts": {
+      "independent_projection_plausible": 0,
+      "independent_object_support_strength": 0,
+      "independent_reviewer_confidence": 0,
+      "independent_notes": 0
+    },
+    "mechanism_review_field_nonblank_counts": {
+      "independent_projection_plausible": 0,
+      "independent_object_support_strength": 0,
+      "independent_mechanism_label": 0,
+      "independent_reviewer_confidence": 0,
+      "independent_notes": 0
+    },
+    "visual_review_fields_blank": true,
+    "mechanism_review_fields_blank": true,
+    "blinding_status": "passed_blinding_and_coverage",
+    "merge_status": "merge_blocked_incomplete_or_invalid_review",
+    "merge_ready": false,
+    "selftest_status": "passed",
+    "selftest_tampered_context_blocked": true
+  },
+  "blocking_reasons": [],
+  "decision": {
+    "ready_for_external_reviewer": true,
+    "can_start_gate": false,
+    "can_claim_mechanism_confirmed": false,
+    "next_step": "Send the codebook plus the two review CSV files to an independent reviewer; merge only after all fields are completed."
+  }
+}
