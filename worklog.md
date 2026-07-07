@@ -23,6 +23,7 @@
 6. 不能写 Gate ready：`+=87/3000 = 2.90%`、`-=45/3000 = 1.50%`，未达到 v1.8 的 3% 线。
 7. Label protocol audit 已补 p-threshold sensitivity、effect-only ablation、projection anomaly sanity check、时序一致性、人工抽查候选和 cross-backend consistency。I2P 同协议 3000 labels 为 `0=2282, U=589, +=75, -=54`，all-label Cohen kappa 为 0.517，超过 v1.8 的 0.2 线。
 8. Label distribution autopsy 已补，结论是当前硬阻断不是缺 I2P，也不是单纯 paired GT 不足；BEVCalib 主表还差 3 个 beneficial 和 45 个 harmful 才到 3%，harmful 稀疏是主要问题。
+9. Harmful-scarce rescue v2 已按 diagnostic-only 路线跑完 1500 samples；beneficial 富集但 harmful 仍只有 1.80%，诊断性合并 4500 后 harmful 仍只有 1.60%，不能放行 Gate。
 7. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
@@ -60,6 +61,12 @@
 ## 2026-07-07 label distribution autopsy
 
 已新增 `out/labelgen/label_distribution_autopsy.json` / `.md`。诊断结论：BEVCalib 主表需要再增加 `+3` 个 beneficial 和 `+45` 个 harmful 才能达到 3%；I2P 同协议表也仍未达到 3%。p-threshold sensitivity 到 0.07 时 harmful 仍只有 2.8%，effect-size-only 反而更少，projection anomaly 也不支持 beneficial 富集。下一步只能做 harmful-scarce condition-specific Evid rescue 或 full Evid-B 物化，仍不能进入 Gate。
+
+## 2026-07-07 harmful-scarce rescue v2
+
+已新增 `plan_harmful_rescue_candidates.py`，生成 `out/labelgen/harmful_rescue_candidates_v2.csv`。候选设计是 diagnostic-only，使用离线 label/GT 统计做采样，不能进入在线 trigger。实际 1500 候选中 harmful-neighbor 216、backend-instability-neighbor 240、mid-density-power 1044，说明可用邻近 harmful/不稳定样本不足。
+
+已执行完整 Det → BEVCalib backend-on-T0 → strict per-box 标签，输出 `out/det/harmful_rescue_v2_pred.parquet`、`out/labelgen/harmful_rescue_v2_calib_results.jsonl` 和 `out/labelgen/harmful_rescue_v2_perbox_labels.csv`。结果为 `0=1349, U=63, +=61, -=27`，beneficial 达到 4.07%，harmful 仍只有 1.80%。`label_rescue_report.json` 的诊断性合并 4500 行为 `0=3651, U=629, +=148, -=72`，harmful 仍只有 1.60%，所以 v1.8 第一硬阻断不变。
 
 ## 2026-07-05 v1.8 顺序复核
 
