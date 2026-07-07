@@ -39,3 +39,5 @@
 - 必须加边界：MV2D tiny runtime 没有产出 prediction，只能说明替代 detector 路线仍被本机 runtime 阻断，不能写成 detector-support evidence。
 - 可以写：40 行视觉/标签不稳定交叉审计支持“弱目标支持和场景边界样本较多”的诊断。
 - 必须加边界：该审计来自离线初始人工标注，不能写成标签已修复、投影机制已证明，或 trigger 可执行特征。
+- 可以写：两个后端的 harmful 并集达到 93，但同号稳定 harmful 只有 6，说明 harmful blocker 主要是后端语义不稳定。
+- 必须加边界：不能把 BEVCalib/I2P 后端并集当成合法重标规则，也不能据此启动 Gate。

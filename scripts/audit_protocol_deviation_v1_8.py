@@ -33,6 +33,7 @@ def main() -> None:
     evid_b = read_json("out/evid/rep.json")
     backend_instability = read_json("out/labelgen/backend_instability_label_noise_audit.json")
     discordant_review = read_json("out/labelgen/discordant_decisive_label_review.json")
+    harmful_semantics = read_json("out/labelgen/harmful_scarcity_backend_semantics_audit.json")
     discordant_visual = read_json("out/labelgen/discordant_decisive_visual_review/report.json")
     manual_visual = read_json("out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json")
     visual_template = read_json("out/labelgen/discordant_decisive_visual_review/manual_annotation_template_report.json")
@@ -65,6 +66,7 @@ def main() -> None:
             },
             "backend_instability_audit": bool(backend_instability),
             "discordant_decisive_review": bool(discordant_review),
+            "harmful_scarcity_backend_semantics": bool(harmful_semantics),
             "discordant_decisive_visual_review": bool(discordant_visual),
             "manual_visual_review_findings": bool(manual_visual),
             "manual_visual_annotation_template": bool(visual_template),
@@ -128,6 +130,16 @@ def main() -> None:
                     f"{discordant_review.get('instability_type_counts', {}).get('opposite_decisive_direction')} opposite decisive direction cases."
                     if discordant_review
                     else "Discordant decisive label review is missing."
+                ),
+            },
+            "harmful_scarcity_backend_semantics": {
+                "status": harmful_semantics.get("status", "missing"),
+                "reason": (
+                    f"Harmful union across BEVCalib/I2P is {harmful_semantics.get('sign_summary', {}).get('harmful', {}).get('union_count')}, "
+                    f"but stable same-sign harmful is only {harmful_semantics.get('sign_summary', {}).get('harmful', {}).get('stable_same_sign_count')}; "
+                    "backend-union relabeling is not allowed."
+                    if harmful_semantics
+                    else "Harmful scarcity backend-semantics audit is missing."
                 ),
             },
             "discordant_decisive_visual_review": {
@@ -229,6 +241,7 @@ def main() -> None:
             "Evid-B GT-free feature matrix, registry, split, cost, cross, context, and temporal leak audits are materialized.",
             "Backend-instability and label-noise audit is materialized for BEVCalib/I2P decisive labels.",
             "Discordant decisive label review is materialized and confirms the main issue is boundary/statistical fragility, not stable opposite-sign conflict.",
+            "Harmful scarcity backend-semantics audit is materialized and shows backend-union harmful would be noisy rather than Gate-ready.",
             "Discordant decisive visual review packet is materialized for offline manual inspection only.",
             "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
             "Manual visual annotation template is materialized as offline review infrastructure.",
