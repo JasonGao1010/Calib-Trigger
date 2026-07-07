@@ -36,6 +36,7 @@
     "label_noise_mechanism_confirmation_audit": true,
     "label_noise_independent_review_kit": true,
     "label_noise_independent_review_merge_gate": true,
+    "label_noise_reviewed_confirmation_precheck": true,
     "obs_3000_weak_signal": true
   },
   "passed": {
@@ -165,6 +166,10 @@
       "status": "merge_blocked_incomplete_or_invalid_review",
       "reason": "Merge ready=False; visual complete=0/40, mechanism complete=0/131; no reviewed packet can be used until this passes."
     },
+    "label_noise_reviewed_confirmation_precheck": {
+      "status": "missing_packet_for_independent_confirmation",
+      "reason": "Reviewed-packet confirmation precheck status=missing_packet_for_independent_confirmation; input=out/labelgen/label_noise_mechanism_confirmation_packet_reviewed.csv; this is expected until merge gate writes the reviewed packet."
+    },
     "risk_observability": {
       "status": "weak_not_passed",
       "reason": "Geo+Det risk linear AUC/AP are 0.5139/0.1058."
@@ -208,6 +213,7 @@
     "Independent-confirmation audit is materialized and currently blocks mechanism confirmation because no independent rows are filled.",
     "Two-pass independent review kit is materialized to reduce prior-hint bias before mechanism confirmation.",
     "Independent-review merge gate is materialized and currently rejects the empty review kit.",
+    "Reviewed-packet confirmation precheck is materialized and currently reports the reviewed packet is missing.",
     "Obs uses current-T0 calibration, projection geometry, and detector output features only."
   ],
   "next_required_steps": [
