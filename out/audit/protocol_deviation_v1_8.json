@@ -14,6 +14,7 @@
     "manual_visual_review_findings": true,
     "manual_visual_annotation_template": true,
     "manual_visual_initial_annotation": true,
+    "alternate_detector_backend_preflight": true,
     "backend_specific_obs_diagnostic": true,
     "obs_3000_weak_signal": true
   },
@@ -68,6 +69,10 @@
       "status": "diagnostic_only_initial_visual_annotation",
       "reason": "Initial visual annotation covers 40 rows; object-support counts are {'weak': 25, 'medium': 15}; it still needs independent confirmation and does not release Gate."
     },
+    "alternate_detector_backend_preflight": {
+      "status": "diagnostic_preflight_only",
+      "reason": "MV2D candidate status is candidate_but_not_calibneed_ready; TransFusion-LiDAR remains control_only_not_labelgen_alternate."
+    },
     "backend_specific_obs": {
       "status": "diagnostic_only_label_distribution_blocked",
       "reason": "Backend-specific Obs diagnostics are materialized, but remain diagnostic-only because strict label distribution and backend decisive agreement are blocked."
@@ -96,6 +101,7 @@
     "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
     "Manual visual annotation template is materialized as offline review infrastructure.",
     "Initial manual visual annotation review is materialized as diagnostic-only scene-fragility evidence.",
+    "Alternate detector/backend preflight is materialized; MV2D is candidate-only and not CalibNeed-ready evidence.",
     "Backend-specific Obs diagnostic is materialized with dev summaries separated from test-audit-only metrics.",
     "Obs uses current-T0 calibration, projection geometry, and detector output features only."
   ],
