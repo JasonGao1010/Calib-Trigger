@@ -61,6 +61,8 @@
 - 必须加边界：review kit 是复核入口，不是复核结果；不能据此写成机制解释、标签修复或 Gate-ready。
 - 可以写：review kit blinding/coverage audit 已物化，确认视觉盲审表没有后端标签/先验解释，机制判读表排除了 prior mechanism hint 和旧人工解释，并且 token 覆盖对齐。
 - 必须加边界：blinding/coverage audit 只验证复核材料结构，不代表独立 reviewer 已完成，也不能确认 label-noise mechanism。
+- 可以写：review kit handoff audit 已物化，记录 reviewer codebook、两张 review CSV 和相关审计文件的哈希，并显示交付包可发送给外部独立 reviewer。
+- 必须加边界：handoff audit 只证明交付包版本一致、可交付，不代表 reviewer 已填写或机制已确认。
 - 可以写：independent-review merge gate 已物化，当前因视觉盲审 `0/40`、机制判读 `0/131` 完成而拒收；该门也会拒收非法枚举、token 覆盖错误和非填写上下文列漂移。
 - 必须加边界：没有通过 merge gate 前，不能生成或使用 reviewed packet，也不能重跑确认审计得出机制结论。
 - 可以写：confirmation audit 已支持用 `--packet` 审计 reviewed packet；当前 reviewed packet 不存在，提前审计会返回 missing。

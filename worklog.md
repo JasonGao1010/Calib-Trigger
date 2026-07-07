@@ -181,3 +181,5 @@ v3 结果审计为 `beneficial_enriched_harmful_blocked`：`out/labelgen/strict_
 已加严 `merge_label_noise_independent_review_kit.py`：merge gate 除了检查漏填、非法枚举、重复和 token 覆盖，现在还会对视觉表和机制表的非填写上下文字段做 immutable drift 检查。`test_label_noise_review_pipeline.py` 已新增 tampered-context 场景，证明复核者误改 `label_bev` 这类上下文字段会被拒收；完整临时复核仍可通过并保持 diagnostic-only。当前真实 review kit 仍为 `0/40`、`0/131`，没有生成 reviewed packet。
 
 已更新 `build_label_noise_independent_review_kit.py` 生成的 `reviewer_codebook.md` 和 `review_kit_manifest.json`：return contract 明确 reviewer 只能填写 `independent_*` 和 notes 字段，不能改 token、case_id、label、backend/effect、panel 或 context 列；codebook 同步列出 blinding audit、merge gate 和 reviewed-packet confirmation 的运行顺序。该更新只修正交付说明，不代表真实复核完成。
+
+已新增 `audit_label_noise_review_kit_handoff.py`，输出 `out/labelgen/independent_review_kit/review_kit_handoff_audit.json` / `.md`。审计记录 reviewer codebook、两张 review CSV、blinding audit、merge audit 和 self-test 的 SHA256，并确认当前 review 字段均为空、blinding audit 通过、merge gate 在复核前按预期 blocked、self-test 通过。状态为 `handoff_ready_awaiting_external_review`，只说明交付包可发给外部独立 reviewer，不代表复核完成。
