@@ -37,6 +37,7 @@
     "label_noise_independent_review_kit": true,
     "label_noise_independent_review_merge_gate": true,
     "label_noise_reviewed_confirmation_precheck": true,
+    "label_noise_review_pipeline_selftest": true,
     "obs_3000_weak_signal": true
   },
   "passed": {
@@ -170,6 +171,10 @@
       "status": "missing_packet_for_independent_confirmation",
       "reason": "Reviewed-packet confirmation precheck status=missing_packet_for_independent_confirmation; input=out/labelgen/label_noise_mechanism_confirmation_packet_reviewed.csv; this is expected until merge gate writes the reviewed packet."
     },
+    "label_noise_review_pipeline_selftest": {
+      "status": "passed",
+      "reason": "Temporary-fixture self-test blocks empty review, blocks invalid enum review, and confirms a complete fixture review remains diagnostic-only; main reviewed packet exists=False."
+    },
     "risk_observability": {
       "status": "weak_not_passed",
       "reason": "Geo+Det risk linear AUC/AP are 0.5139/0.1058."
@@ -214,6 +219,7 @@
     "Two-pass independent review kit is materialized to reduce prior-hint bias before mechanism confirmation.",
     "Independent-review merge gate is materialized and currently rejects the empty review kit.",
     "Reviewed-packet confirmation precheck is materialized and currently reports the reviewed packet is missing.",
+    "Label-noise review pipeline self-test is materialized and proves empty/invalid reviews cannot be merged.",
     "Obs uses current-T0 calibration, projection geometry, and detector output features only."
   ],
   "next_required_steps": [
