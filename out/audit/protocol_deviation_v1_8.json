@@ -10,6 +10,7 @@
     "evid_b_materialized": true,
     "backend_instability_audit": true,
     "discordant_decisive_review": true,
+    "harmful_scarcity_backend_semantics": true,
     "discordant_decisive_visual_review": true,
     "manual_visual_review_findings": true,
     "manual_visual_annotation_template": true,
@@ -55,6 +56,10 @@
     "discordant_decisive_review": {
       "status": "diagnostic_only",
       "reason": "Discordant decisive review is diagnostic-only: 141 two-of-three fragility, 42 statistical-threshold fragility, and 2 opposite decisive direction cases."
+    },
+    "harmful_scarcity_backend_semantics": {
+      "status": "diagnostic_only_backend_semantics_audit",
+      "reason": "Harmful union across BEVCalib/I2P is 93, but stable same-sign harmful is only 6; backend-union relabeling is not allowed."
     },
     "discordant_decisive_visual_review": {
       "status": "diagnostic_only_visual_packet",
@@ -112,6 +117,7 @@
     "Evid-B GT-free feature matrix, registry, split, cost, cross, context, and temporal leak audits are materialized.",
     "Backend-instability and label-noise audit is materialized for BEVCalib/I2P decisive labels.",
     "Discordant decisive label review is materialized and confirms the main issue is boundary/statistical fragility, not stable opposite-sign conflict.",
+    "Harmful scarcity backend-semantics audit is materialized and shows backend-union harmful would be noisy rather than Gate-ready.",
     "Discordant decisive visual review packet is materialized for offline manual inspection only.",
     "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
     "Manual visual annotation template is materialized as offline review infrastructure.",
