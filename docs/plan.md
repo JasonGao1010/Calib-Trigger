@@ -56,20 +56,21 @@ v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 18. Label-noise mechanism confirmation packet 已补：131 行 offline review packet 覆盖 93 个 harmful-union、6 个 stable harmful、14 个 stable beneficial 和 40 个已有视觉复核样本；它只服务独立确认，不能进入在线特征或主标签表。
 19. Independent-confirmation audit 已补：当前 `0/131` 行完成独立复核，状态为 `awaiting_independent_confirmation`；因此不能写成 label-noise mechanism 已确认。
 20. Two-pass independent review kit 已补：40 行视觉盲审表隐藏后端标签，131 行机制判读表不带 prior mechanism hint；它只是复核入口，不能释放 Gate。
-21. Independent-review merge gate 已补：当前视觉盲审 `0/40`、机制判读 `0/131` 完成，merge 被拒收，不会生成 reviewed packet。
-22. Reviewed-packet confirmation 入口已补：confirmation audit 支持 `--packet` 指向 reviewed packet；当前 reviewed packet 缺失，提前审计只会返回 missing，不会确认机制。
-23. Review pipeline self-test 已补：临时样本证明空复核和非法枚举会被 merge gate 拒收，完整临时复核也只进入 diagnostic-only confirmation；这不是真实独立复核完成。
-24. Discordant decisive visual review packet 已补：40 个代表样本已生成视觉面板，但还需要人工逐例复核，不能直接转成结论或特征。
-25. Manual visual review findings 已补：初查未见明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；仍需结构化标注或替代 detector/backend 验证。
-26. Manual annotation template 已补：40 个视觉样本已转成统一人工标注表，下一步可填写 projection plausibility、视觉场景条件和 reviewer confidence。
-27. Initial visual annotation review 已补：40 行均已初始标注，弱 object support 为主，仍需独立确认或替代 detector/backend 诊断。
-28. Visual/label-instability correlation 已补：40 行粗看 projection plausible 全为 yes，weak object support 为 25/40；它只支持边界/场景脆弱诊断。
-29. Alternate detector/backend preflight 已补：MV2D 是候选 detector 诊断，但还缺 CalibNeed current-T0 package、runtime、parser 和 leakage audit；旧 CalibGuard MV2D 不能复用为本课题证据。
-30. MV2D current-T0 tiny prepare 已补：8-row package 和 input contract audit 已落盘，forbidden-key audit 通过；这仍是 prepare-only，不是 detector result。
-31. MV2D current-T0 tiny runtime probe 已尝试：依赖预检通过，但 240 秒内没有 prediction；当前只能记录为 runtime diagnostic blocker，不能作为 detector result。
-32. Backend-specific Obs diagnostic 已补：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`；这只能作为诊断信号，不能转成 Gate。
-33. Obs 有 3000-sample weak signal，但 label distribution 未过，所以不能支持 Gate 训练、threshold selection 或 Eval 主表。
+21. Review kit blinding/coverage audit 已补：视觉盲审表无后端标签、prior hint 或旧人工解释；机制判读表排除 prior mechanism hint 和旧人工解释，覆盖与 131 行 packet 对齐。这只证明复核入口合规，不是真实复核完成。
+22. Independent-review merge gate 已补：当前视觉盲审 `0/40`、机制判读 `0/131` 完成，merge 被拒收，不会生成 reviewed packet。
+23. Reviewed-packet confirmation 入口已补：confirmation audit 支持 `--packet` 指向 reviewed packet；当前 reviewed packet 缺失，提前审计只会返回 missing，不会确认机制。
+24. Review pipeline self-test 已补：临时样本证明空复核和非法枚举会被 merge gate 拒收，完整临时复核也只进入 diagnostic-only confirmation；这不是真实独立复核完成。
+25. Discordant decisive visual review packet 已补：40 个代表样本已生成视觉面板，但还需要人工逐例复核，不能直接转成结论或特征。
+26. Manual visual review findings 已补：初查未见明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；仍需结构化标注或替代 detector/backend 验证。
+27. Manual annotation template 已补：40 个视觉样本已转成统一人工标注表，下一步可填写 projection plausibility、视觉场景条件和 reviewer confidence。
+28. Initial visual annotation review 已补：40 行均已初始标注，弱 object support 为主，仍需独立确认或替代 detector/backend 诊断。
+29. Visual/label-instability correlation 已补：40 行粗看 projection plausible 全为 yes，weak object support 为 25/40；它只支持边界/场景脆弱诊断。
+30. Alternate detector/backend preflight 已补：MV2D 是候选 detector 诊断，但还缺 CalibNeed current-T0 package、runtime、parser 和 leakage audit；旧 CalibGuard MV2D 不能复用为本课题证据。
+31. MV2D current-T0 tiny prepare 已补：8-row package 和 input contract audit 已落盘，forbidden-key audit 通过；这仍是 prepare-only，不是 detector result。
+32. MV2D current-T0 tiny runtime probe 已尝试：依赖预检通过，但 240 秒内没有 prediction；当前只能记录为 runtime diagnostic blocker，不能作为 detector result。
+33. Backend-specific Obs diagnostic 已补：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`；这只能作为诊断信号，不能转成 Gate。
+34. Obs 有 3000-sample weak signal，但 label distribution 未过，所以不能支持 Gate 训练、threshold selection 或 Eval 主表。
 
 ## 本轮顺序审计结论
 
-`out/audit/protocol_execution_v1_8.json` 和 `.md` 已按协议顺序记录每个阶段的状态。当前能合法完成的是 Gov、Perturb、Det current-T0 cache、LiDAR-only control、reference baseline、paired sensitivity cache、3000 BEVCalib/I2P LabelGen、strict per-box labels、projection anomaly sanity audit、cross-backend consistency audit、Evid-B GT-free feature materialization、discordant decisive 诊断复核包、harmful scarcity backend-semantics audit、strict label enrichment feasibility audit、strict enrichment rescue v3 diagnostic Det/LabelGen/per-box result、v3 arm autopsy、harmful-specific rescue v4 diagnostic result、harmful-neighbor tight rescue v5 exhausted diagnostic result、v5 后下一轴审计、label-noise mechanism confirmation packet、independent-confirmation audit、two-pass independent review kit、independent-review merge gate、reviewed-packet confirmation 入口、review pipeline self-test、manual visual preliminary findings、visual/label-instability correlation、MV2D prepare/runtime blocker 诊断和 Obs weak signal。第一个硬阻断仍是 Evid-A strict label distribution。该条件未过前，后续 Base / Gate / Eval / Abl / Paper 只能列为 blocked，不能写成完成。
+`out/audit/protocol_execution_v1_8.json` 和 `.md` 已按协议顺序记录每个阶段的状态。当前能合法完成的是 Gov、Perturb、Det current-T0 cache、LiDAR-only control、reference baseline、paired sensitivity cache、3000 BEVCalib/I2P LabelGen、strict per-box labels、projection anomaly sanity audit、cross-backend consistency audit、Evid-B GT-free feature materialization、discordant decisive 诊断复核包、harmful scarcity backend-semantics audit、strict label enrichment feasibility audit、strict enrichment rescue v3 diagnostic Det/LabelGen/per-box result、v3 arm autopsy、harmful-specific rescue v4 diagnostic result、harmful-neighbor tight rescue v5 exhausted diagnostic result、v5 后下一轴审计、label-noise mechanism confirmation packet、independent-confirmation audit、two-pass independent review kit、review kit blinding/coverage audit、independent-review merge gate、reviewed-packet confirmation 入口、review pipeline self-test、manual visual preliminary findings、visual/label-instability correlation、MV2D prepare/runtime blocker 诊断和 Obs weak signal。第一个硬阻断仍是 Evid-A strict label distribution。该条件未过前，后续 Base / Gate / Eval / Abl / Paper 只能列为 blocked，不能写成完成。
