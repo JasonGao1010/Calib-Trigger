@@ -39,6 +39,7 @@
 | LabelGen | `out/labelgen/discordant_decisive_label_review.json`, `out/labelgen/discordant_decisive_label_review.md` | diagnostic audit | discordant decisive breakdown: 2-of-3 fragility dominates, opposite sign is rare |
 | LabelGen | `out/labelgen/discordant_decisive_label_review_classified.csv`, `out/labelgen/discordant_decisive_label_review_packet.csv` | review packet | classified discordant decisive rows and representative samples |
 | LabelGen | `out/labelgen/discordant_decisive_visual_review/report.json`, `out/labelgen/discordant_decisive_visual_review/contact_sheet.png` | diagnostic visual packet | 40 representative discordant decisive samples with CAM_FRONT + current-T0 LiDAR projection for offline manual review |
+| LabelGen | `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json`, `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.md` | diagnostic visual findings | preliminary manual review: no obvious global projection failure; likely weak-object/occlusion/scene-boundary fragility |
 | Evid-B | `out/evid/x.csv`, `out/evid/q.csv`, `out/evid/c.csv` | materialized label-blocked | GT-free feature matrix, quality table, and cost table for 3000 samples |
 | Evid-B | `out/evid/reg.csv`, `out/evid/leak.csv`, `out/evid/leak_temporal.csv` | materialized label-blocked | feature registry and leakage audits; no label/Tb/delta/post-calibration features |
 | Evid-B | `out/evid/split.csv`, `out/evid/rep.json`, `out/evid/audit.md` | materialized label-blocked | scene-disjoint split and machine audit; artifact gate passed but label distribution blocks Gate |
@@ -64,5 +65,5 @@
 
 1. Resolve strict LabelGen distribution after 3000 labels: BEVCalib needs `+3` more beneficial and `+45` more harmful labels to reach 3% on n=3000.
 2. Continue only with diagnostic rescue for backend instability, detector choice, or label-noise analysis; harmful rescue v2 still fails harmful >= 3%.
-3. Manually inspect the visual review packet or test alternate detector/backend as diagnostic evidence; current discordance is mostly strict-rule fragility.
+3. Convert the preliminary visual review into either structured manual annotation or an alternate detector/backend diagnostic; current discordance is mostly strict-rule and scene-boundary fragility.
 4. Keep Gate / threshold selection / Eval blocked until Evid-A label distribution and Obs evidence are strong enough.

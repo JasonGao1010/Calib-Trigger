@@ -28,8 +28,9 @@
 11. Backend-instability / label-noise audit 已物化：BEVCalib/I2P all-label agreement 高，但 decisive-union agreement 只有 8.37%，同号稳定 decisive 只有 `+14/-6`，说明统一 Gate 训练前必须先处理后端边界不稳定。
 12. Discordant decisive label review 已物化：219 个 discordant decisive 样本中，141 个是 2-of-3 边界脆弱、42 个是统计阈值脆弱，真正 opposite decisive 只有 2 个；这更像严格标签规则和后端边界样本脆弱，不是简单缺样本。
 13. Discordant decisive visual review packet 已物化：40 个代表样本已生成 CAM_FRONT + current-T0 LiDAR 投影面板，供人工复核边界样本；它不训练 trigger、不选阈值、不改主标签。
-14. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
-15. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
+14. Manual visual review findings 已补：高细节抽看的代表面板没有明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only。
+15. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
+16. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
 
@@ -86,6 +87,8 @@
 已进一步新增 `discordant_decisive_label_review.json` / `.md`。在 219 个 discordant decisive 样本里，141 个是 2-of-3 fragility，42 个是 statistical-threshold fragility，只有 2 个是 opposite decisive direction。当前问题更像 strict statistical rule 在边界样本上脆弱，而不是两个后端稳定地产生相反语义。
 
 已新增 `discordant_decisive_visual_review/`。该目录包含 40 个 representative discordant decisive 样本的 CAM_FRONT + current-T0 LiDAR 投影面板和 contact sheet；状态是 diagnostic-only visual packet，只能用于人工复核，不进入在线 trigger 证据。
+
+已新增 `manual_visual_review_findings.json` / `.md`。人工初查所有 contact-sheet 面板，并高细节打开 11 个代表面板；没有看到明显全局投影错误，更多是弱目标支持、远/小目标、树影、遮挡、弯道、停车或施工环境导致的边界不稳定。该结果只能指导后续结构化人工标注或替代 detector/backend 诊断。
 
 ## 2026-07-07 backend-specific Obs diagnostic
 

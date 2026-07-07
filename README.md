@@ -23,6 +23,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - 已诊断：backend-instability / label-noise audit 显示两个后端 decisive 样本同号稳定的只有 `20` 个（`+14/-6`），统一 Gate 仍不成立
 - 已复核：discordant decisive review 显示 219 个不稳定 decisive 样本中，`141` 个属于 2-of-3 边界脆弱，`42` 个属于统计阈值脆弱，真正相反方向只有 `2` 个
 - 已补视觉复核包：40 个 representative discordant decisive 样本已渲染为 CAM_FRONT + current-T0 LiDAR 投影面板；这只是人工复核材料，还不能写成视觉解释结论
+- 已初步人工复核：高细节抽看的代表面板没有显示明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only
 - 已补充：backend-specific Obs diagnostic 显示 BEVCalib dev benefit/risk AUC 最高约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`；这些只能指导诊断，不能作为 Gate 或阈值结果
 - 不能开始：Gate 训练、threshold selection、Eval 主表、benefit-compute Pareto
 - 新增审计：`out/audit/protocol_execution_v1_8.json` / `.md` 按协议顺序记录每一步状态和阻断
@@ -55,6 +56,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - `out/labelgen/backend_instability_label_noise_audit.json` 记录 backend-specific label instability：all-label agreement 被 `0/U` 主导，`+/-` decisive-union agreement 只有 `0.0837`。
 - `out/labelgen/discordant_decisive_label_review.json` 记录 discordant decisive 样本复核：主要是 2-of-3 和统计阈值脆弱，不是后端直接相反。
 - `out/labelgen/discordant_decisive_visual_review/report.json` 和 `contact_sheet.png` 是 40 个代表性 discordant decisive 样本的离线视觉复核包，不能进入在线特征。
+- `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json` 记录人工视觉初查：没有明显全局投影错误，当前更像边界/场景脆弱诊断。
 - `out/obs/backend_specific_obs_diagnostic.json` 记录 backend-specific observability diagnostic；dev-only 摘要与 test-audit-only 分开，未训练 Gate、未选阈值。
 - `out/obs/smoke_report.json` 记录 3000-sample weak/not-passed signal，`gate_ready=false`。
 - `archive/proxy/` 只保留历史 proxy 脚本，不属于主线 pipeline。
