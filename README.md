@@ -24,7 +24,8 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - 已复核：discordant decisive review 显示 219 个不稳定 decisive 样本中，`141` 个属于 2-of-3 边界脆弱，`42` 个属于统计阈值脆弱，真正相反方向只有 `2` 个
 - 已补 harmful scarcity backend-semantics audit：两个后端 harmful 并集为 `93/3000`，看似过 3%，但同号稳定 harmful 只有 `6/3000`；不能用后端并集重标放行
 - 已补 strict label enrichment feasibility audit：主 3000 里有 `6` 个 slice 点估计同时过 `+/- >=3%`，但稳健下界候选为 `0`；只能指导下一轮诊断采样，不能作为采样方案成功
-- 已生成 strict enrichment rescue v3 候选集：800 个未标注样本，按 weak-slice neighbor / parking / intersection / medium-severe 四个诊断 arm 配平；尚未跑 detector 或 LabelGen
+- 已跑完 strict enrichment rescue v3：800 个诊断样本完成 Det/LabelGen/per-box；分布为 `0=722, U=36, +=36, -=6`，beneficial 达到 `4.50%`，但 harmful 只有 `0.75%`
+- v3 结论：候选富集只改善 beneficial；诊断性合并主 3000 + v3 后 `+=123/3800 = 3.24%`，`-=51/3800 = 1.34%`，harmful 仍阻断 Gate
 - 已补视觉复核包：40 个 representative discordant decisive 样本已渲染为 CAM_FRONT + current-T0 LiDAR 投影面板；这只是人工复核材料，还不能写成视觉解释结论
 - 已初步人工复核：高细节抽看的代表面板没有显示明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only
 - 已生成结构化标注入口：40 行 manual annotation template 已落盘，下一步可逐例填写 projection plausibility、视觉场景条件和 reviewer confidence
@@ -66,7 +67,10 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - `out/labelgen/discordant_decisive_label_review.json` 记录 discordant decisive 样本复核：主要是 2-of-3 和统计阈值脆弱，不是后端直接相反。
 - `out/labelgen/harmful_scarcity_backend_semantics_audit.json` 记录 harmful 稀疏的后端语义诊断：并集不等于可执行重标。
 - `out/labelgen/strict_label_enrichment_feasibility_audit.json` 记录严格标签富集可行性诊断：有弱 slice 候选，但无稳健采样方案。
-- `out/labelgen/strict_enrichment_rescue_candidates_v3_report.json` 记录下一轮 diagnostic sampling 候选设计：只是一份候选集，还不是 Det/LabelGen 证据。
+- `out/det/strict_enrichment_rescue_v3_T0_forbidden_key_audit.json` 记录 v3 current-T0 info cache forbidden-key audit：已剥离 GT/label 字段。
+- `out/det/strict_enrichment_rescue_v3_pred.parquet` 和 `out/det/strict_enrichment_rescue_v3_manifest.json` 记录 v3 current-T0 BEVFusion detector 诊断输出。
+- `out/labelgen/strict_enrichment_rescue_v3_full_report.json` 和 `out/labelgen/strict_enrichment_rescue_v3_calib_results.jsonl` 记录 v3 BEVCalib backend-on-T0 `Tb` 诊断输出。
+- `out/labelgen/strict_enrichment_rescue_v3_perbox_report.json`、`out/labelgen/strict_enrichment_rescue_v3_perbox_labels.csv` 和 `out/labelgen/strict_enrichment_rescue_v3_result_audit.json` 记录 v3 strict per-box 结果：beneficial 富集，harmful 仍不足。
 - `out/labelgen/discordant_decisive_visual_review/report.json` 和 `contact_sheet.png` 是 40 个代表性 discordant decisive 样本的离线视觉复核包，不能进入在线特征。
 - `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json` 记录人工视觉初查：没有明显全局投影错误，当前更像边界/场景脆弱诊断。
 - `out/labelgen/discordant_decisive_visual_review/manual_annotation_template.csv` 是 40 行结构化人工标注表，仍然只属于离线复核。

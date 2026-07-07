@@ -36,6 +36,8 @@ def main() -> None:
     harmful_semantics = read_json("out/labelgen/harmful_scarcity_backend_semantics_audit.json")
     enrichment_feasibility = read_json("out/labelgen/strict_label_enrichment_feasibility_audit.json")
     enrichment_candidates = read_json("out/labelgen/strict_enrichment_rescue_candidates_v3_report.json")
+    enrichment_v3_result = read_json("out/labelgen/strict_enrichment_rescue_v3_result_audit.json")
+    enrichment_v3_info_audit = read_json("out/det/strict_enrichment_rescue_v3_T0_forbidden_key_audit.json")
     discordant_visual = read_json("out/labelgen/discordant_decisive_visual_review/report.json")
     manual_visual = read_json("out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json")
     visual_template = read_json("out/labelgen/discordant_decisive_visual_review/manual_annotation_template_report.json")
@@ -71,6 +73,8 @@ def main() -> None:
             "harmful_scarcity_backend_semantics": bool(harmful_semantics),
             "strict_label_enrichment_feasibility": bool(enrichment_feasibility),
             "strict_enrichment_rescue_candidates_v3": bool(enrichment_candidates),
+            "strict_enrichment_rescue_v3_result": bool(enrichment_v3_result),
+            "strict_enrichment_rescue_v3_t0_cache_audit": bool(enrichment_v3_info_audit),
             "discordant_decisive_visual_review": bool(discordant_visual),
             "manual_visual_review_findings": bool(manual_visual),
             "manual_visual_annotation_template": bool(visual_template),
@@ -156,11 +160,30 @@ def main() -> None:
                 ),
             },
             "strict_enrichment_rescue_candidates_v3": {
-                "status": enrichment_candidates.get("status", "missing"),
+                "status": enrichment_v3_result.get("status", enrichment_candidates.get("status", "missing")),
                 "reason": (
-                    f"Changed diagnostic candidate set has {enrichment_candidates.get('n_candidates')} rows with arm counts {enrichment_candidates.get('arm_counts')}; no Det/LabelGen result yet."
+                    "Det/LabelGen/per-box labels are complete for v3; "
+                    f"v3 += {enrichment_v3_result.get('v3_distribution', {}).get('counts', {}).get('+')}/"
+                    f"{enrichment_v3_result.get('v3_distribution', {}).get('n')} "
+                    f"({enrichment_v3_result.get('v3_distribution', {}).get('rates', {}).get('+', 0.0):.2%}), "
+                    f"-= {enrichment_v3_result.get('v3_distribution', {}).get('counts', {}).get('-')}/"
+                    f"{enrichment_v3_result.get('v3_distribution', {}).get('n')} "
+                    f"({enrichment_v3_result.get('v3_distribution', {}).get('rates', {}).get('-', 0.0):.2%}); "
+                    f"diagnostic main+v3 harmful remains {enrichment_v3_result.get('combined_main_plus_v3_diagnostic', {}).get('rates', {}).get('-', 0.0):.2%}, so Gate remains blocked."
+                    if enrichment_v3_result
+                    else f"Changed diagnostic candidate set has {enrichment_candidates.get('n_candidates')} rows with arm counts {enrichment_candidates.get('arm_counts')}; no Det/LabelGen result yet."
                     if enrichment_candidates
                     else "Strict enrichment rescue v3 candidate set is missing."
+                ),
+            },
+            "strict_enrichment_rescue_v3_t0_cache_audit": {
+                "status": "passed" if enrichment_v3_info_audit.get("forbidden_key_pass") else "missing_or_failed",
+                "reason": (
+                    f"T0 info cache forbidden-key pass={enrichment_v3_info_audit.get('forbidden_key_pass')}; "
+                    f"removed keys={enrichment_v3_info_audit.get('removed_forbidden_key_counts')}; "
+                    f"residual={enrichment_v3_info_audit.get('residual_forbidden_keys')}."
+                    if enrichment_v3_info_audit
+                    else "Strict enrichment rescue v3 T0 cache forbidden-key audit is missing."
                 ),
             },
             "discordant_decisive_visual_review": {
@@ -264,7 +287,8 @@ def main() -> None:
             "Discordant decisive label review is materialized and confirms the main issue is boundary/statistical fragility, not stable opposite-sign conflict.",
             "Harmful scarcity backend-semantics audit is materialized and shows backend-union harmful would be noisy rather than Gate-ready.",
             "Strict label enrichment feasibility audit is materialized; observed slices are weak candidates but not a robust sampling solution.",
-            "Strict enrichment rescue v3 candidate set is materialized as a changed diagnostic sampling plan only.",
+            "Strict enrichment rescue v3 Det/LabelGen/per-box diagnostics are materialized; beneficial density improves but harmful remains sparse.",
+            "Strict enrichment rescue v3 T0 info cache strips GT/label fields and records a forbidden-key audit.",
             "Discordant decisive visual review packet is materialized for offline manual inspection only.",
             "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
             "Manual visual annotation template is materialized as offline review infrastructure.",
@@ -277,7 +301,8 @@ def main() -> None:
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [
-            "Run Evid rescue diagnostics for backend instability and label noise; do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes.",
+            "Redesign Evid rescue toward harmful-specific semantics/backend instability; strict enrichment rescue v3 improved beneficial density but did not solve harmful scarcity.",
+            "Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes.",
             "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass.",
         ],
     }
