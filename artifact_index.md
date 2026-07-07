@@ -30,6 +30,10 @@
 | LabelGen | `out/labelgen/projection_anomaly_audit.json`, `out/labelgen/projection_anomaly_scores.csv` | sanity audit | projection anomaly top-5% label sanity check |
 | LabelGen | `out/labelgen/cross_backend_readiness_audit.json`, `out/labelgen/cross_backend_readiness_audit.md` | consistency audit | I2P same-protocol labels exist; all-label Cohen kappa `0.517 > 0.2` |
 | LabelGen | `out/labelgen/label_distribution_autopsy.json`, `out/labelgen/label_distribution_autopsy.md` | diagnostic audit | harmful shortage autopsy; diagnostic-only, no trigger training or threshold selection |
+| LabelGen | `out/labelgen/harmful_rescue_candidates_v2.csv`, `out/labelgen/harmful_rescue_candidates_v2_report.json` | diagnostic candidate set | harmful-neighbor / backend-instability / mid-density rescue design |
+| Det | `out/det/harmful_rescue_v2_pred.parquet`, `out/det/harmful_rescue_v2_manifest.json` | diagnostic rescue cache | 1500 current-T0 BEVFusion predictions for harmful-scarce rescue v2 |
+| LabelGen | `out/labelgen/harmful_rescue_v2_full_report.json`, `out/labelgen/harmful_rescue_v2_calib_results.jsonl` | diagnostic backend cache | leakage-free BEVCalib `Tb` for rescue v2 |
+| LabelGen | `out/labelgen/harmful_rescue_v2_perbox_labels.csv`, `out/labelgen/harmful_rescue_v2_perbox_report.json` | diagnostic labels | rescue v2: `0=1349, U=63, +=61, -=27`; harmful still below 3% |
 | I2P | `out/i2p/calibneed_i2p_split_report.json`, `out/i2p/calibneed_i2p_split_manifest.csv` | ready-to-run preflight | CalibNeed T0-compensated I2PNet split for same 3000 samples |
 | I2P | `out/labelgen/i2p_calib_results.jsonl`, `out/labelgen/i2p_calib_results_report.json` | ready | parsed I2PNet backend `Tb` rows for the same 3000 samples |
 | I2P | `out/labelgen/i2p_perbox_labels.csv`, `out/labelgen/i2p_perbox_report.json` | strict labels ready | I2P 3000 labels: `0=2282, U=589, +=75, -=54` |
@@ -48,6 +52,6 @@
 ## Next Required Artifacts
 
 1. Resolve strict LabelGen distribution after 3000 labels: BEVCalib needs `+3` more beneficial and `+45` more harmful labels to reach 3% on n=3000.
-2. Run condition-specific Evid rescue focused on harmful-scarce slices, without changing labels or training a trigger.
+2. Continue only with diagnostic rescue for backend instability, detector choice, or label-noise analysis; harmful rescue v2 still fails harmful >= 3%.
 3. Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit.
 4. Keep Gate / threshold selection / Eval blocked until Evid and Obs evidence are strong enough.
