@@ -29,6 +29,8 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - v3 归因：四个采样 arm 都没达到 harmful 3%；不能重复同一批 context arm 当作 harmful rescue
 - 已跑完 harmful-specific rescue v4：800 个样本完成 Det/LabelGen/per-box；分布为 `0=701, U=59, +=22, -=18`，harmful 提升到 `2.25%`，但仍低于 3%
 - v4 结论：`any_harmful_neighbor_tight` 子臂达到 `8/247 = 3.24%`，是目前最有希望的局部方向；但 v4 整体和主表仍不能放行 Gate
+- 已跑完 harmful-neighbor tight rescue v5：剩余紧邻池只有 `79/800` 个候选，最终 `0=74, +=3, U=1, -=1`；v4 局部 harmful 富集没有复现
+- v5 结论：继续重复同类 tight harmful-neighbor 采样已经不合理，后续必须转向新的后端语义/label-noise/替代 detector 诊断
 - 已补视觉复核包：40 个 representative discordant decisive 样本已渲染为 CAM_FRONT + current-T0 LiDAR 投影面板；这只是人工复核材料，还不能写成视觉解释结论
 - 已初步人工复核：高细节抽看的代表面板没有显示明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only
 - 已生成结构化标注入口：40 行 manual annotation template 已落盘，下一步可逐例填写 projection plausibility、视觉场景条件和 reviewer confidence
@@ -78,6 +80,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - `out/labelgen/harmful_specific_rescue_candidates_v4_report.json` 记录 v4 harmful-specific candidate design：稳定 harmful anchor 很少，候选主要来自任一 harmful 邻近和 mild/rain-night 风险尾部。
 - `out/det/harmful_specific_rescue_v4_T0_forbidden_key_audit.json`、`out/det/harmful_specific_rescue_v4_pred.parquet` 和 `out/det/harmful_specific_rescue_v4_manifest.json` 记录 v4 current-T0 detector 诊断输出与 forbidden-key audit。
 - `out/labelgen/harmful_specific_rescue_v4_full_report.json`、`out/labelgen/harmful_specific_rescue_v4_perbox_report.json` 和 `out/labelgen/harmful_specific_rescue_v4_result_audit.json` 记录 v4 结果：harmful 比 v3 改善，但仍不足以过 Gate。
+- `out/labelgen/harmful_neighbor_tight_rescue_candidates_v5_report.json` 和 `out/labelgen/harmful_neighbor_tight_rescue_v5_result_audit.json` 记录 v5：剩余紧邻候选池耗尽，tight harmful-neighbor 线索未复现。
 - `out/labelgen/discordant_decisive_visual_review/report.json` 和 `contact_sheet.png` 是 40 个代表性 discordant decisive 样本的离线视觉复核包，不能进入在线特征。
 - `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json` 记录人工视觉初查：没有明显全局投影错误，当前更像边界/场景脆弱诊断。
 - `out/labelgen/discordant_decisive_visual_review/manual_annotation_template.csv` 是 40 行结构化人工标注表，仍然只属于离线复核。
