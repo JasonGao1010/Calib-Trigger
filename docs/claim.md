@@ -47,3 +47,5 @@
 - 必须加边界：v3 harmful 只有 `6/800 = 0.75%`；诊断性合并主 3000 + v3 后 harmful 仍只有 `51/3800 = 1.34%`。主标签表不改，不能写成 distribution blocker 已缓解、采样方案成功或 Gate 可启动。
 - 可以写：v3 arm autopsy 显示现有 context arm 没有解决 harmful scarcity，后续需要转向 harmful-specific backend semantics、label noise 或替代 detector/backend 诊断。
 - 必须加边界：arm autopsy 是离线标签归因，不能作为在线 trigger 特征或阈值选择依据。
+- 可以写：harmful-specific rescue v4 将 harmful 密度从 v3 的 `0.75%` 提高到 `2.25%`，说明任一后端 harmful 邻域比普通 context arm 更接近目标。
+- 必须加边界：v4 整体仍低于 3%，主表仍是 `+=87/3000`、`-=45/3000`；`any_harmful_neighbor_tight` 的 `8/247 = 3.24%` 只是局部诊断线索，不能写成 Gate-ready 或采样方案成功。
