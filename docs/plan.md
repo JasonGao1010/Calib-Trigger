@@ -50,9 +50,10 @@ v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 12. Initial visual annotation review 已补：40 行均已初始标注，弱 object support 为主，仍需独立确认或替代 detector/backend 诊断。
 13. Alternate detector/backend preflight 已补：MV2D 是候选 detector 诊断，但还缺 CalibNeed current-T0 package、runtime、parser 和 leakage audit；旧 CalibGuard MV2D 不能复用为本课题证据。
 14. MV2D current-T0 tiny prepare 已补：8-row package 和 input contract audit 已落盘，forbidden-key audit 通过；这仍是 prepare-only，不是 detector result。
-15. Backend-specific Obs diagnostic 已补：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`；这只能作为诊断信号，不能转成 Gate。
-16. Obs 有 3000-sample weak signal，但 label distribution 未过，所以不能支持 Gate 训练、threshold selection 或 Eval 主表。
+15. MV2D current-T0 tiny runtime probe 已尝试：依赖预检通过，但 240 秒内没有 prediction；当前只能记录为 runtime diagnostic blocker，不能作为 detector result。
+16. Backend-specific Obs diagnostic 已补：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`；这只能作为诊断信号，不能转成 Gate。
+17. Obs 有 3000-sample weak signal，但 label distribution 未过，所以不能支持 Gate 训练、threshold selection 或 Eval 主表。
 
 ## 本轮顺序审计结论
 
-`out/audit/protocol_execution_v1_8.json` 和 `.md` 已按协议顺序记录每个阶段的状态。当前能合法完成的是 Gov、Perturb、Det current-T0 cache、LiDAR-only control、reference baseline、paired sensitivity cache、3000 BEVCalib/I2P LabelGen、strict per-box labels、projection anomaly sanity audit、cross-backend consistency audit、Evid-B GT-free feature materialization、discordant decisive 诊断复核包、manual visual preliminary findings 和 Obs weak signal。第一个硬阻断仍是 Evid-A strict label distribution。该条件未过前，后续 Base / Gate / Eval / Abl / Paper 只能列为 blocked，不能写成完成。
+`out/audit/protocol_execution_v1_8.json` 和 `.md` 已按协议顺序记录每个阶段的状态。当前能合法完成的是 Gov、Perturb、Det current-T0 cache、LiDAR-only control、reference baseline、paired sensitivity cache、3000 BEVCalib/I2P LabelGen、strict per-box labels、projection anomaly sanity audit、cross-backend consistency audit、Evid-B GT-free feature materialization、discordant decisive 诊断复核包、manual visual preliminary findings、MV2D prepare/runtime blocker 诊断和 Obs weak signal。第一个硬阻断仍是 Evid-A strict label distribution。该条件未过前，后续 Base / Gate / Eval / Abl / Paper 只能列为 blocked，不能写成完成。

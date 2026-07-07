@@ -16,6 +16,7 @@
     "manual_visual_initial_annotation": true,
     "alternate_detector_backend_preflight": true,
     "mv2d_current_t0_tiny_prepare": true,
+    "mv2d_current_t0_tiny_runtime_probe": true,
     "backend_specific_obs_diagnostic": true,
     "obs_3000_weak_signal": true
   },
@@ -78,6 +79,10 @@
       "status": "prepare_only_no_inference",
       "reason": "MV2D tiny current-T0 package has 8 rows and forbidden-key pass=True; no detector inference has been run."
     },
+    "mv2d_current_t0_tiny_runtime_probe": {
+      "status": "runtime_probe_blocked",
+      "reason": "MV2D tiny runtime probe attempted=True, returncode=timeout, prediction_exists=False; blocker=mv2d_tiny_inference_not_completed_or_not_parseable."
+    },
     "backend_specific_obs": {
       "status": "diagnostic_only_label_distribution_blocked",
       "reason": "Backend-specific Obs diagnostics are materialized, but remain diagnostic-only because strict label distribution and backend decisive agreement are blocked."
@@ -108,11 +113,12 @@
     "Initial manual visual annotation review is materialized as diagnostic-only scene-fragility evidence.",
     "Alternate detector/backend preflight is materialized; MV2D is candidate-only and not CalibNeed-ready evidence.",
     "MV2D current-T0 tiny prepare-only package is materialized with forbidden-key audit pass and no inference.",
+    "MV2D current-T0 tiny runtime probe is attempted and recorded as blocked because no parseable prediction was produced.",
     "Backend-specific Obs diagnostic is materialized with dev summaries separated from test-audit-only metrics.",
     "Obs uses current-T0 calibration, projection geometry, and detector output features only."
   ],
   "next_required_steps": [
-    "Run Evid rescue diagnostics for backend instability, label noise, and alternate detector/backend strategy.",
+    "Run Evid rescue diagnostics for backend instability and label noise; do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes.",
     "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass."
   ]
 }

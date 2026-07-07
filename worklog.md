@@ -33,8 +33,9 @@
 16. Initial visual annotation review 已补：40 行均已填写；粗看投影均合理，弱 object support 为 25/40，场景主要是空路面、停车/施工、弯道/路口，仍只支持 diagnostic-only 边界/场景脆弱解释。
 17. Alternate detector/backend preflight 已补：MV2D repo/checkpoint/config 存在，是唯一额外 camera-LiDAR detector 候选；TransFusion-LiDAR 只能做 control；CalibGuard 旧 MV2D smoke 未 ready，不能作为 CalibNeed v1.8 evidence。
 18. MV2D current-T0 tiny prepare 已补：8 个代表样本生成 MV2D info/config/COCO stub；输入 pkl 递归检查无 GT/label/delta/post 字段，COCO annotations 为空；还未跑 MV2D 推理。
-19. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
-20. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
+19. MV2D current-T0 tiny runtime probe 已尝试：`calibguard-mv2d` 依赖预检通过，但旧 torch-cu113 栈对 RTX 5080 有兼容警告；240 秒内没有生成 prediction，仍是 runtime diagnostic blocker。
+20. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
+21. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
 
@@ -101,6 +102,8 @@
 已新增 `alternate_detector_backend_preflight.json` / `.md`。预检显示 BEVFusion 是当前主 detector，不是替代诊断；TransFusion-LiDAR 不使用 camera-LiDAR extrinsic，只能 control；MV2D 有 repo/checkpoint/config，但 CalibNeed v1.8 仍需 current-T0 package、runtime、parser 和 leakage audit，不能复用 CalibGuard 旧产物直接当 evidence。
 
 已新增 `out/det/mv2d_current_t0_tiny/`。该目录包含 8-row current-T0 MV2D prepare-only package：`mv2d_current_t0_tiny_infos.pkl`、COCO stub、config、case manifest 和 input contract audit。模型输入 pkl 已剥离 `gt_*`、label、delta truth、post-calibration outcome 等字段；case manifest 保留离线诊断列但不作为模型输入。下一步若继续，只能做 tiny runtime probe。
+
+已新增并运行 `run_mv2d_current_t0_tiny_probe.py`。该 probe 使用 `calibguard-mv2d` 环境尝试官方 MV2D tiny 推理；环境依赖存在，但 torch 1.11/cu113 对 RTX 5080 sm_120 有兼容警告，240 秒 timeout 后没有生成 prediction pkl。结论是 MV2D 仍不能作为 CalibNeed detector evidence，除非 runtime 栈改变，否则不应重复同一路线。
 
 ## 2026-07-07 backend-specific Obs diagnostic
 

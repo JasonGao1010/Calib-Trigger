@@ -35,3 +35,5 @@
 - 可以写：3000-label rescue 显示严格 per-box 标签下 `+/-` 仍稀疏，NoCalib signal 不足以放行 Gate。
 - 可以写：I2P 同协议 3000 labels 已物化，cross-backend all-label Cohen kappa 为 0.517，超过 v1.8 的 0.2 线。
 - 必须加边界：projection anomaly sanity check 已物化，但 top-5% anomaly 的 beneficial rate 未高于全局；cross-backend decisive-union 子集一致性很差，不能把 `+/-` 边界样本写成稳定可靠。
+- 可以写：MV2D current-T0 tiny 包已经完成输入边界检查，并尝试过本机 tiny runtime probe。
+- 必须加边界：MV2D tiny runtime 没有产出 prediction，只能说明替代 detector 路线仍被本机 runtime 阻断，不能写成 detector-support evidence。
