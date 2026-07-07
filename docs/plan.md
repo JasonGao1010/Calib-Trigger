@@ -44,9 +44,10 @@ v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 6. Evid-B 已物化：`out/evid/x.csv` 覆盖 3000 samples / 40 GT-free features，registry、split、cost、cross/context、past-only temporal 和 leakage audit 均已落盘；状态是 artifact gate passed 但 label distribution blocked。
 7. Backend-instability / label-noise audit 已补：BEVCalib/I2P decisive-union 同号稳定率只有 8.37%，稳定 `+/-` 只有 `+14/-6`，所以统一 Gate 训练风险更高。
 8. Discordant decisive review 已补：不稳定样本主要来自 2-of-3 边界脆弱和统计阈值脆弱，opposite direction 只有 2 例。
-9. Backend-specific Obs diagnostic 已补：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`；这只能作为诊断信号，不能转成 Gate。
-10. Obs 有 3000-sample weak signal，但 label distribution 未过，所以不能支持 Gate 训练、threshold selection 或 Eval 主表。
+9. Discordant decisive visual review packet 已补：40 个代表样本已生成视觉面板，但还需要人工逐例复核，不能直接转成结论或特征。
+10. Backend-specific Obs diagnostic 已补：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`；这只能作为诊断信号，不能转成 Gate。
+11. Obs 有 3000-sample weak signal，但 label distribution 未过，所以不能支持 Gate 训练、threshold selection 或 Eval 主表。
 
 ## 本轮顺序审计结论
 
-`out/audit/protocol_execution_v1_8.json` 和 `.md` 已按协议顺序记录每个阶段的状态。当前能合法完成的是 Gov、Perturb、Det current-T0 cache、LiDAR-only control、reference baseline、paired sensitivity cache、3000 BEVCalib/I2P LabelGen、strict per-box labels、projection anomaly sanity audit、cross-backend consistency audit、Evid-B GT-free feature materialization 和 Obs weak signal。第一个硬阻断仍是 Evid-A strict label distribution。该条件未过前，后续 Base / Gate / Eval / Abl / Paper 只能列为 blocked，不能写成完成。
+`out/audit/protocol_execution_v1_8.json` 和 `.md` 已按协议顺序记录每个阶段的状态。当前能合法完成的是 Gov、Perturb、Det current-T0 cache、LiDAR-only control、reference baseline、paired sensitivity cache、3000 BEVCalib/I2P LabelGen、strict per-box labels、projection anomaly sanity audit、cross-backend consistency audit、Evid-B GT-free feature materialization、discordant decisive 诊断复核包和 Obs weak signal。第一个硬阻断仍是 Evid-A strict label distribution。该条件未过前，后续 Base / Gate / Eval / Abl / Paper 只能列为 blocked，不能写成完成。

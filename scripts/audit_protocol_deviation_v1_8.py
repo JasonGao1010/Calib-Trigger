@@ -33,6 +33,7 @@ def main() -> None:
     evid_b = read_json("out/evid/rep.json")
     backend_instability = read_json("out/labelgen/backend_instability_label_noise_audit.json")
     discordant_review = read_json("out/labelgen/discordant_decisive_label_review.json")
+    discordant_visual = read_json("out/labelgen/discordant_decisive_visual_review/report.json")
     backend_obs = read_json("out/obs/backend_specific_obs_diagnostic.json")
 
     label_counts = labels.get("label_counts", {})
@@ -57,6 +58,7 @@ def main() -> None:
             },
             "backend_instability_audit": bool(backend_instability),
             "discordant_decisive_review": bool(discordant_review),
+            "discordant_decisive_visual_review": bool(discordant_visual),
             "backend_specific_obs_diagnostic": bool(backend_obs),
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
@@ -114,6 +116,14 @@ def main() -> None:
                     else "Discordant decisive label review is missing."
                 ),
             },
+            "discordant_decisive_visual_review": {
+                "status": discordant_visual.get("status", "missing"),
+                "reason": (
+                    f"Offline visual packet has {discordant_visual.get('panel_count')} panels and {discordant_visual.get('missing_info_count')} missing info rows; it still requires human review and is not trigger evidence."
+                    if discordant_visual
+                    else "Discordant decisive visual review packet is missing."
+                ),
+            },
             "backend_specific_obs": {
                 "status": backend_obs.get("status", "missing"),
                 "reason": (
@@ -146,6 +156,7 @@ def main() -> None:
             "Evid-B GT-free feature matrix, registry, split, cost, cross, context, and temporal leak audits are materialized.",
             "Backend-instability and label-noise audit is materialized for BEVCalib/I2P decisive labels.",
             "Discordant decisive label review is materialized and confirms the main issue is boundary/statistical fragility, not stable opposite-sign conflict.",
+            "Discordant decisive visual review packet is materialized for offline manual inspection only.",
             "Backend-specific Obs diagnostic is materialized with dev summaries separated from test-audit-only metrics.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
