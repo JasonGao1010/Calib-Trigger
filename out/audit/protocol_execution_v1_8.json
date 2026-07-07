@@ -13,8 +13,7 @@
     ],
     "blockers": [
       "beneficial rate 2.90% is below 3%",
-      "harmful rate 1.50% is below 3%",
-      "cross-backend consistency missing"
+      "harmful rate 1.50% is below 3%"
     ]
   },
   "stage_status": [
@@ -77,8 +76,7 @@
       ],
       "blockers": [
         "beneficial rate 2.90% is below 3%",
-        "harmful rate 1.50% is below 3%",
-        "cross-backend consistency missing"
+        "harmful rate 1.50% is below 3%"
       ]
     },
     {

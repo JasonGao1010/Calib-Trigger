@@ -25,8 +25,8 @@
       "reason": "Combined 3000 strict labels have +=87/3000 = 2.90% and -=45/3000 = 1.50%; v1.8 requires each to reach 3% before Gate."
     },
     "label_protocol_audit": {
-      "status": "partial",
-      "reason": "p-threshold, effect-size-only, projection anomaly, temporal consistency, and manual review candidates are materialized; cross-backend consistency is still missing."
+      "status": "passed",
+      "reason": "p-threshold, effect-size-only, projection anomaly, temporal consistency, manual review candidates, and cross-backend consistency are materialized; all-label Cohen kappa = 0.5171107006095156."
     },
     "obs_gate_readiness": {
       "status": "not_ready",
@@ -48,10 +48,10 @@
     "LabelGen uses a leakage-free backend-on-T0 path instead of BEVCalib forward's GT return path.",
     "Per-box labels use class + 3D IoU >= 0.3 + Hungarian matching, bidirectional Wilcoxon, and exact McNemar.",
     "Projection anomaly sanity audit is now materialized from current-T0 projection geometry.",
+    "I2PNet same-protocol labels are materialized and cross-backend Cohen kappa is machine-audited.",
     "Obs uses current-T0 calibration, projection geometry, and detector output features only."
   ],
   "next_required_steps": [
-    "Materialize cross-backend label consistency after I2P labels are available.",
     "Run Evid rescue diagnostics for backend instability, label noise, and alternate detector/backend strategy.",
     "Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit.",
     "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass."
