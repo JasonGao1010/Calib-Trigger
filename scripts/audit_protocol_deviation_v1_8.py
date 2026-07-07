@@ -30,6 +30,7 @@ def main() -> None:
     obs = read_json("out/obs/smoke_report.json")
     projection = read_json("out/labelgen/projection_anomaly_audit.json")
     cross_backend = read_json("out/labelgen/cross_backend_readiness_audit.json")
+    evid_b = read_json("out/evid/rep.json")
 
     label_counts = labels.get("label_counts", {})
     n = int(labels.get("n", 0))
@@ -47,6 +48,10 @@ def main() -> None:
             "det_smoke_current_t0": (ROOT / "out/det/smoke_pred.parquet").exists(),
             "backend_t0_labelgen": bool(read_json("out/labelgen/full_report.json").get("v1_8_compliant")),
             "strict_perbox_labels": bool(read_json("out/labelgen/perbox_report.json").get("v1_8_compliant")),
+            "evid_b_materialized": evid_b.get("status") in {
+                "materialized_artifact_gate_passed_label_distribution_blocked",
+                "passed",
+            },
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
         "passed": {
@@ -76,6 +81,14 @@ def main() -> None:
                 "status": "not_ready",
                 "reason": "Obs is weak/not passed and Gate remains blocked by strict label distribution.",
             },
+            "evid_b_gate_readiness": {
+                "status": evid_b.get("status", "missing"),
+                "reason": (
+                    "Evid-B artifacts are materialized and leakage-audited, but they cannot release Gate while strict label distribution is blocked."
+                    if evid_b
+                    else "Evid-B artifacts are missing."
+                ),
+            },
             "risk_observability": {
                 "status": "weak_not_passed",
                 "reason": (
@@ -97,11 +110,11 @@ def main() -> None:
             "Per-box labels use class + 3D IoU >= 0.3 + Hungarian matching, bidirectional Wilcoxon, and exact McNemar.",
             "Projection anomaly sanity audit is now materialized from current-T0 projection geometry.",
             "I2PNet same-protocol labels are materialized and cross-backend Cohen kappa is machine-audited.",
+            "Evid-B GT-free feature matrix, registry, split, cost, cross, context, and temporal leak audits are materialized.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [
             "Run Evid rescue diagnostics for backend instability, label noise, and alternate detector/backend strategy.",
-            "Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit.",
             "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass.",
         ],
     }
