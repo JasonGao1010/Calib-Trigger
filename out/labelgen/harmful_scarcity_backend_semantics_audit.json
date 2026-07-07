@@ -1,0 +1,181 @@
+{
+  "schema_version": "calibneed.harmful_scarcity_backend_semantics.v1",
+  "protocol_version": "v1.8",
+  "status": "diagnostic_only_backend_semantics_audit",
+  "online_boundary": {
+    "offline_label_review_only": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_change_main_label_table": true,
+    "does_not_create_online_features": true,
+    "does_not_release_gate": true,
+    "does_not_relabel_samples": true
+  },
+  "inputs": {
+    "bevcalib_labels": "out/labelgen/perbox_labels.csv",
+    "i2p_labels": "out/labelgen/i2p_perbox_labels.csv",
+    "evid_b_features_for_context_only": "out/evid/x.csv",
+    "visual_correlation_optional": "out/labelgen/discordant_decisive_visual_review/visual_label_instability_correlation.csv"
+  },
+  "outputs": {
+    "row_table": "out/labelgen/harmful_scarcity_backend_semantics_rows.csv",
+    "report": "out/labelgen/harmful_scarcity_backend_semantics_audit.json",
+    "audit_md": "out/labelgen/harmful_scarcity_backend_semantics_audit.md"
+  },
+  "n_samples": 3000,
+  "three_percent_target_count": 90,
+  "label_matrix_bev_rows_i2p_cols": {
+    "+": {
+      "+": 14,
+      "-": 1,
+      "0": 58,
+      "U": 14
+    },
+    "-": {
+      "+": 1,
+      "-": 6,
+      "0": 36,
+      "U": 2
+    },
+    "0": {
+      "+": 53,
+      "-": 42,
+      "0": 2033,
+      "U": 174
+    },
+    "U": {
+      "+": 7,
+      "-": 5,
+      "0": 155,
+      "U": 399
+    }
+  },
+  "backend_relation_counts": {
+    "shared_0": 2033,
+    "shared_U": 399,
+    "nondecisive_disagreement": 329,
+    "bev_only_+": 72,
+    "i2p_only_+": 60,
+    "i2p_only_-": 47,
+    "bev_only_-": 38,
+    "stable_+": 14,
+    "stable_-": 6,
+    "opposite_decisive": 2
+  },
+  "backend_relation_counts_decisive_union": {
+    "bev_only_+": 72,
+    "i2p_only_+": 60,
+    "i2p_only_-": 47,
+    "bev_only_-": 38,
+    "stable_+": 14,
+    "stable_-": 6,
+    "opposite_decisive": 2
+  },
+  "sign_summary": {
+    "beneficial": {
+      "bev_count": 87,
+      "i2p_count": 75,
+      "union_count": 148,
+      "stable_same_sign_count": 14,
+      "opposite_decisive_count": 2,
+      "bev_rate": 0.029,
+      "i2p_rate": 0.025,
+      "union_rate": 0.04933333333333333,
+      "stable_rate": 0.004666666666666667,
+      "needed_for_3pct": 3
+    },
+    "harmful": {
+      "bev_count": 45,
+      "i2p_count": 54,
+      "union_count": 93,
+      "stable_same_sign_count": 6,
+      "opposite_decisive_count": 2,
+      "bev_rate": 0.015,
+      "i2p_rate": 0.018,
+      "union_rate": 0.031,
+      "stable_rate": 0.002,
+      "needed_for_3pct": 45
+    }
+  },
+  "harmful_union_breakdown_by_level": {
+    "medium": {
+      "bev_only_-": 5,
+      "i2p_only_-": 7,
+      "opposite_decisive": 1,
+      "stable_-": 1
+    },
+    "mild": {
+      "bev_only_-": 15,
+      "i2p_only_-": 16,
+      "opposite_decisive": 0,
+      "stable_-": 3
+    },
+    "nominal": {
+      "bev_only_-": 11,
+      "i2p_only_-": 20,
+      "opposite_decisive": 1,
+      "stable_-": 1
+    },
+    "severe": {
+      "bev_only_-": 7,
+      "i2p_only_-": 4,
+      "opposite_decisive": 0,
+      "stable_-": 1
+    }
+  },
+  "harmful_union_reason_matrix_bev_rows_i2p_cols": {
+    "beneficial_2of3": {
+      "beneficial_2of3": 0,
+      "equivalent_effect": 0,
+      "harmful_2of3": 1,
+      "mixed_or_weak_signal": 0
+    },
+    "equivalent_effect": {
+      "beneficial_2of3": 0,
+      "equivalent_effect": 0,
+      "harmful_2of3": 42,
+      "mixed_or_weak_signal": 0
+    },
+    "harmful_2of3": {
+      "beneficial_2of3": 1,
+      "equivalent_effect": 36,
+      "harmful_2of3": 6,
+      "mixed_or_weak_signal": 2
+    },
+    "mixed_or_weak_signal": {
+      "beneficial_2of3": 0,
+      "equivalent_effect": 0,
+      "harmful_2of3": 5,
+      "mixed_or_weak_signal": 0
+    }
+  },
+  "harmful_union_context_summary": {
+    "n": 93,
+    "median_min_n_paired": 45.0,
+    "median_max_abs_effect": 0.03125,
+    "visual_object_support_counts": {
+      "not_in_visual_packet": 77,
+      "weak": 9,
+      "medium": 7
+    },
+    "visual_condition_counts": {
+      "not_in_visual_packet": 77,
+      "parked_or_construction": 7,
+      "empty_road": 5,
+      "occlusion_or_shadow": 2,
+      "curve_or_intersection": 2
+    }
+  },
+  "decision": {
+    "can_release_gate": false,
+    "can_relabel_by_backend_union": false,
+    "why": "The backend union would make harmful appear numerically sufficient, but stable same-sign harmful labels remain very sparse; union relabeling would encode backend-specific label noise.",
+    "next_step": "Use this as label-noise diagnosis; keep strict v1.8 distribution blocker active."
+  },
+  "diagnosis": [
+    "BEVCalib alone remains below the 3% harmful line.",
+    "The harmful union across BEVCalib and I2P crosses the count line, but most of those samples are backend-specific rather than stable same-sign labels.",
+    "Therefore the blocker is not simply lack of candidate samples; it is harmful-label semantics and backend instability under the strict per-box protocol.",
+    "No trigger training, threshold selection, relabeling, or Gate release is justified by this diagnostic."
+  ]
+}
