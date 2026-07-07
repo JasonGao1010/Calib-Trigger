@@ -293,11 +293,13 @@ def main() -> None:
 
     df = pd.DataFrame(selected)
     arm_counts = {str(k): int(v) for k, v in df["rescue_arm"].value_counts().to_dict().items()} if len(df) else {}
+    actual_n = int(len(df))
+    status = "candidate_exhausted_design_only" if actual_n < TARGET_N else "candidate_design_only"
     report = {
         "schema_version": "calibneed.harmful_neighbor_tight_rescue_candidates.v5",
         "protocol_version": "v1.8",
-        "status": "candidate_design_only",
-        "n_candidates": int(len(df)),
+        "status": status,
+        "n_candidates": actual_n,
         "target_n": TARGET_N,
         "quotas": QUOTAS,
         "arm_counts": arm_counts,
@@ -319,6 +321,7 @@ def main() -> None:
         "outputs": {"candidate_csv": str(OUT_CSV.relative_to(ROOT)), "report": str(OUT_REPORT.relative_to(ROOT))},
         "online_boundary": {
             "diagnostic_sampling_plan_only": True,
+            "candidate_pool_exhausted": actual_n < TARGET_N,
             "uses_offline_labels_for_anchors": True,
             "uses_offline_gt_count_for_sampling": True,
             "does_not_run_detector": True,
@@ -330,15 +333,15 @@ def main() -> None:
             "does_not_release_gate": True,
         },
         "decision": {
-            "ready_for_diagnostic_det_run": bool(len(df) > 0),
+            "ready_for_diagnostic_det_run": bool(actual_n > 0),
             "can_release_gate": False,
             "can_claim_sampling_success": False,
-            "why": "This is only a tighter harmful-neighbor diagnostic candidate set to test whether v4's local any-harmful-neighbor signal expands.",
+            "why": "This is only a tighter harmful-neighbor diagnostic candidate set to test whether v4's local any-harmful-neighbor signal expands. The pool is exhausted if n_candidates is below target_n.",
             "next_commands": [
                 "CALIBNEED_TOKEN_CSV=out/labelgen/harmful_neighbor_tight_rescue_candidates_v5.csv CALIBNEED_INFO_OUT=/home/jasongao/Data/CalibGuard/nuscenes/calibneed_harmful_neighbor_tight_rescue_v5_T0.pkl CALIBNEED_INFO_AUDIT_OUT=out/det/harmful_neighbor_tight_rescue_v5_T0_forbidden_key_audit.json python scripts/build_t0_info_cache_from_tokens.py",
                 "CALIBNEED_DET_INFO_CACHE=/home/jasongao/Data/CalibGuard/nuscenes/calibneed_harmful_neighbor_tight_rescue_v5_T0.pkl CALIBNEED_DET_INFO_NAME=calibneed_harmful_neighbor_tight_rescue_v5_T0.pkl CALIBNEED_DET_OUT=harmful_neighbor_tight_rescue_v5_pred.parquet CALIBNEED_DET_REPORT=harmful_neighbor_tight_rescue_v5_manifest.json python scripts/run_det_from_info_cache.py",
-                "CALIBNEED_DET_PRED=out/det/harmful_neighbor_tight_rescue_v5_pred.parquet CALIBNEED_LABELGEN_OUT=out/labelgen/harmful_neighbor_tight_rescue_v5_calib_results.jsonl CALIBNEED_LABELGEN_REPORT=out/labelgen/harmful_neighbor_tight_rescue_v5_full_report.json CALIBNEED_LABELGEN_N=800 python scripts/run_labelgen_full.py",
-                "CALIBNEED_LABELGEN_OUT=out/labelgen/harmful_neighbor_tight_rescue_v5_calib_results.jsonl CALIBNEED_DET_PRED=out/det/harmful_neighbor_tight_rescue_v5_pred.parquet CALIBNEED_PERBOX_LABELS_OUT=out/labelgen/harmful_neighbor_tight_rescue_v5_perbox_labels.csv CALIBNEED_PERBOX_REPORT=out/labelgen/harmful_neighbor_tight_rescue_v5_perbox_report.json CALIBNEED_PERBOX_N=800 python scripts/run_perbox_labels.py",
+                f"CALIBNEED_DET_PRED=out/det/harmful_neighbor_tight_rescue_v5_pred.parquet CALIBNEED_LABELGEN_OUT=out/labelgen/harmful_neighbor_tight_rescue_v5_calib_results.jsonl CALIBNEED_LABELGEN_REPORT=out/labelgen/harmful_neighbor_tight_rescue_v5_full_report.json CALIBNEED_LABELGEN_N={actual_n} python scripts/run_labelgen_full.py",
+                f"CALIBNEED_LABELGEN_OUT=out/labelgen/harmful_neighbor_tight_rescue_v5_calib_results.jsonl CALIBNEED_DET_PRED=out/det/harmful_neighbor_tight_rescue_v5_pred.parquet CALIBNEED_PERBOX_LABELS_OUT=out/labelgen/harmful_neighbor_tight_rescue_v5_perbox_labels.csv CALIBNEED_PERBOX_REPORT=out/labelgen/harmful_neighbor_tight_rescue_v5_perbox_report.json CALIBNEED_PERBOX_N={actual_n} python scripts/run_perbox_labels.py",
             ],
         },
     }
