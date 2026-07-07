@@ -46,7 +46,7 @@ v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 8. Discordant decisive review 已补：不稳定样本主要来自 2-of-3 边界脆弱和统计阈值脆弱，opposite direction 只有 2 例。
 9. Harmful scarcity backend-semantics audit 已补：harmful 后端并集为 93，但同号稳定 harmful 只有 6；不能通过后端并集重标绕过 3% 线。
 10. Strict label enrichment feasibility audit 已补：有 6 个点估计弱候选 slice，但 robust 候选为 0；只能指导下一轮诊断采样。
-11. Strict enrichment rescue v3 candidate set 已补：800 个未标注候选，4 个 diagnostic arm 配平；下一步只能先跑 diagnostic Det。
+11. Strict enrichment rescue v3 已跑完：800 个 diagnostic 样本分布为 `0=722, U=36, +=36, -=6`；beneficial 达到 4.50%，harmful 只有 0.75%，所以只证明 beneficial 富集，不解决 harmful scarcity。
 12. Discordant decisive visual review packet 已补：40 个代表样本已生成视觉面板，但还需要人工逐例复核，不能直接转成结论或特征。
 13. Manual visual review findings 已补：初查未见明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；仍需结构化标注或替代 detector/backend 验证。
 14. Manual annotation template 已补：40 个视觉样本已转成统一人工标注表，下一步可填写 projection plausibility、视觉场景条件和 reviewer confidence。
@@ -60,4 +60,4 @@ v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 
 ## 本轮顺序审计结论
 
-`out/audit/protocol_execution_v1_8.json` 和 `.md` 已按协议顺序记录每个阶段的状态。当前能合法完成的是 Gov、Perturb、Det current-T0 cache、LiDAR-only control、reference baseline、paired sensitivity cache、3000 BEVCalib/I2P LabelGen、strict per-box labels、projection anomaly sanity audit、cross-backend consistency audit、Evid-B GT-free feature materialization、discordant decisive 诊断复核包、harmful scarcity backend-semantics audit、strict label enrichment feasibility audit、strict enrichment rescue v3 candidate design、manual visual preliminary findings、visual/label-instability correlation、MV2D prepare/runtime blocker 诊断和 Obs weak signal。第一个硬阻断仍是 Evid-A strict label distribution。该条件未过前，后续 Base / Gate / Eval / Abl / Paper 只能列为 blocked，不能写成完成。
+`out/audit/protocol_execution_v1_8.json` 和 `.md` 已按协议顺序记录每个阶段的状态。当前能合法完成的是 Gov、Perturb、Det current-T0 cache、LiDAR-only control、reference baseline、paired sensitivity cache、3000 BEVCalib/I2P LabelGen、strict per-box labels、projection anomaly sanity audit、cross-backend consistency audit、Evid-B GT-free feature materialization、discordant decisive 诊断复核包、harmful scarcity backend-semantics audit、strict label enrichment feasibility audit、strict enrichment rescue v3 diagnostic Det/LabelGen/per-box result、manual visual preliminary findings、visual/label-instability correlation、MV2D prepare/runtime blocker 诊断和 Obs weak signal。第一个硬阻断仍是 Evid-A strict label distribution。该条件未过前，后续 Base / Gate / Eval / Abl / Paper 只能列为 blocked，不能写成完成。
