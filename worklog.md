@@ -28,11 +28,11 @@
 11. Backend-instability / label-noise audit 已物化：BEVCalib/I2P all-label agreement 高，但 decisive-union agreement 只有 8.37%，同号稳定 decisive 只有 `+14/-6`，说明统一 Gate 训练前必须先处理后端边界不稳定。
 12. Discordant decisive label review 已物化：219 个 discordant decisive 样本中，141 个是 2-of-3 边界脆弱、42 个是统计阈值脆弱，真正 opposite decisive 只有 2 个；这更像严格标签规则和后端边界样本脆弱，不是简单缺样本。
 13. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
-7. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
+14. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
 
-下一步不是开 Gate。现在 Det sensitivity 已补过，3000 LabelGen rescue 也跑通，但 Gate 仍被 strict label distribution 和 Evid-B 未全量物化拦住。后续应按 v1.8 Evid rescue 检查 backend instability、label noise、替代 detector/backend，而不是继续盲扩同类样本。
+下一步不是开 Gate。现在 Det sensitivity 已补过，3000 LabelGen rescue 和 Evid-B 物化也跑通，但 Gate 仍被 strict label distribution 和 backend decisive instability 拦住。后续应按 v1.8 Evid rescue 检查 backend instability、label noise、替代 detector/backend，而不是继续盲扩同类样本。
 
 ## 2026-07-05 1500-sample LabelGen expansion
 

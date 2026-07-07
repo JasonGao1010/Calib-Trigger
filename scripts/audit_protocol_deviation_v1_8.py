@@ -32,6 +32,7 @@ def main() -> None:
     cross_backend = read_json("out/labelgen/cross_backend_readiness_audit.json")
     evid_b = read_json("out/evid/rep.json")
     backend_instability = read_json("out/labelgen/backend_instability_label_noise_audit.json")
+    discordant_review = read_json("out/labelgen/discordant_decisive_label_review.json")
     backend_obs = read_json("out/obs/backend_specific_obs_diagnostic.json")
 
     label_counts = labels.get("label_counts", {})
@@ -55,6 +56,7 @@ def main() -> None:
                 "passed",
             },
             "backend_instability_audit": bool(backend_instability),
+            "discordant_decisive_review": bool(discordant_review),
             "backend_specific_obs_diagnostic": bool(backend_obs),
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
@@ -101,6 +103,17 @@ def main() -> None:
                     else "Backend-instability audit is missing."
                 ),
             },
+            "discordant_decisive_review": {
+                "status": discordant_review.get("status", "missing"),
+                "reason": (
+                    "Discordant decisive review is diagnostic-only: "
+                    f"{discordant_review.get('instability_type_counts', {}).get('two_of_three_fragility')} two-of-three fragility, "
+                    f"{discordant_review.get('instability_type_counts', {}).get('statistical_threshold_fragility')} statistical-threshold fragility, and "
+                    f"{discordant_review.get('instability_type_counts', {}).get('opposite_decisive_direction')} opposite decisive direction cases."
+                    if discordant_review
+                    else "Discordant decisive label review is missing."
+                ),
+            },
             "backend_specific_obs": {
                 "status": backend_obs.get("status", "missing"),
                 "reason": (
@@ -132,6 +145,7 @@ def main() -> None:
             "I2PNet same-protocol labels are materialized and cross-backend Cohen kappa is machine-audited.",
             "Evid-B GT-free feature matrix, registry, split, cost, cross, context, and temporal leak audits are materialized.",
             "Backend-instability and label-noise audit is materialized for BEVCalib/I2P decisive labels.",
+            "Discordant decisive label review is materialized and confirms the main issue is boundary/statistical fragility, not stable opposite-sign conflict.",
             "Backend-specific Obs diagnostic is materialized with dev summaries separated from test-audit-only metrics.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
