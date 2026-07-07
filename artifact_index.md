@@ -7,7 +7,7 @@
 - `docs/bound.md`: allowed/forbidden information boundary.
 - `docs/claim.md`: allowed and forbidden claim map.
 - `docs/plan.md`: execution route and current blockers.
-- `CalibNeed_route_protocol_v1.8.tex`: protocol source.
+- `docs/protocol/CalibNeed_route_protocol_v1.8.tex`: protocol source.
 
 ## Current Evidence Status
 

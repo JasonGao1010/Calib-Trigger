@@ -23,8 +23,8 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 
 ## 协议文件
 
-- `CalibNeed_route_protocol_v1.8.tex` — 路线协议源码
-- `CalibNeed_route_protocol_v1.8.pdf` — 路线协议 PDF
+- `docs/protocol/CalibNeed_route_protocol_v1.8.tex` — 路线协议源码
+- `docs/protocol/CalibNeed_route_protocol_v1.8.pdf` — 路线协议 PDF
 
 ## 工作区
 

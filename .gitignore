@@ -20,6 +20,9 @@ Thumbs.db
 *.tmp
 *.temp
 *.log
+*.aux
+*.out
+*.toc
 
 # Secrets and local credentials
 *.pem
