@@ -14,6 +14,7 @@
     "manual_visual_review_findings": true,
     "manual_visual_annotation_template": true,
     "manual_visual_initial_annotation": true,
+    "visual_label_instability_correlation": true,
     "alternate_detector_backend_preflight": true,
     "mv2d_current_t0_tiny_prepare": true,
     "mv2d_current_t0_tiny_runtime_probe": true,
@@ -71,6 +72,10 @@
       "status": "diagnostic_only_initial_visual_annotation",
       "reason": "Initial visual annotation covers 40 rows; object-support counts are {'weak': 25, 'medium': 15}; it still needs independent confirmation and does not release Gate."
     },
+    "visual_label_instability_correlation": {
+      "status": "diagnostic_only_visual_label_noise_audit",
+      "reason": "Visual/label-instability correlation covers 40 rows; projection-plausible counts are {'yes': 40}, object-support counts are {'weak': 25, 'medium': 15}; diagnostic-only."
+    },
     "alternate_detector_backend_preflight": {
       "status": "diagnostic_preflight_only",
       "reason": "MV2D candidate status is candidate_but_not_calibneed_ready; TransFusion-LiDAR remains control_only_not_labelgen_alternate."
@@ -111,6 +116,7 @@
     "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
     "Manual visual annotation template is materialized as offline review infrastructure.",
     "Initial manual visual annotation review is materialized as diagnostic-only scene-fragility evidence.",
+    "Visual/label-instability correlation audit is materialized as diagnostic-only evidence for weak-object and scene-boundary fragility.",
     "Alternate detector/backend preflight is materialized; MV2D is candidate-only and not CalibNeed-ready evidence.",
     "MV2D current-T0 tiny prepare-only package is materialized with forbidden-key audit pass and no inference.",
     "MV2D current-T0 tiny runtime probe is attempted and recorded as blocked because no parseable prediction was produced.",
