@@ -37,6 +37,7 @@ def main() -> None:
     manual_visual = read_json("out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json")
     visual_template = read_json("out/labelgen/discordant_decisive_visual_review/manual_annotation_template_report.json")
     visual_initial = read_json("out/labelgen/discordant_decisive_visual_review/manual_annotation_initial_review_report.json")
+    visual_instability = read_json("out/labelgen/discordant_decisive_visual_review/visual_label_instability_correlation_report.json")
     alt_detector = read_json("out/audit/alternate_detector_backend_preflight.json")
     mv2d_tiny = read_json("out/det/mv2d_current_t0_tiny/report.json")
     mv2d_tiny_runtime = read_json("out/det/mv2d_current_t0_tiny/runtime_probe_report.json")
@@ -68,6 +69,7 @@ def main() -> None:
             "manual_visual_review_findings": bool(manual_visual),
             "manual_visual_annotation_template": bool(visual_template),
             "manual_visual_initial_annotation": bool(visual_initial),
+            "visual_label_instability_correlation": bool(visual_instability),
             "alternate_detector_backend_preflight": bool(alt_detector),
             "mv2d_current_t0_tiny_prepare": bool(mv2d_tiny),
             "mv2d_current_t0_tiny_runtime_probe": bool(mv2d_tiny_runtime),
@@ -160,6 +162,14 @@ def main() -> None:
                     else "Initial manual visual annotation review is missing."
                 ),
             },
+            "visual_label_instability_correlation": {
+                "status": visual_instability.get("status", "missing"),
+                "reason": (
+                    f"Visual/label-instability correlation covers {visual_instability.get('n_rows')} rows; projection-plausible counts are {visual_instability.get('projection_plausible_counts')}, object-support counts are {visual_instability.get('object_support_strength_counts')}; diagnostic-only."
+                    if visual_instability
+                    else "Visual/label-instability correlation audit is missing."
+                ),
+            },
             "alternate_detector_backend_preflight": {
                 "status": alt_detector.get("status", "missing"),
                 "reason": (
@@ -223,6 +233,7 @@ def main() -> None:
             "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
             "Manual visual annotation template is materialized as offline review infrastructure.",
             "Initial manual visual annotation review is materialized as diagnostic-only scene-fragility evidence.",
+            "Visual/label-instability correlation audit is materialized as diagnostic-only evidence for weak-object and scene-boundary fragility.",
             "Alternate detector/backend preflight is materialized; MV2D is candidate-only and not CalibNeed-ready evidence.",
             "MV2D current-T0 tiny prepare-only package is materialized with forbidden-key audit pass and no inference.",
             "MV2D current-T0 tiny runtime probe is attempted and recorded as blocked because no parseable prediction was produced.",
