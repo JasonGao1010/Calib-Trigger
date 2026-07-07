@@ -47,8 +47,9 @@ v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 9. Discordant decisive visual review packet 已补：40 个代表样本已生成视觉面板，但还需要人工逐例复核，不能直接转成结论或特征。
 10. Manual visual review findings 已补：初查未见明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；仍需结构化标注或替代 detector/backend 验证。
 11. Manual annotation template 已补：40 个视觉样本已转成统一人工标注表，下一步可填写 projection plausibility、视觉场景条件和 reviewer confidence。
-12. Backend-specific Obs diagnostic 已补：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`；这只能作为诊断信号，不能转成 Gate。
-13. Obs 有 3000-sample weak signal，但 label distribution 未过，所以不能支持 Gate 训练、threshold selection 或 Eval 主表。
+12. Initial visual annotation review 已补：40 行均已初始标注，弱 object support 为主，仍需独立确认或替代 detector/backend 诊断。
+13. Backend-specific Obs diagnostic 已补：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`；这只能作为诊断信号，不能转成 Gate。
+14. Obs 有 3000-sample weak signal，但 label distribution 未过，所以不能支持 Gate 训练、threshold selection 或 Eval 主表。
 
 ## 本轮顺序审计结论
 

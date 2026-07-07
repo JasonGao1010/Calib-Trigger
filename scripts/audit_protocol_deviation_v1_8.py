@@ -36,6 +36,7 @@ def main() -> None:
     discordant_visual = read_json("out/labelgen/discordant_decisive_visual_review/report.json")
     manual_visual = read_json("out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json")
     visual_template = read_json("out/labelgen/discordant_decisive_visual_review/manual_annotation_template_report.json")
+    visual_initial = read_json("out/labelgen/discordant_decisive_visual_review/manual_annotation_initial_review_report.json")
     backend_obs = read_json("out/obs/backend_specific_obs_diagnostic.json")
 
     label_counts = labels.get("label_counts", {})
@@ -63,6 +64,7 @@ def main() -> None:
             "discordant_decisive_visual_review": bool(discordant_visual),
             "manual_visual_review_findings": bool(manual_visual),
             "manual_visual_annotation_template": bool(visual_template),
+            "manual_visual_initial_annotation": bool(visual_initial),
             "backend_specific_obs_diagnostic": bool(backend_obs),
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
@@ -144,6 +146,14 @@ def main() -> None:
                     else "Manual visual annotation template is missing."
                 ),
             },
+            "manual_visual_initial_annotation": {
+                "status": visual_initial.get("status", "missing"),
+                "reason": (
+                    f"Initial visual annotation covers {visual_initial.get('n_rows')} rows; object-support counts are {visual_initial.get('object_support_strength_counts')}; it still needs independent confirmation and does not release Gate."
+                    if visual_initial
+                    else "Initial manual visual annotation review is missing."
+                ),
+            },
             "backend_specific_obs": {
                 "status": backend_obs.get("status", "missing"),
                 "reason": (
@@ -179,6 +189,7 @@ def main() -> None:
             "Discordant decisive visual review packet is materialized for offline manual inspection only.",
             "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
             "Manual visual annotation template is materialized as offline review infrastructure.",
+            "Initial manual visual annotation review is materialized as diagnostic-only scene-fragility evidence.",
             "Backend-specific Obs diagnostic is materialized with dev summaries separated from test-audit-only metrics.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],

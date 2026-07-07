@@ -25,6 +25,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - 已补视觉复核包：40 个 representative discordant decisive 样本已渲染为 CAM_FRONT + current-T0 LiDAR 投影面板；这只是人工复核材料，还不能写成视觉解释结论
 - 已初步人工复核：高细节抽看的代表面板没有显示明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only
 - 已生成结构化标注入口：40 行 manual annotation template 已落盘，下一步可逐例填写 projection plausibility、视觉场景条件和 reviewer confidence
+- 已完成初始结构化视觉标注：40 行均已填写；粗看投影均合理，`25/40` 为弱 object support，视觉场景以空路面、停车/施工、弯道/路口为主，仍只支持边界/场景脆弱诊断
 - 已补充：backend-specific Obs diagnostic 显示 BEVCalib dev benefit/risk AUC 最高约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`；这些只能指导诊断，不能作为 Gate 或阈值结果
 - 不能开始：Gate 训练、threshold selection、Eval 主表、benefit-compute Pareto
 - 新增审计：`out/audit/protocol_execution_v1_8.json` / `.md` 按协议顺序记录每一步状态和阻断
@@ -59,6 +60,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - `out/labelgen/discordant_decisive_visual_review/report.json` 和 `contact_sheet.png` 是 40 个代表性 discordant decisive 样本的离线视觉复核包，不能进入在线特征。
 - `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json` 记录人工视觉初查：没有明显全局投影错误，当前更像边界/场景脆弱诊断。
 - `out/labelgen/discordant_decisive_visual_review/manual_annotation_template.csv` 是 40 行结构化人工标注表，仍然只属于离线复核。
+- `out/labelgen/discordant_decisive_visual_review/manual_annotation_initial_review.csv` 记录 40 行初始视觉标注：弱 object support 为主，不能释放 Gate。
 - `out/obs/backend_specific_obs_diagnostic.json` 记录 backend-specific observability diagnostic；dev-only 摘要与 test-audit-only 分开，未训练 Gate、未选阈值。
 - `out/obs/smoke_report.json` 记录 3000-sample weak/not-passed signal，`gate_ready=false`。
 - `archive/proxy/` 只保留历史 proxy 脚本，不属于主线 pipeline。
