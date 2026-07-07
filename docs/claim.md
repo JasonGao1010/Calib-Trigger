@@ -37,3 +37,5 @@
 - 必须加边界：projection anomaly sanity check 已物化，但 top-5% anomaly 的 beneficial rate 未高于全局；cross-backend decisive-union 子集一致性很差，不能把 `+/-` 边界样本写成稳定可靠。
 - 可以写：MV2D current-T0 tiny 包已经完成输入边界检查，并尝试过本机 tiny runtime probe。
 - 必须加边界：MV2D tiny runtime 没有产出 prediction，只能说明替代 detector 路线仍被本机 runtime 阻断，不能写成 detector-support evidence。
+- 可以写：40 行视觉/标签不稳定交叉审计支持“弱目标支持和场景边界样本较多”的诊断。
+- 必须加边界：该审计来自离线初始人工标注，不能写成标签已修复、投影机制已证明，或 trigger 可执行特征。
