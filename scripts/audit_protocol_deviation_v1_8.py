@@ -31,6 +31,7 @@ def main() -> None:
     projection = read_json("out/labelgen/projection_anomaly_audit.json")
     cross_backend = read_json("out/labelgen/cross_backend_readiness_audit.json")
     evid_b = read_json("out/evid/rep.json")
+    backend_instability = read_json("out/labelgen/backend_instability_label_noise_audit.json")
 
     label_counts = labels.get("label_counts", {})
     n = int(labels.get("n", 0))
@@ -52,6 +53,7 @@ def main() -> None:
                 "materialized_artifact_gate_passed_label_distribution_blocked",
                 "passed",
             },
+            "backend_instability_audit": bool(backend_instability),
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
         "passed": {
@@ -89,6 +91,14 @@ def main() -> None:
                     else "Evid-B artifacts are missing."
                 ),
             },
+            "backend_instability": {
+                "status": backend_instability.get("status", "missing"),
+                "reason": (
+                    f"BEVCalib/I2P decisive-union agreement is {backend_instability.get('agreement', {}).get('decisive_union_agreement_rate')}; stable same-sign decisive counts are {backend_instability.get('decisive_retention', {}).get('stable_decisive_counts')}."
+                    if backend_instability
+                    else "Backend-instability audit is missing."
+                ),
+            },
             "risk_observability": {
                 "status": "weak_not_passed",
                 "reason": (
@@ -111,6 +121,7 @@ def main() -> None:
             "Projection anomaly sanity audit is now materialized from current-T0 projection geometry.",
             "I2PNet same-protocol labels are materialized and cross-backend Cohen kappa is machine-audited.",
             "Evid-B GT-free feature matrix, registry, split, cost, cross, context, and temporal leak audits are materialized.",
+            "Backend-instability and label-noise audit is materialized for BEVCalib/I2P decisive labels.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [

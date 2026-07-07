@@ -25,6 +25,7 @@
 8. Label distribution autopsy 已补，结论是当前硬阻断不是缺 I2P，也不是单纯 paired GT 不足；BEVCalib 主表还差 3 个 beneficial 和 45 个 harmful 才到 3%，harmful 稀疏是主要问题。
 9. Harmful-scarce rescue v2 已按 diagnostic-only 路线跑完 1500 samples；beneficial 富集但 harmful 仍只有 1.80%，诊断性合并 4500 后 harmful 仍只有 1.60%，不能放行 Gate。
 10. Evid-B 3000-sample GT-free feature matrix、registry、split、cost、cross/context 和 temporal leak audit 已物化；artifact gate 通过，但仍受 Evid-A label distribution 阻断，不能进入 Gate。
+11. Backend-instability / label-noise audit 已物化：BEVCalib/I2P all-label agreement 高，但 decisive-union agreement 只有 8.37%，同号稳定 decisive 只有 `+14/-6`，说明统一 Gate 训练前必须先处理后端边界不稳定。
 7. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
@@ -74,6 +75,10 @@
 已新增并运行 `materialize_evid_b.py`，输出 `out/evid/x.csv`、`q.csv`、`c.csv`、`reg.csv`、`leak.csv`、`split.csv`、`leak_temporal.csv`、`rep.json` 和对应 temporal/cross/context tables。当前 `x.csv` 覆盖 3000 samples、40 个 GT-free features，不包含 label、`Tb`、delta truth 或 post-calibration outcome。8 个静态证据组均至少 3 个特征，temporal drift/trend/spike/window_std 各 2 个以上，scene split 无 overlap，leak audit 全通过。
 
 该步骤只说明 Evid-B artifact gate 已物化，不改变主线阻断：`out/evid/rep.json` 状态为 `materialized_artifact_gate_passed_label_distribution_blocked`，Gate 仍被 strict label distribution 卡住。
+
+## 2026-07-07 backend instability and label-noise audit
+
+已新增 `out/labelgen/backend_instability_label_noise_audit.json` / `.md` 和 `backend_instability_discordant_review.csv`。3000 个 BEVCalib/I2P 同协议样本中，all-label agreement 为 0.8173，但这是 `0/U` 大量一致带来的；只看任一后端给出 `+/-` 的 239 个 decisive-union 样本，同号稳定率只有 0.0837，同号稳定 decisive 只有 `+14/-6`。这说明当前 `+/-` 标签边界高度 backend-specific，统一 backend-agnostic Gate 不应启动。
 
 ## 2026-07-05 v1.8 顺序复核
 
