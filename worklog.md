@@ -21,7 +21,7 @@
 4. Strict LabelGen 已扩到 3000，说明链路不再卡在工程层；真正的问题变成严格标签定义下 `+/-` 都稀疏。
 5. 3000 Obs 的 NoCalib benefit signal 变弱：linear AUC 0.5826 / AP 0.0498；risk linear AUC 0.5139 / AP 0.1058。
 6. 不能写 Gate ready：`+=87/3000 = 2.90%`、`-=45/3000 = 1.50%`，未达到 v1.8 的 3% 线。
-7. Label protocol audit 已补 p-threshold sensitivity、effect-only ablation、时序一致性和人工抽查候选；仍缺 projection anomaly check 和 cross-backend consistency。
+7. Label protocol audit 已补 p-threshold sensitivity、effect-only ablation、projection anomaly sanity check、时序一致性和人工抽查候选；仍缺 cross-backend consistency。
 7. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
@@ -39,6 +39,10 @@
 ## 2026-07-05 label protocol audit
 
 已新增 `out/labelgen/label_protocol_audit.json` / `.md` 和 `manual_review_candidates.csv`。p 阈值敏感性显示即使放宽到 0.07，harmful 也只有 2.8%；effect-size-only ablation 下 `+/-` 更少；时序 LAR 为 0.786，`+↔-` 直接翻转率为 0.00076。当前标签审计的硬缺口是 projection anomaly check 和 cross-backend consistency 尚未物化。
+
+## 2026-07-07 protocol v1.8 drift repair
+
+已修复 docs/claim、gov audit 和 deviation audit 里残留的 500/1500 smoke 旧口径，统一到当前 3000-label rescue 事实：`0=2302, U=566, +=87, -=45`，Obs weak/not passed，Gate blocked。已新增 projection anomaly label sanity check；该审计已经物化，但不能解除 `+/-` distribution blocker。cross-backend consistency 仍需 I2P labels，不能伪造为通过。
 
 ## 2026-07-05 v1.8 顺序复核
 

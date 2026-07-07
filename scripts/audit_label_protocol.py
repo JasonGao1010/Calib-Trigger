@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out" / "labelgen"
 LABELS = OUT / "perbox_labels.csv"
 NUSCENES_ROOT = Path("/home/jasongao/Data/CalibGuard/nuscenes")
+PROJECTION_AUDIT = OUT / "projection_anomaly_audit.json"
 
 
 def assign_label_at_p(row: pd.Series, p_thresh: float) -> str:
@@ -162,6 +163,9 @@ def manual_review_packet(df: pd.DataFrame) -> pd.DataFrame:
 
 def main() -> None:
     df = pd.read_csv(LABELS)
+    projection = {}
+    if PROJECTION_AUDIT.exists():
+        projection = json.loads(PROJECTION_AUDIT.read_text(encoding="utf-8"))
     base = counts_and_rates(df["label"])
     threshold = {}
     for p in [0.03, 0.05, 0.07]:
@@ -201,7 +205,8 @@ def main() -> None:
         },
         "p_threshold_sensitivity": threshold,
         "effect_size_only_ablation": effect_summary,
-        "projection_anomaly_check": {
+        "projection_anomaly_check": projection
+        or {
             "status": "missing_required_artifact",
             "reason": "raw projection anomaly table is not materialized in this workspace.",
         },
@@ -212,7 +217,7 @@ def main() -> None:
         "temporal_consistency": temporal,
         "manual_review_candidates": str(review_path.relative_to(ROOT)),
         "blocking_items": [
-            "projection anomaly check missing",
+            *([] if projection else ["projection anomaly check missing"]),
             "cross-backend consistency missing",
         ],
     }

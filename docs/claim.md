@@ -28,9 +28,9 @@
 ## 当前可写 Claim
 
 - 可以写：v1.8 smoke 链路已经能在不使用 GT、delta truth、post-calibration outcome 的条件下生成 current-T0 detector cache、backend-on-T0 `Tb` 和 strict per-box labels。
-- 可以写：500-sample Obs 中，NoCalib benefit 有 sparse GT-free signal。当前数值是 linear AUC 0.6591 / AP 0.052，ExtraTrees AUC 0.7841 / AP 0.1002。
-- 必须加边界：benefit 正例只有 11 个，test split 只有 4 个，不能支撑 Gate 训练或阈值选择。
-- 不能写：risk 已可控。当前 NoCalib risk 方向失败，linear AUC 0.2105 / AP 0.0179。
+- 可以写：3000-label rescue 后，NoCalib benefit 只剩 weak signal。当前 Geo+Det linear AUC/AP 为 0.5826/0.0498，ExtraTrees AUC/AP 为 0.4710/0.0370，不能支撑方法 claim。
+- 必须加边界：combined 3000 labels 中 `+=87`、`-=45`，分别为 2.90% 和 1.50%，未达到 v1.8 进入 Obs/Gate 前的 3% 分布线。
+- 不能写：risk 已可控。当前 Geo+Det risk linear AUC/AP 为 0.5139/0.1058，只能说明 3000 smoke 下有弱、不稳定信号。
 - 可以写：按 v1.8 的 mean detection score 判据，paired BEVFusion detector sensitivity 已通过；recall 不严格单调，只能作为 audit 边界。
 - 可以写：3000-label rescue 显示严格 per-box 标签下 `+/-` 仍稀疏，NoCalib signal 不足以放行 Gate。
 - 必须加边界：当前 label audit 还缺 projection anomaly check 和 cross-backend consistency，不能写成完整标签体系已通过。

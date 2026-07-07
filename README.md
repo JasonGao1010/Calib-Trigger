@@ -19,6 +19,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - 仍未通过：strict per-box labels 未达到 v1.8 进入 Obs/Gate 前的分布线；`+=87/3000 = 2.90%`、`-=45/3000 = 1.50%`
 - 不能开始：Gate 训练、threshold selection、Eval 主表、benefit-compute Pareto
 - 新增审计：`out/audit/protocol_execution_v1_8.json` / `.md` 按协议顺序记录每一步状态和阻断
+- 已补审计：projection anomaly label sanity check 已物化；cross-backend consistency 仍因 I2P labels 缺失而阻塞
 
 ## 协议文件
 
@@ -38,6 +39,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - `out/det/sensitivity_report.json` 记录 paired mean-score sensitivity passed；recall 仅作为 audit，不作为主判据。
 - `out/labelgen/full_report.json` 记录 backend-on-T0 `Tb` cache ready，leakage audit 通过。
 - `out/labelgen/perbox_report.json` 记录 combined 3000 strict labels ready，但 `+/-` 分布仍没过线。
+- `out/labelgen/projection_anomaly_audit.json` 记录 v1.8 projection anomaly sanity check；该检查已经物化，但不解除 label distribution 或 cross-backend blocker。
 - `out/obs/smoke_report.json` 记录 3000-sample weak/not-passed signal，`gate_ready=false`。
 - `archive/proxy/` 只保留历史 proxy 脚本，不属于主线 pipeline。
 

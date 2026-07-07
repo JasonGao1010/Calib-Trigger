@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Summarize current deviations from the CalibNeed v1.8 protocol."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "out" / "audit"
+OUT.mkdir(parents=True, exist_ok=True)
+
+
+def read_json(path: str) -> dict[str, Any]:
+    p = ROOT / path
+    if not p.exists():
+        return {}
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def metric(report: dict[str, Any], task: str, group: str, model: str, key: str) -> Any:
+    return report.get("tasks", {}).get(task, {}).get(group, {}).get(model, {}).get(key)
+
+
+def main() -> None:
+    det = read_json("out/det/sensitivity_report.json")
+    labels = read_json("out/labelgen/label_audit.json")
+    protocol = read_json("out/labelgen/label_protocol_audit.json")
+    obs = read_json("out/obs/smoke_report.json")
+    projection = read_json("out/labelgen/projection_anomaly_audit.json")
+
+    label_counts = labels.get("label_counts", {})
+    n = int(labels.get("n", 0))
+    plus = int(label_counts.get("+", 0))
+    minus = int(label_counts.get("-", 0))
+    plus_rate = plus / n if n else 0.0
+    minus_rate = minus / n if n else 0.0
+
+    report = {
+        "schema_version": "calibneed.protocol_audit.v3",
+        "protocol_version": "v1.8",
+        "overall_verdict": "det_sensitivity_passed_3000_labelgen_distribution_blocked",
+        "usable": {
+            "perturb_manifest": (ROOT / "out/perturb/manifest.csv").exists(),
+            "det_smoke_current_t0": (ROOT / "out/det/smoke_pred.parquet").exists(),
+            "backend_t0_labelgen": bool(read_json("out/labelgen/full_report.json").get("v1_8_compliant")),
+            "strict_perbox_labels": bool(read_json("out/labelgen/perbox_report.json").get("v1_8_compliant")),
+            "obs_3000_weak_signal": obs.get("n_samples") == 3000,
+        },
+        "passed": {
+            "det_sensitivity": {
+                "status": "passed" if det.get("protocol_pass") else "not_passed",
+                "reason": "Paired BEVFusion mean score is strictly monotonic and passes the 2x natural-variation criterion; recall is audit-only.",
+            },
+            "projection_anomaly_check": {
+                "status": projection.get("status", "missing"),
+                "reason": "Projection-anomaly sanity check has been materialized; direction is non-hard in v1.8.",
+            },
+        },
+        "not_passed": {
+            "label_distribution": {
+                "status": "not_ready" if not labels.get("distribution_pass") else "passed",
+                "reason": f"Combined {n} strict labels have +={plus}/{n} = {plus_rate:.2%} and -={minus}/{n} = {minus_rate:.2%}; v1.8 requires each to reach 3% before Gate.",
+            },
+            "label_protocol_audit": {
+                "status": "partial",
+                "reason": "p-threshold, effect-size-only, projection anomaly, temporal consistency, and manual review candidates are materialized; cross-backend consistency is still missing.",
+            },
+            "obs_gate_readiness": {
+                "status": "not_ready",
+                "reason": "Obs is weak/not passed and Gate remains blocked by strict label distribution.",
+            },
+            "risk_observability": {
+                "status": "weak_not_passed",
+                "reason": (
+                    "Geo+Det risk linear AUC/AP are "
+                    f"{metric(obs, 'risk', 'Geo+Det (NoCalib)', 'linear', 'auc')}/"
+                    f"{metric(obs, 'risk', 'Geo+Det (NoCalib)', 'linear', 'ap')}."
+                ),
+            },
+        },
+        "invalidated_or_archived": {
+            "legacy_labelgen_smoke": True,
+            "legacy_pipeline_1k": True,
+            "proxy_scripts": "archive/proxy/",
+        },
+        "fixed_in_workspace": [
+            "Shared geometry helper composes T0 as cam2lidar right-multiplied by camera-frame delta.",
+            "Det smoke writes no perturbation-truth columns.",
+            "LabelGen uses a leakage-free backend-on-T0 path instead of BEVCalib forward's GT return path.",
+            "Per-box labels use class + 3D IoU >= 0.3 + Hungarian matching, bidirectional Wilcoxon, and exact McNemar.",
+            "Projection anomaly sanity audit is now materialized from current-T0 projection geometry.",
+            "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
+        ],
+        "next_required_steps": [
+            "Materialize cross-backend label consistency after I2P labels are available.",
+            "Run Evid rescue diagnostics for backend instability, label noise, and alternate detector/backend strategy.",
+            "Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit.",
+            "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass.",
+        ],
+    }
+    (OUT / "protocol_deviation_v1_8.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    print("Wrote out/audit/protocol_deviation_v1_8.json")
+
+
+if __name__ == "__main__":
+    main()

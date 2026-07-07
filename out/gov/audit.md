@@ -32,8 +32,8 @@
 - Detector sensitivity：not passed。nominal 到 severe recall 退化为 0.016058，且不单调；缺 LiDAR-only control 和 natural-variation baseline。
 - LabelGen：500 samples backend-on-T0 `Tb` 已生成，leakage audit 通过。
 - Per-box labels：`0=389, U=89, +=11, -=11`。
-- Obs：NoCalib benefit linear AUC 0.6591 / AP 0.052，ExtraTrees AUC 0.7841 / AP 0.1002；但正例稀疏，`gate_ready=false`。
-- Risk：NoCalib linear AUC 0.2105 / AP 0.0179，不能写成 harm 可控。
+- Obs：3000-label NoCalib benefit Geo+Det linear AUC/AP 为 0.5826/0.0498，ExtraTrees AUC/AP 为 0.4710/0.0370；signal weak/not passed，`gate_ready=false`。
+- Risk：3000-label NoCalib risk Geo+Det linear AUC/AP 为 0.5139/0.1058，只能写成 weak/not passed，不能写成 harm 可控。
 
 ## 结论
 
