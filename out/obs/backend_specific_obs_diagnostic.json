@@ -1127,49 +1127,77 @@
   },
   "summary": {
     "BEVCalib": {
-      "best_benefit_auc": {
+      "best_dev_benefit_auc": {
         "group": "NoCalib_Static",
         "model": "extra_trees",
         "split": "dev",
         "auc": 0.6627,
         "ap": 0.169
       },
-      "best_risk_auc": {
+      "best_dev_risk_auc": {
         "group": "All_GTFree",
         "model": "extra_trees",
         "split": "dev",
         "auc": 0.799,
         "ap": 0.0432
       },
-      "best_unknown_auc": {
+      "best_dev_unknown_auc": {
         "group": "NoCalib_Static",
         "model": "extra_trees",
+        "split": "dev",
+        "auc": 0.894,
+        "ap": 0.8425
+      },
+      "best_test_audit_benefit_auc": {
+        "group": "NoCalib_StaticTemporal",
+        "model": "extra_trees",
         "split": "test_audit_only",
-        "auc": 0.9442,
-        "ap": 0.9017
+        "auc": 0.6319,
+        "ap": 0.021
+      },
+      "best_test_audit_risk_auc": {
+        "group": "All_GTFree",
+        "model": "linear",
+        "split": "test_audit_only",
+        "auc": 0.6576,
+        "ap": 0.0552
       }
     },
     "I2PNet": {
-      "best_benefit_auc": {
+      "best_dev_benefit_auc": {
         "group": "CalibOnly",
         "model": "linear",
         "split": "dev",
         "auc": 0.6924,
         "ap": 0.0835
       },
-      "best_risk_auc": {
+      "best_dev_risk_auc": {
+        "group": "CalibOnly",
+        "model": "linear",
+        "split": "dev",
+        "auc": 0.5883,
+        "ap": 0.0232
+      },
+      "best_dev_unknown_auc": {
+        "group": "NoCalib_Static",
+        "model": "extra_trees",
+        "split": "dev",
+        "auc": 0.8901,
+        "ap": 0.8332
+      },
+      "best_test_audit_benefit_auc": {
+        "group": "All_GTFree",
+        "model": "extra_trees",
+        "split": "test_audit_only",
+        "auc": 0.6765,
+        "ap": 0.0609
+      },
+      "best_test_audit_risk_auc": {
         "group": "NoCalib_Static",
         "model": "extra_trees",
         "split": "test_audit_only",
         "auc": 0.6194,
         "ap": 0.1057
-      },
-      "best_unknown_auc": {
-        "group": "NoCalib_Static",
-        "model": "extra_trees",
-        "split": "test_audit_only",
-        "auc": 0.8993,
-        "ap": 0.8435
       }
     }
   },
