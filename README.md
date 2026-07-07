@@ -34,6 +34,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - 已补 v5 后下一证据轴审计：重复 tight harmful-neighbor 采样、backend union 重标和重复 MV2D tiny runtime 都不能释放 Gate；下一步应转向 label-noise mechanism / independent confirmation
 - 已生成 label-noise mechanism confirmation packet：131 行 offline review packet 覆盖 93 个 harmful-union、6 个 stable harmful、14 个 stable beneficial 和 40 个已有视觉复核样本；它只用于独立确认，不改标签、不进在线特征
 - 已补 independent-confirmation audit：当前 131 行 packet 中 `0/131` 行完成独立复核，状态为 `awaiting_independent_confirmation`；不能写成机制已确认
+- 已生成 two-pass independent review kit：40 行视觉盲审 + 131 行机制判读，第一遍隐藏后端标签，第二遍不带 prior mechanism hint；仍是 offline-only
 - 已补视觉复核包：40 个 representative discordant decisive 样本已渲染为 CAM_FRONT + current-T0 LiDAR 投影面板；这只是人工复核材料，还不能写成视觉解释结论
 - 已初步人工复核：高细节抽看的代表面板没有显示明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only
 - 已生成结构化标注入口：40 行 manual annotation template 已落盘，下一步可逐例填写 projection plausibility、视觉场景条件和 reviewer confidence
@@ -87,6 +88,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - `out/labelgen/next_axis_after_v5_audit.json` 记录 v5 后路线选择：下一步是 label-noise mechanism / independent confirmation，不能重复同类采样或用 backend union 重标。
 - `out/labelgen/label_noise_mechanism_confirmation_packet.csv` 和 `_audit.json` 记录 131 行独立确认材料：offline review only，不改变主标签表。
 - `out/labelgen/label_noise_mechanism_confirmation_audit.json` 记录独立确认验收门：当前 `0/131` 行完成，所以只是 awaiting，不是机制结论。
+- `out/labelgen/independent_review_kit/review_kit_manifest.json` 记录两段式独立复核包：视觉盲审 40 行、机制判读 131 行，不能释放 Gate。
 - `out/labelgen/discordant_decisive_visual_review/report.json` 和 `contact_sheet.png` 是 40 个代表性 discordant decisive 样本的离线视觉复核包，不能进入在线特征。
 - `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json` 记录人工视觉初查：没有明显全局投影错误，当前更像边界/场景脆弱诊断。
 - `out/labelgen/discordant_decisive_visual_review/manual_annotation_template.csv` 是 40 行结构化人工标注表，仍然只属于离线复核。

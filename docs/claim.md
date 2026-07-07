@@ -57,3 +57,5 @@
 - 必须加边界：该 packet 是 offline independent confirmation 材料，不能作为在线 trigger 特征、主标签表、阈值选择或 Gate 训练依据。
 - 可以写：independent-confirmation audit 已物化，当前显示 `0/131` 行完成独立复核。
 - 必须加边界：不能写成 label-noise mechanism 已被独立确认；只有独立字段完整、合法并重跑审计后，才可写成 diagnostic-only 机制解释。
+- 可以写：two-pass independent review kit 已物化，视觉盲审表隐藏后端标签，机制判读表不带 prior mechanism hint。
+- 必须加边界：review kit 是复核入口，不是复核结果；不能据此写成机制解释、标签修复或 Gate-ready。
