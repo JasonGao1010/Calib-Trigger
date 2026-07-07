@@ -29,8 +29,9 @@
 12. Discordant decisive label review 已物化：219 个 discordant decisive 样本中，141 个是 2-of-3 边界脆弱、42 个是统计阈值脆弱，真正 opposite decisive 只有 2 个；这更像严格标签规则和后端边界样本脆弱，不是简单缺样本。
 13. Discordant decisive visual review packet 已物化：40 个代表样本已生成 CAM_FRONT + current-T0 LiDAR 投影面板，供人工复核边界样本；它不训练 trigger、不选阈值、不改主标签。
 14. Manual visual review findings 已补：高细节抽看的代表面板没有明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only。
-15. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
-16. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
+15. Manual annotation template 已补：40 个 visual review 样本都有结构化标注行，可逐例填写 projection plausibility、视觉场景条件、object support 和 reviewer confidence。
+16. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
+17. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
 
@@ -89,6 +90,8 @@
 已新增 `discordant_decisive_visual_review/`。该目录包含 40 个 representative discordant decisive 样本的 CAM_FRONT + current-T0 LiDAR 投影面板和 contact sheet；状态是 diagnostic-only visual packet，只能用于人工复核，不进入在线 trigger 证据。
 
 已新增 `manual_visual_review_findings.json` / `.md`。人工初查所有 contact-sheet 面板，并高细节打开 11 个代表面板；没有看到明显全局投影错误，更多是弱目标支持、远/小目标、树影、遮挡、弯道、停车或施工环境导致的边界不稳定。该结果只能指导后续结构化人工标注或替代 detector/backend 诊断。
+
+已新增 `manual_annotation_template.csv` 和 `manual_annotation_template_report.json`，把 40 个视觉复核样本转成统一标注表。该表仍是 offline manual review，不进入 trigger feature，也不改变 label distribution blocker。
 
 ## 2026-07-07 backend-specific Obs diagnostic
 
