@@ -39,6 +39,7 @@ def main() -> None:
     visual_initial = read_json("out/labelgen/discordant_decisive_visual_review/manual_annotation_initial_review_report.json")
     alt_detector = read_json("out/audit/alternate_detector_backend_preflight.json")
     mv2d_tiny = read_json("out/det/mv2d_current_t0_tiny/report.json")
+    mv2d_tiny_runtime = read_json("out/det/mv2d_current_t0_tiny/runtime_probe_report.json")
     backend_obs = read_json("out/obs/backend_specific_obs_diagnostic.json")
 
     label_counts = labels.get("label_counts", {})
@@ -69,6 +70,7 @@ def main() -> None:
             "manual_visual_initial_annotation": bool(visual_initial),
             "alternate_detector_backend_preflight": bool(alt_detector),
             "mv2d_current_t0_tiny_prepare": bool(mv2d_tiny),
+            "mv2d_current_t0_tiny_runtime_probe": bool(mv2d_tiny_runtime),
             "backend_specific_obs_diagnostic": bool(backend_obs),
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
@@ -174,6 +176,17 @@ def main() -> None:
                     else "MV2D current-T0 tiny prepare package is missing."
                 ),
             },
+            "mv2d_current_t0_tiny_runtime_probe": {
+                "status": mv2d_tiny_runtime.get("status", "missing"),
+                "reason": (
+                    f"MV2D tiny runtime probe attempted={mv2d_tiny_runtime.get('runtime', {}).get('attempted')}, "
+                    f"returncode={mv2d_tiny_runtime.get('runtime', {}).get('returncode')}, "
+                    f"prediction_exists={mv2d_tiny_runtime.get('runtime', {}).get('prediction_exists')}; "
+                    f"blocker={mv2d_tiny_runtime.get('decision', {}).get('blocker')}."
+                    if mv2d_tiny_runtime
+                    else "MV2D current-T0 tiny runtime probe is missing."
+                ),
+            },
             "backend_specific_obs": {
                 "status": backend_obs.get("status", "missing"),
                 "reason": (
@@ -212,11 +225,12 @@ def main() -> None:
             "Initial manual visual annotation review is materialized as diagnostic-only scene-fragility evidence.",
             "Alternate detector/backend preflight is materialized; MV2D is candidate-only and not CalibNeed-ready evidence.",
             "MV2D current-T0 tiny prepare-only package is materialized with forbidden-key audit pass and no inference.",
+            "MV2D current-T0 tiny runtime probe is attempted and recorded as blocked because no parseable prediction was produced.",
             "Backend-specific Obs diagnostic is materialized with dev summaries separated from test-audit-only metrics.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [
-            "Run Evid rescue diagnostics for backend instability, label noise, and alternate detector/backend strategy.",
+            "Run Evid rescue diagnostics for backend instability and label noise; do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes.",
             "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass.",
         ],
     }
