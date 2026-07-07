@@ -1,0 +1,41 @@
+{
+  "schema_version": "calibneed.mv2d_current_t0_tiny_prepare.v1",
+  "protocol_version": "v1.8",
+  "status": "prepare_only_no_inference",
+  "online_boundary": {
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_change_main_label_table": true,
+    "does_not_create_online_features": true,
+    "does_not_release_gate": true,
+    "does_not_run_detector_inference": true
+  },
+  "mv2d": {
+    "repo": "/home/jasongao/Study/CalibGuard/external/MV2D",
+    "config": "/home/jasongao/Study/CalibGuard/external/MV2D/configs/mv2d/exp/mv2d_r50_frcnn_two_frames_1408x512_ep72.py",
+    "checkpoint": "/home/jasongao/Data/CalibGuard/checkpoints/mv2d/mv2d_t_r50_two_frames_ep72.pth",
+    "repo_exists": true,
+    "config_exists": true,
+    "checkpoint_exists": true
+  },
+  "outputs": {
+    "info_pkl": "out/det/mv2d_current_t0_tiny/mv2d_current_t0_tiny_infos.pkl",
+    "coco_json": "out/det/mv2d_current_t0_tiny/mv2d_current_t0_tiny_mono3d.coco.json",
+    "config_py": "out/det/mv2d_current_t0_tiny/mv2d_current_t0_tiny_config.py",
+    "case_manifest": "out/det/mv2d_current_t0_tiny/case_manifest.csv",
+    "input_contract_audit": "out/det/mv2d_current_t0_tiny/input_contract_audit.csv"
+  },
+  "summary": {
+    "n_rows": 8,
+    "forbidden_package_keys": {},
+    "package_forbidden_key_pass": true,
+    "selection_manifest_has_offline_review_columns": true,
+    "selection_manifest_not_model_input": true,
+    "package_key_count": 171
+  },
+  "decision": {
+    "ready_for_inference": true,
+    "evidence_status": "not_evidence_prepare_only",
+    "next_step": "Run a tiny MV2D runtime probe only after accepting the prepare-only boundary; do not use this package as Gate evidence."
+  }
+}
