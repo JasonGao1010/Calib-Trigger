@@ -7,7 +7,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 ## 当前状态
 
 - 协议版本：v1.8（执行版）
-- 当前阶段：v1.8 顺序执行审计完成到 Det sensitivity passed / 3000-label rescue audit，完整路线不能合法越过 Evid-A 标签分布线
+- 当前阶段：v1.8 顺序执行审计完成到 Det sensitivity passed / 3000-label rescue + cross-backend audit，完整路线不能合法越过 Evid-A 标签分布线
 - 已确认：Perturb manifest 基本通过，覆盖 850 scenes / 34,149 samples
 - 已修复：Det smoke 已按 current-T0 重跑 500 samples，detector cache 不含扰动真值列
 - 已修复：BEVCalib backend-on-T0 路径已绕开普通 `forward()` 的 GT 返回路径，两个 1500 batch 已生成 leakage-free `Tb` 并合并为 3000 strict labels
@@ -19,7 +19,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - 仍未通过：strict per-box labels 未达到 v1.8 进入 Obs/Gate 前的分布线；`+=87/3000 = 2.90%`、`-=45/3000 = 1.50%`
 - 不能开始：Gate 训练、threshold selection、Eval 主表、benefit-compute Pareto
 - 新增审计：`out/audit/protocol_execution_v1_8.json` / `.md` 按协议顺序记录每一步状态和阻断
-- 已补审计：projection anomaly label sanity check 已物化；cross-backend consistency 仍因 I2P labels 缺失而阻塞
+- 已补审计：projection anomaly label sanity check 已物化；I2P 同协议 labels 已生成，cross-backend all-label Cohen kappa 为 `0.517`，超过 v1.8 的 `0.2` 线
 
 ## 协议文件
 
@@ -39,7 +39,9 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - `out/det/sensitivity_report.json` 记录 paired mean-score sensitivity passed；recall 仅作为 audit，不作为主判据。
 - `out/labelgen/full_report.json` 记录 backend-on-T0 `Tb` cache ready，leakage audit 通过。
 - `out/labelgen/perbox_report.json` 记录 combined 3000 strict labels ready，但 `+/-` 分布仍没过线。
-- `out/labelgen/projection_anomaly_audit.json` 记录 v1.8 projection anomaly sanity check；该检查已经物化，但不解除 label distribution 或 cross-backend blocker。
+- `out/labelgen/projection_anomaly_audit.json` 记录 v1.8 projection anomaly sanity check；该检查已经物化，但不解除 label distribution blocker。
+- `out/labelgen/i2p_perbox_report.json` 和 `out/labelgen/i2p_perbox_labels.csv` 记录 I2PNet 同协议 3000 labels：`0=2282, U=589, +=75, -=54`。
+- `out/labelgen/cross_backend_readiness_audit.json` 记录 cross-backend all-label kappa `0.517`，超过 v1.8 的 `0.2` 线；decisive-union 子集一致性差，只能作为风险边界。
 - `out/obs/smoke_report.json` 记录 3000-sample weak/not-passed signal，`gate_ready=false`。
 - `archive/proxy/` 只保留历史 proxy 脚本，不属于主线 pipeline。
 
