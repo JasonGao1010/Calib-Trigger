@@ -1,0 +1,73 @@
+{
+  "schema_version": "calibneed.alternate_detector_backend_preflight.v1",
+  "protocol_version": "v1.8",
+  "status": "diagnostic_preflight_only",
+  "online_boundary": {
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_change_main_label_table": true,
+    "does_not_create_online_features": true,
+    "does_not_release_gate": true
+  },
+  "candidates": {
+    "bevfusion_openpcdet": {
+      "role": "current primary camera_lidar_detector",
+      "checkpoint": {
+        "path": "/home/jasongao/Data/CalibGuard/checkpoints/openpcdet_bevfusion/openpcdet-bevfusion.pth",
+        "exists": true
+      },
+      "status": "already_used_in_calibneed_v1_8",
+      "protocol_note": "This is the current DET_A path, so it is not an alternate detector diagnostic."
+    },
+    "transfusion_lidar": {
+      "role": "lidar_only_control",
+      "checkpoint": {
+        "path": "/home/jasongao/Data/CalibGuard/checkpoints/openpcdet_transfusion/transfusion_lidar.pth",
+        "exists": true
+      },
+      "status": "control_only_not_labelgen_alternate",
+      "protocol_note": "LiDAR-only inference does not use camera-LiDAR extrinsic and cannot replace a calibration-sensitive detector for LabelGen."
+    },
+    "mv2d": {
+      "role": "candidate_camera_lidar_detector_diagnostic",
+      "checkpoint": {
+        "path": "/home/jasongao/Data/CalibGuard/checkpoints/mv2d/mv2d_t_r50_two_frames_ep72.pth",
+        "exists": true
+      },
+      "repo": {
+        "path": "/home/jasongao/Study/CalibGuard/external/MV2D",
+        "exists": true
+      },
+      "config": {
+        "path": "/home/jasongao/Study/CalibGuard/external/MV2D/configs/mv2d/exp/mv2d_r50_frcnn_two_frames_1408x512_ep72.py",
+        "exists": true
+      },
+      "status": "candidate_but_not_calibneed_ready",
+      "protocol_note": "MV2D has a repo and checkpoint, but CalibNeed v1.8 still needs a current-T0 info package, inference parser, and detector-cache schema audit before it can be used.",
+      "prior_calibguard_smoke": {
+        "source": "/home/jasongao/Study/CalibGuard/outputs/stage20a_mv2d_output_sensitivity_smoke_report.json",
+        "ready": false,
+        "input_contract_passed": true,
+        "runtime_blocker": "mv2d_inference_not_completed_for_all_conditions",
+        "completed_all_conditions": false,
+        "reuse_boundary": "CalibGuard Stage20-A is not CalibNeed v1.8 evidence; use it only as engineering risk context."
+      }
+    },
+    "third_calibration_backend": {
+      "role": "alternate_calibration_backend",
+      "status": "none_ready_beyond_bevcalib_i2pnet",
+      "protocol_note": "BEVCalib and I2PNet same-protocol labels already exist; no third backend with CalibNeed T0 adapter and parser is ready locally."
+    }
+  },
+  "decision": {
+    "safe_next_detector_diagnostic": "mv2d_current_t0_prepare_only",
+    "why": "MV2D is the only located camera-LiDAR detector candidate beyond current BEVFusion; TransFusion-LiDAR is control-only.",
+    "blockers_before_use_as_evidence": [
+      "Build a CalibNeed current-T0 MV2D info package for a tiny sample subset.",
+      "Verify MV2D runtime in the local environment without reusing CalibGuard Stage20 outputs as evidence.",
+      "Parse predictions into the same detector-cache schema used by LabelGen.",
+      "Run detector-cache leakage audit: no T_ref, delta truth, GT labels, backend output, or post-calibration outcome columns.",
+      "Treat any result as diagnostic-only until strict label distribution and observability pass."
+    ]
+  }
+}
