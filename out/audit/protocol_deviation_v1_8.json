@@ -19,6 +19,9 @@
     "harmful_specific_rescue_v4_candidates": true,
     "harmful_specific_rescue_v4_result": true,
     "harmful_specific_rescue_v4_t0_cache_audit": true,
+    "harmful_neighbor_tight_rescue_v5_candidates": true,
+    "harmful_neighbor_tight_rescue_v5_result": true,
+    "harmful_neighbor_tight_rescue_v5_t0_cache_audit": true,
     "discordant_decisive_visual_review": true,
     "manual_visual_review_findings": true,
     "manual_visual_annotation_template": true,
@@ -93,6 +96,14 @@
       "status": "passed",
       "reason": "T0 info cache forbidden-key pass=True; removed keys={'gt_boxes': 800, 'gt_boxes_token': 800, 'gt_boxes_velocity': 800, 'gt_names': 800, 'num_lidar_pts': 800, 'num_radar_pts': 800}; residual=[]."
     },
+    "harmful_neighbor_tight_rescue_v5": {
+      "status": "tight_harmful_neighbor_exhausted_not_reproduced",
+      "reason": "v5 candidate pool is 79/800 and labels are {'0': 74, '+': 3, 'U': 1, '-': 1} (+=3.80%, -=1.27%); tight harmful-neighbor signal did not reproduce."
+    },
+    "harmful_neighbor_tight_rescue_v5_t0_cache_audit": {
+      "status": "passed",
+      "reason": "T0 info cache forbidden-key pass=True; removed keys={'gt_boxes': 79, 'gt_boxes_token': 79, 'gt_boxes_velocity': 79, 'gt_names': 79, 'num_lidar_pts': 79, 'num_radar_pts': 79}; residual=[]."
+    },
     "discordant_decisive_visual_review": {
       "status": "diagnostic_only_visual_packet",
       "reason": "Offline visual packet has 40 panels and 0 missing info rows; it still requires human review and is not trigger evidence."
@@ -156,6 +167,8 @@
     "Strict enrichment rescue v3 T0 info cache strips GT/label fields and records a forbidden-key audit.",
     "Harmful-specific rescue v4 Det/LabelGen/per-box diagnostics are materialized; harmful density improves over v3 but remains below the 3% line.",
     "Harmful-specific rescue v4 T0 info cache strips GT/label fields and records a forbidden-key audit.",
+    "Harmful-neighbor tight rescue v5 diagnostics are materialized; the remaining tight pool is exhausted and does not reproduce v4's local harmful enrichment.",
+    "Harmful-neighbor tight rescue v5 T0 info cache strips GT/label fields and records a forbidden-key audit.",
     "Discordant decisive visual review packet is materialized for offline manual inspection only.",
     "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
     "Manual visual annotation template is materialized as offline review infrastructure.",
@@ -168,7 +181,7 @@
     "Obs uses current-T0 calibration, projection geometry, and detector output features only."
   ],
   "next_required_steps": [
-    "Use harmful-specific rescue v4 as a diagnostic signal only: any-harmful-neighbor tight is promising locally, but overall v4 and the main table still fail harmful >=3%.",
+    "Do not keep repeating the same tight harmful-neighbor sampling: v5 found only 79 remaining candidates and harmful stayed below 3%.",
     "Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes.",
     "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass."
   ]

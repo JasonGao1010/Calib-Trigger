@@ -42,6 +42,9 @@ def main() -> None:
     harmful_v4_candidates = read_json("out/labelgen/harmful_specific_rescue_candidates_v4_report.json")
     harmful_v4_result = read_json("out/labelgen/harmful_specific_rescue_v4_result_audit.json")
     harmful_v4_info_audit = read_json("out/det/harmful_specific_rescue_v4_T0_forbidden_key_audit.json")
+    harmful_v5_candidates = read_json("out/labelgen/harmful_neighbor_tight_rescue_candidates_v5_report.json")
+    harmful_v5_result = read_json("out/labelgen/harmful_neighbor_tight_rescue_v5_result_audit.json")
+    harmful_v5_info_audit = read_json("out/det/harmful_neighbor_tight_rescue_v5_T0_forbidden_key_audit.json")
     discordant_visual = read_json("out/labelgen/discordant_decisive_visual_review/report.json")
     manual_visual = read_json("out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json")
     visual_template = read_json("out/labelgen/discordant_decisive_visual_review/manual_annotation_template_report.json")
@@ -83,6 +86,9 @@ def main() -> None:
             "harmful_specific_rescue_v4_candidates": bool(harmful_v4_candidates),
             "harmful_specific_rescue_v4_result": bool(harmful_v4_result),
             "harmful_specific_rescue_v4_t0_cache_audit": bool(harmful_v4_info_audit),
+            "harmful_neighbor_tight_rescue_v5_candidates": bool(harmful_v5_candidates),
+            "harmful_neighbor_tight_rescue_v5_result": bool(harmful_v5_result),
+            "harmful_neighbor_tight_rescue_v5_t0_cache_audit": bool(harmful_v5_info_audit),
             "discordant_decisive_visual_review": bool(discordant_visual),
             "manual_visual_review_findings": bool(manual_visual),
             "manual_visual_annotation_template": bool(visual_template),
@@ -227,6 +233,31 @@ def main() -> None:
                     else "Harmful-specific rescue v4 T0 cache forbidden-key audit is missing."
                 ),
             },
+            "harmful_neighbor_tight_rescue_v5": {
+                "status": harmful_v5_result.get("status", harmful_v5_candidates.get("status", "missing")),
+                "reason": (
+                    f"v5 candidate pool is {harmful_v5_result.get('candidate_design', {}).get('n_candidates')}/"
+                    f"{harmful_v5_result.get('candidate_design', {}).get('target_n')} and labels are "
+                    f"{harmful_v5_result.get('v5_distribution', {}).get('counts')} "
+                    f"(+={harmful_v5_result.get('v5_distribution', {}).get('rates', {}).get('+', 0.0):.2%}, "
+                    f"-={harmful_v5_result.get('v5_distribution', {}).get('rates', {}).get('-', 0.0):.2%}); "
+                    "tight harmful-neighbor signal did not reproduce."
+                    if harmful_v5_result
+                    else f"v5 candidate pool has {harmful_v5_candidates.get('n_candidates')}/{harmful_v5_candidates.get('target_n')} rows with arm counts {harmful_v5_candidates.get('arm_counts')}; no Det/LabelGen result yet."
+                    if harmful_v5_candidates
+                    else "Harmful-neighbor tight rescue v5 is missing."
+                ),
+            },
+            "harmful_neighbor_tight_rescue_v5_t0_cache_audit": {
+                "status": "passed" if harmful_v5_info_audit.get("forbidden_key_pass") else "missing_or_failed",
+                "reason": (
+                    f"T0 info cache forbidden-key pass={harmful_v5_info_audit.get('forbidden_key_pass')}; "
+                    f"removed keys={harmful_v5_info_audit.get('removed_forbidden_key_counts')}; "
+                    f"residual={harmful_v5_info_audit.get('residual_forbidden_keys')}."
+                    if harmful_v5_info_audit
+                    else "Harmful-neighbor tight rescue v5 T0 cache forbidden-key audit is missing."
+                ),
+            },
             "discordant_decisive_visual_review": {
                 "status": discordant_visual.get("status", "missing"),
                 "reason": (
@@ -333,6 +364,8 @@ def main() -> None:
             "Strict enrichment rescue v3 T0 info cache strips GT/label fields and records a forbidden-key audit.",
             "Harmful-specific rescue v4 Det/LabelGen/per-box diagnostics are materialized; harmful density improves over v3 but remains below the 3% line.",
             "Harmful-specific rescue v4 T0 info cache strips GT/label fields and records a forbidden-key audit.",
+            "Harmful-neighbor tight rescue v5 diagnostics are materialized; the remaining tight pool is exhausted and does not reproduce v4's local harmful enrichment.",
+            "Harmful-neighbor tight rescue v5 T0 info cache strips GT/label fields and records a forbidden-key audit.",
             "Discordant decisive visual review packet is materialized for offline manual inspection only.",
             "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
             "Manual visual annotation template is materialized as offline review infrastructure.",
@@ -345,7 +378,7 @@ def main() -> None:
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [
-            "Use harmful-specific rescue v4 as a diagnostic signal only: any-harmful-neighbor tight is promising locally, but overall v4 and the main table still fail harmful >=3%.",
+            "Do not keep repeating the same tight harmful-neighbor sampling: v5 found only 79 remaining candidates and harmful stayed below 3%.",
             "Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes.",
             "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass.",
         ],
