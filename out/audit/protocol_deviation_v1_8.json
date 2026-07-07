@@ -13,6 +13,7 @@
     "discordant_decisive_visual_review": true,
     "manual_visual_review_findings": true,
     "manual_visual_annotation_template": true,
+    "manual_visual_initial_annotation": true,
     "backend_specific_obs_diagnostic": true,
     "obs_3000_weak_signal": true
   },
@@ -63,6 +64,10 @@
       "status": "diagnostic_only_manual_annotation_template",
       "reason": "Structured manual annotation template has 40 rows; it is offline review infrastructure only."
     },
+    "manual_visual_initial_annotation": {
+      "status": "diagnostic_only_initial_visual_annotation",
+      "reason": "Initial visual annotation covers 40 rows; object-support counts are {'weak': 25, 'medium': 15}; it still needs independent confirmation and does not release Gate."
+    },
     "backend_specific_obs": {
       "status": "diagnostic_only_label_distribution_blocked",
       "reason": "Backend-specific Obs diagnostics are materialized, but remain diagnostic-only because strict label distribution and backend decisive agreement are blocked."
@@ -90,6 +95,7 @@
     "Discordant decisive visual review packet is materialized for offline manual inspection only.",
     "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
     "Manual visual annotation template is materialized as offline review infrastructure.",
+    "Initial manual visual annotation review is materialized as diagnostic-only scene-fragility evidence.",
     "Backend-specific Obs diagnostic is materialized with dev summaries separated from test-audit-only metrics.",
     "Obs uses current-T0 calibration, projection geometry, and detector output features only."
   ],
