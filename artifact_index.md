@@ -26,10 +26,12 @@
 | LabelGen | `out/labelgen/full_report.json`, `out/labelgen/calib_results.jsonl` | backend T0 cache ready | leakage-free `Tb` generated from BEVCalib backend |
 | LabelGen | `out/labelgen/perbox_report.json`, `out/labelgen/perbox_labels.csv` | strict labels ready | combined 3000: `0=2302, U=566, +=87, -=45`; `+/-` sparse for Gate |
 | LabelGen | `out/labelgen/label_audit.json`, `out/labelgen/label_audit.md` | distribution audit | v1.8 label distribution, level/reason/n_paired diagnostics |
-| LabelGen | `out/labelgen/label_protocol_audit.json`, `out/labelgen/label_protocol_audit.md` | protocol audit | p-threshold sensitivity, effect-only ablation, temporal consistency, manual review packet |
+| LabelGen | `out/labelgen/label_protocol_audit.json`, `out/labelgen/label_protocol_audit.md` | protocol audit | p-threshold sensitivity, effect-only ablation, temporal consistency, cross-backend consistency, manual review packet |
 | LabelGen | `out/labelgen/projection_anomaly_audit.json`, `out/labelgen/projection_anomaly_scores.csv` | sanity audit | projection anomaly top-5% label sanity check |
-| LabelGen | `out/labelgen/cross_backend_readiness_audit.json`, `out/labelgen/cross_backend_readiness_audit.md` | blocker audit | checks whether v1.8 I2P labels exist for cross-backend consistency |
+| LabelGen | `out/labelgen/cross_backend_readiness_audit.json`, `out/labelgen/cross_backend_readiness_audit.md` | consistency audit | I2P same-protocol labels exist; all-label Cohen kappa `0.517 > 0.2` |
 | I2P | `out/i2p/calibneed_i2p_split_report.json`, `out/i2p/calibneed_i2p_split_manifest.csv` | ready-to-run preflight | CalibNeed T0-compensated I2PNet split for same 3000 samples |
+| I2P | `out/labelgen/i2p_calib_results.jsonl`, `out/labelgen/i2p_calib_results_report.json` | ready | parsed I2PNet backend `Tb` rows for the same 3000 samples |
+| I2P | `out/labelgen/i2p_perbox_labels.csv`, `out/labelgen/i2p_perbox_report.json` | strict labels ready | I2P 3000 labels: `0=2282, U=589, +=75, -=54` |
 | LabelGen | `out/labelgen/manual_review_candidates.csv` | review packet | high-gain, high-loss, edge-significant, and mixed/weak label candidates |
 | LabelGen | `out/labelgen/label_rescue_report.json`, `out/labelgen/label_rescue_report.md` | rescue audit | 1500 + targeted harmful expansion did not pass distribution gate |
 | LabelGen | `out/labelgen/smoke_report.json` | superseded | legacy smoke report, not current evidence |
@@ -45,6 +47,5 @@
 ## Next Required Artifacts
 
 1. Resolve strict LabelGen distribution after 3000 labels: `+=87/3000 = 2.90%`, `-=45/3000 = 1.50%`.
-2. Materialize missing label audit: cross-backend consistency after I2P labels are available.
-3. Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit.
-4. Keep Gate / threshold selection / Eval blocked until Evid and Obs evidence are strong enough.
+2. Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit.
+3. Keep Gate / threshold selection / Eval blocked until Evid and Obs evidence are strong enough.
