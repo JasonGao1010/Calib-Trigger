@@ -49,3 +49,5 @@
 - 必须加边界：arm autopsy 是离线标签归因，不能作为在线 trigger 特征或阈值选择依据。
 - 可以写：harmful-specific rescue v4 将 harmful 密度从 v3 的 `0.75%` 提高到 `2.25%`，说明任一后端 harmful 邻域比普通 context arm 更接近目标。
 - 必须加边界：v4 整体仍低于 3%，主表仍是 `+=87/3000`、`-=45/3000`；`any_harmful_neighbor_tight` 的 `8/247 = 3.24%` 只是局部诊断线索，不能写成 Gate-ready 或采样方案成功。
+- 可以写：harmful-neighbor tight rescue v5 只找到 79 个剩余候选，且结果为 `0=74, +=3, U=1, -=1`；这说明 v4 的局部 harmful 信号没有在剩余紧邻池里复现。
+- 必须加边界：v5 的 `+=3/79` 不能转成 beneficial sampling 成功，`-=1/79` 更不能解除 harmful blocker；它只能支持“该采样轴线耗尽，需要换诊断轴”。
