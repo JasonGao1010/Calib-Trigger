@@ -51,3 +51,7 @@
 - 必须加边界：v4 整体仍低于 3%，主表仍是 `+=87/3000`、`-=45/3000`；`any_harmful_neighbor_tight` 的 `8/247 = 3.24%` 只是局部诊断线索，不能写成 Gate-ready 或采样方案成功。
 - 可以写：harmful-neighbor tight rescue v5 只找到 79 个剩余候选，且结果为 `0=74, +=3, U=1, -=1`；这说明 v4 的局部 harmful 信号没有在剩余紧邻池里复现。
 - 必须加边界：v5 的 `+=3/79` 不能转成 beneficial sampling 成功，`-=1/79` 更不能解除 harmful blocker；它只能支持“该采样轴线耗尽，需要换诊断轴”。
+- 可以写：v5 后下一证据轴审计已把后续方向收紧到 label-noise mechanism / independent confirmation，并明确重复 tight harmful-neighbor、backend union 重标和重复 MV2D tiny runtime 都不能释放 Gate。
+- 必须加边界：该审计只是路线选择和偏离防护，不是协议通过、标签修复或方法贡献。
+- 可以写：label-noise mechanism confirmation packet 已覆盖 131 行，其中包括 93 个 harmful-union、6 个 stable harmful、14 个 stable beneficial 和 40 个已有视觉复核样本。
+- 必须加边界：该 packet 是 offline independent confirmation 材料，不能作为在线 trigger 特征、主标签表、阈值选择或 Gate 训练依据。

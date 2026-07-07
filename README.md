@@ -31,6 +31,8 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - v4 结论：`any_harmful_neighbor_tight` 子臂达到 `8/247 = 3.24%`，是目前最有希望的局部方向；但 v4 整体和主表仍不能放行 Gate
 - 已跑完 harmful-neighbor tight rescue v5：剩余紧邻池只有 `79/800` 个候选，最终 `0=74, +=3, U=1, -=1`；v4 局部 harmful 富集没有复现
 - v5 结论：继续重复同类 tight harmful-neighbor 采样已经不合理，后续必须转向新的后端语义/label-noise/替代 detector 诊断
+- 已补 v5 后下一证据轴审计：重复 tight harmful-neighbor 采样、backend union 重标和重复 MV2D tiny runtime 都不能释放 Gate；下一步应转向 label-noise mechanism / independent confirmation
+- 已生成 label-noise mechanism confirmation packet：131 行 offline review packet 覆盖 93 个 harmful-union、6 个 stable harmful、14 个 stable beneficial 和 40 个已有视觉复核样本；它只用于独立确认，不改标签、不进在线特征
 - 已补视觉复核包：40 个 representative discordant decisive 样本已渲染为 CAM_FRONT + current-T0 LiDAR 投影面板；这只是人工复核材料，还不能写成视觉解释结论
 - 已初步人工复核：高细节抽看的代表面板没有显示明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only
 - 已生成结构化标注入口：40 行 manual annotation template 已落盘，下一步可逐例填写 projection plausibility、视觉场景条件和 reviewer confidence
@@ -81,6 +83,8 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - `out/det/harmful_specific_rescue_v4_T0_forbidden_key_audit.json`、`out/det/harmful_specific_rescue_v4_pred.parquet` 和 `out/det/harmful_specific_rescue_v4_manifest.json` 记录 v4 current-T0 detector 诊断输出与 forbidden-key audit。
 - `out/labelgen/harmful_specific_rescue_v4_full_report.json`、`out/labelgen/harmful_specific_rescue_v4_perbox_report.json` 和 `out/labelgen/harmful_specific_rescue_v4_result_audit.json` 记录 v4 结果：harmful 比 v3 改善，但仍不足以过 Gate。
 - `out/labelgen/harmful_neighbor_tight_rescue_candidates_v5_report.json` 和 `out/labelgen/harmful_neighbor_tight_rescue_v5_result_audit.json` 记录 v5：剩余紧邻候选池耗尽，tight harmful-neighbor 线索未复现。
+- `out/labelgen/next_axis_after_v5_audit.json` 记录 v5 后路线选择：下一步是 label-noise mechanism / independent confirmation，不能重复同类采样或用 backend union 重标。
+- `out/labelgen/label_noise_mechanism_confirmation_packet.csv` 和 `_audit.json` 记录 131 行独立确认材料：offline review only，不改变主标签表。
 - `out/labelgen/discordant_decisive_visual_review/report.json` 和 `contact_sheet.png` 是 40 个代表性 discordant decisive 样本的离线视觉复核包，不能进入在线特征。
 - `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json` 记录人工视觉初查：没有明显全局投影错误，当前更像边界/场景脆弱诊断。
 - `out/labelgen/discordant_decisive_visual_review/manual_annotation_template.csv` 是 40 行结构化人工标注表，仍然只属于离线复核。
@@ -95,4 +99,4 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 
 ## 当前执行边界
 
-严格按 v1.8 顺序推进时，第一处硬阻断已经从 Det sensitivity 前移到 Evid-A 标签分布。`+/-` 未达到协议线前，Base、Gate、Eval、Abl、Paper、Bank 和 D2 都不能写成已完成，也不能用 3000-label weak signal 替代主结果。
+严格按 v1.8 顺序推进时，第一处硬阻断已经从 Det sensitivity 前移到 Evid-A 标签分布。`+/-` 未达到协议线前，Base、Gate、Eval、Abl、Paper、Bank 和 D2 都不能写成已完成，也不能用 3000-label weak signal 或 label-noise confirmation packet 替代主结果。
