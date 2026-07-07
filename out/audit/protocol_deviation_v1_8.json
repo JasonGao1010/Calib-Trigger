@@ -12,6 +12,7 @@
     "discordant_decisive_review": true,
     "harmful_scarcity_backend_semantics": true,
     "strict_label_enrichment_feasibility": true,
+    "strict_enrichment_rescue_candidates_v3": true,
     "discordant_decisive_visual_review": true,
     "manual_visual_review_findings": true,
     "manual_visual_annotation_template": true,
@@ -65,6 +66,10 @@
     "strict_label_enrichment_feasibility": {
       "status": "diagnostic_only_enrichment_feasibility",
       "reason": "Main-3000 enrichment slices with point-estimate +/- >=3%: 6; robust Wilson-lower-bound candidates: 0; no sampling solution claim."
+    },
+    "strict_enrichment_rescue_candidates_v3": {
+      "status": "candidate_design_only",
+      "reason": "Changed diagnostic candidate set has 800 rows with arm counts {'weak_slice_neighbor': 260, 'parking_context': 180, 'intersection_context': 180, 'medium_severe_context': 180}; no Det/LabelGen result yet."
     },
     "discordant_decisive_visual_review": {
       "status": "diagnostic_only_visual_packet",
@@ -124,6 +129,7 @@
     "Discordant decisive label review is materialized and confirms the main issue is boundary/statistical fragility, not stable opposite-sign conflict.",
     "Harmful scarcity backend-semantics audit is materialized and shows backend-union harmful would be noisy rather than Gate-ready.",
     "Strict label enrichment feasibility audit is materialized; observed slices are weak candidates but not a robust sampling solution.",
+    "Strict enrichment rescue v3 candidate set is materialized as a changed diagnostic sampling plan only.",
     "Discordant decisive visual review packet is materialized for offline manual inspection only.",
     "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
     "Manual visual annotation template is materialized as offline review infrastructure.",
