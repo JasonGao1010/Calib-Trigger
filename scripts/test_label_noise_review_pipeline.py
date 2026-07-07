@@ -25,6 +25,65 @@ VALID_REVIEW = {
     "independent_reviewer_confidence": "medium",
     "independent_notes": "fixture review",
 }
+VISUAL_COLS = [
+    "case_id",
+    "sample_token",
+    "panel",
+    "visible_projected_lidar_points",
+    "level",
+    "det_n_boxes",
+    "det_score_mean",
+    "geo_in_image_ratio",
+    "geo_oob_ratio",
+    "cross_lidar_det_density",
+    "ctx_is_intersection",
+    "ctx_is_parking",
+    "independent_projection_plausible",
+    "independent_object_support_strength",
+    "independent_reviewer_confidence",
+    "independent_notes",
+]
+MECHANISM_COLS = [
+    "case_id",
+    "sample_token",
+    "scene_id",
+    "split",
+    "level",
+    "backend_relation",
+    "label_bev",
+    "label_i2p",
+    "reason_bev",
+    "reason_i2p",
+    "confidence_bev",
+    "confidence_i2p",
+    "n_paired_bev",
+    "n_paired_i2p",
+    "ate_effect_bev",
+    "ate_effect_i2p",
+    "iou_effect_bev",
+    "iou_effect_i2p",
+    "miss_delta_bev",
+    "miss_delta_i2p",
+    "instability_type",
+    "instability_note",
+    "panel",
+    "det_n_boxes",
+    "det_score_mean",
+    "geo_in_image_ratio",
+    "geo_oob_ratio",
+    "cross_lidar_det_density",
+    "ctx_is_intersection",
+    "ctx_is_parking",
+    "independent_projection_plausible",
+    "independent_object_support_strength",
+    "independent_mechanism_label",
+    "independent_reviewer_confidence",
+    "independent_notes",
+]
+
+
+def case_ids(n: int) -> list[str]:
+    return [f"lnm-{idx:04d}" for idx in range(1, n + 1)]
 
 
 def run_command(args: list[str]) -> subprocess.CompletedProcess[str]:
@@ -45,19 +104,31 @@ def write_fixture(base: Path, mode: str) -> dict[str, Path]:
             packet[packet["panel"].isna()].head(2),
         ],
         ignore_index=True,
-    )
+    ).sort_values(["backend_relation", "sample_token"]).reset_index(drop=True)
+    fixture.insert(0, "case_id", case_ids(len(fixture)))
     for col in VALID_REVIEW:
         fixture[col] = ""
 
-    visual = fixture[fixture["panel"].notna()][["sample_token", *VALID_REVIEW]].copy()
-    mechanism = fixture[["sample_token", *VALID_REVIEW]].copy()
+    visual = fixture[fixture["panel"].notna()].copy()
+    mechanism = fixture.copy()
+    for col in VISUAL_COLS:
+        if col not in visual.columns:
+            visual[col] = ""
+    for col in MECHANISM_COLS:
+        if col not in mechanism.columns:
+            mechanism[col] = ""
+    visual = visual[VISUAL_COLS]
+    mechanism = mechanism[MECHANISM_COLS]
 
-    if mode in {"complete", "invalid"}:
+    if mode in {"complete", "invalid", "tampered_context"}:
         for col, value in VALID_REVIEW.items():
-            visual[col] = value
+            if col in visual.columns:
+                visual[col] = value
             mechanism[col] = value
     if mode == "invalid":
         mechanism.loc[mechanism.index[0], "independent_mechanism_label"] = "not_a_valid_mechanism"
+    if mode == "tampered_context":
+        mechanism.loc[mechanism.index[0], "label_bev"] = "U"
 
     paths = {
         "packet": base / f"{mode}_packet.csv",
@@ -130,6 +201,13 @@ def main() -> None:
         assert invalid_merge["merge_ready"] is False
         assert not invalid["reviewed"].exists()
 
+        tampered = write_fixture(tmp_path, "tampered_context")
+        tampered_merge = run_merge(tampered)
+        assert tampered_merge["status"] == "merge_blocked_incomplete_or_invalid_review"
+        assert tampered_merge["merge_ready"] is False
+        assert tampered_merge["integrity"]["mechanism_immutable_drift"]["drift_rows"] > 0
+        assert not tampered["reviewed"].exists()
+
         complete = write_fixture(tmp_path, "complete")
         complete_merge = run_merge(complete)
         assert complete_merge["status"] == "merge_ready_reviewed_packet_written"
@@ -160,6 +238,7 @@ def main() -> None:
         "scenarios": {
             "empty_review_blocked": True,
             "invalid_review_blocked": True,
+            "tampered_context_blocked": True,
             "complete_review_can_merge": True,
             "complete_review_confirmation_is_diagnostic_only": True,
         },
@@ -179,6 +258,7 @@ def main() -> None:
                 "- status: passed",
                 "- empty review blocked: true",
                 "- invalid enum review blocked: true",
+                "- tampered context review blocked: true",
                 "- complete fixture review reaches diagnostic-only confirmation: true",
                 "- main reviewed packet exists after self-test: false",
                 "",
