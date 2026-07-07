@@ -9,6 +9,7 @@
     "strict_perbox_labels": true,
     "evid_b_materialized": true,
     "backend_instability_audit": true,
+    "discordant_decisive_review": true,
     "backend_specific_obs_diagnostic": true,
     "obs_3000_weak_signal": true
   },
@@ -43,6 +44,10 @@
       "status": "diagnostic_only",
       "reason": "BEVCalib/I2P decisive-union agreement is 0.08368200836820083; stable same-sign decisive counts are {'+': 14, '-': 6}."
     },
+    "discordant_decisive_review": {
+      "status": "diagnostic_only",
+      "reason": "Discordant decisive review is diagnostic-only: 141 two-of-three fragility, 42 statistical-threshold fragility, and 2 opposite decisive direction cases."
+    },
     "backend_specific_obs": {
       "status": "diagnostic_only_label_distribution_blocked",
       "reason": "Backend-specific Obs diagnostics are materialized, but remain diagnostic-only because strict label distribution and backend decisive agreement are blocked."
@@ -66,6 +71,7 @@
     "I2PNet same-protocol labels are materialized and cross-backend Cohen kappa is machine-audited.",
     "Evid-B GT-free feature matrix, registry, split, cost, cross, context, and temporal leak audits are materialized.",
     "Backend-instability and label-noise audit is materialized for BEVCalib/I2P decisive labels.",
+    "Discordant decisive label review is materialized and confirms the main issue is boundary/statistical fragility, not stable opposite-sign conflict.",
     "Backend-specific Obs diagnostic is materialized with dev summaries separated from test-audit-only metrics.",
     "Obs uses current-T0 calibration, projection geometry, and detector output features only."
   ],
