@@ -5,6 +5,7 @@
 - mechanism rows: 131
 - visual review fields blank: True
 - mechanism review fields blank: True
+- visual panel assets: 40 / 40
 - blinding status: passed_blinding_and_coverage
 - merge ready: False
 - self-test status: passed

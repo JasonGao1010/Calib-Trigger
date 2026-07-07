@@ -12,6 +12,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT_DIR = ROOT / "out" / "labelgen" / "independent_review_kit"
+VISUAL_REVIEW_DIR = ROOT / "out" / "labelgen" / "discordant_decisive_visual_review"
 
 MANIFEST = KIT_DIR / "review_kit_manifest.json"
 CODEBOOK = KIT_DIR / "reviewer_codebook.md"
@@ -20,6 +21,7 @@ MECHANISM_PASS = KIT_DIR / "mechanism_second_pass_adjudication.csv"
 BLINDING_AUDIT = KIT_DIR / "review_kit_blinding_audit.json"
 MERGE_AUDIT = KIT_DIR / "merge_readiness_audit.json"
 SELFTEST = KIT_DIR / "review_pipeline_selftest.json"
+CONTACT_SHEET = VISUAL_REVIEW_DIR / "contact_sheet.png"
 OUT_JSON = KIT_DIR / "review_kit_handoff_audit.json"
 OUT_MD = KIT_DIR / "review_kit_handoff_audit.md"
 
@@ -77,6 +79,44 @@ def nonblank_counts(df: pd.DataFrame, cols: list[str]) -> dict[str, int]:
     return counts
 
 
+def panel_asset_status(visual: pd.DataFrame) -> dict[str, Any]:
+    if "panel" not in visual.columns:
+        return {
+            "n_referenced_panels": 0,
+            "n_unique_referenced_panels": 0,
+            "n_existing_panels": 0,
+            "missing_panels": ["__missing_panel_column__"],
+            "panel_files": {},
+        }
+
+    panel_refs = [
+        str(value).strip()
+        for value in visual["panel"].fillna("").tolist()
+        if str(value).strip()
+    ]
+    panel_files: dict[str, dict[str, Any]] = {}
+    missing: list[str] = []
+    for ref in sorted(set(panel_refs)):
+        path = VISUAL_REVIEW_DIR / ref
+        exists = path.exists()
+        if not exists:
+            missing.append(ref)
+        panel_files[ref] = {
+            "path": rel(path),
+            "exists": exists,
+            "sha256": sha256(path),
+            "bytes": path.stat().st_size if exists else None,
+        }
+    return {
+        "panel_root": rel(VISUAL_REVIEW_DIR),
+        "n_referenced_panels": len(panel_refs),
+        "n_unique_referenced_panels": len(set(panel_refs)),
+        "n_existing_panels": sum(1 for item in panel_files.values() if item["exists"]),
+        "missing_panels": missing,
+        "panel_files": panel_files,
+    }
+
+
 def main() -> None:
     KIT_DIR.mkdir(parents=True, exist_ok=True)
     manifest = read_json(MANIFEST)
@@ -89,12 +129,14 @@ def main() -> None:
     mechanism = pd.read_csv(MECHANISM_PASS) if MECHANISM_PASS.exists() else pd.DataFrame()
     visual_nonblank = nonblank_counts(visual, VISUAL_REVIEW_COLS)
     mechanism_nonblank = nonblank_counts(mechanism, MECHANISM_REVIEW_COLS)
+    panels = panel_asset_status(visual)
 
     files = [
         MANIFEST,
         CODEBOOK,
         VISUAL_PASS,
         MECHANISM_PASS,
+        CONTACT_SHEET,
         BLINDING_AUDIT,
         MERGE_AUDIT,
         SELFTEST,
@@ -119,6 +161,11 @@ def main() -> None:
         "mechanism_review_field_nonblank_counts": mechanism_nonblank,
         "visual_review_fields_blank": all(value == 0 for value in visual_nonblank.values()),
         "mechanism_review_fields_blank": all(value == 0 for value in mechanism_nonblank.values()),
+        "panel_assets": panels,
+        "all_visual_panel_assets_exist": panels["n_referenced_panels"] == 40
+        and panels["n_unique_referenced_panels"] == 40
+        and panels["n_existing_panels"] == 40
+        and not panels["missing_panels"],
         "blinding_status": blinding.get("status"),
         "merge_status": merge.get("status"),
         "merge_ready": merge.get("merge_ready"),
@@ -138,6 +185,8 @@ def main() -> None:
         blocking_reasons.append("review table row counts do not match expected handoff counts")
     if not checks["visual_review_fields_blank"] or not checks["mechanism_review_fields_blank"]:
         blocking_reasons.append("review fields are not blank before external handoff")
+    if not checks["all_visual_panel_assets_exist"]:
+        blocking_reasons.append("visual panel assets are missing or not one-to-one with visual review rows")
     if checks["blinding_status"] != "passed_blinding_and_coverage":
         blocking_reasons.append("blinding audit is not passed")
     if checks["merge_status"] != "merge_blocked_incomplete_or_invalid_review" or checks["merge_ready"] is not False:
@@ -167,7 +216,7 @@ def main() -> None:
             "can_start_gate": False,
             "can_claim_mechanism_confirmed": False,
             "next_step": (
-                "Send the codebook plus the two review CSV files to an independent reviewer; merge only after all fields are completed."
+                "Send the codebook, two review CSV files, and visual panel assets to an independent reviewer; merge only after all fields are completed."
                 if status == "handoff_ready_awaiting_external_review"
                 else "Fix handoff file, wording, row-count, blank-field, blinding, merge, or self-test issues before handoff."
             ),
@@ -183,6 +232,7 @@ def main() -> None:
         f"- mechanism rows: {checks['mechanism_rows']}",
         f"- visual review fields blank: {checks['visual_review_fields_blank']}",
         f"- mechanism review fields blank: {checks['mechanism_review_fields_blank']}",
+        f"- visual panel assets: {checks['panel_assets']['n_existing_panels']} / {checks['panel_assets']['n_unique_referenced_panels']}",
         f"- blinding status: {checks['blinding_status']}",
         f"- merge ready: {checks['merge_ready']}",
         f"- self-test status: {checks['selftest_status']}",
