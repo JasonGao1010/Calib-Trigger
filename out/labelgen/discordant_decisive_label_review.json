@@ -1,0 +1,102 @@
+{
+  "schema_version": "calibneed.discordant_decisive_label_review.v1",
+  "protocol_version": "v1.8",
+  "status": "diagnostic_only",
+  "online_boundary": {
+    "offline_label_review_only": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_change_main_label_table": true,
+    "does_not_create_online_features": true
+  },
+  "n_rows": 219,
+  "instability_type_counts": {
+    "two_of_three_fragility": 141,
+    "statistical_threshold_fragility": 42,
+    "mixed_or_weak_boundary": 19,
+    "low_power_boundary": 9,
+    "backend_effect_suppression": 4,
+    "effect_threshold_fragility": 2,
+    "opposite_decisive_direction": 2
+  },
+  "instability_type_rates": {
+    "two_of_three_fragility": 0.6438356164383562,
+    "statistical_threshold_fragility": 0.1917808219178082,
+    "mixed_or_weak_boundary": 0.0867579908675799,
+    "low_power_boundary": 0.0410958904109589,
+    "backend_effect_suppression": 0.0182648401826484,
+    "effect_threshold_fragility": 0.0091324200913242,
+    "opposite_decisive_direction": 0.0091324200913242
+  },
+  "label_matrix_bev_rows_i2p_cols": {
+    "+": {
+      "+": 0,
+      "-": 1,
+      "0": 58,
+      "U": 14
+    },
+    "-": {
+      "+": 1,
+      "-": 0,
+      "0": 36,
+      "U": 2
+    },
+    "0": {
+      "+": 53,
+      "-": 42,
+      "0": 0,
+      "U": 0
+    },
+    "U": {
+      "+": 7,
+      "-": 5,
+      "0": 0,
+      "U": 0
+    }
+  },
+  "by_level": {
+    "medium": {
+      "backend_effect_suppression": 0,
+      "effect_threshold_fragility": 0,
+      "low_power_boundary": 4,
+      "mixed_or_weak_boundary": 5,
+      "opposite_decisive_direction": 1,
+      "statistical_threshold_fragility": 5,
+      "two_of_three_fragility": 28
+    },
+    "mild": {
+      "backend_effect_suppression": 1,
+      "effect_threshold_fragility": 0,
+      "low_power_boundary": 0,
+      "mixed_or_weak_boundary": 7,
+      "opposite_decisive_direction": 0,
+      "statistical_threshold_fragility": 21,
+      "two_of_three_fragility": 48
+    },
+    "nominal": {
+      "backend_effect_suppression": 1,
+      "effect_threshold_fragility": 0,
+      "low_power_boundary": 4,
+      "mixed_or_weak_boundary": 3,
+      "opposite_decisive_direction": 1,
+      "statistical_threshold_fragility": 8,
+      "two_of_three_fragility": 39
+    },
+    "severe": {
+      "backend_effect_suppression": 2,
+      "effect_threshold_fragility": 2,
+      "low_power_boundary": 1,
+      "mixed_or_weak_boundary": 4,
+      "opposite_decisive_direction": 0,
+      "statistical_threshold_fragility": 8,
+      "two_of_three_fragility": 26
+    }
+  },
+  "classified_output": "out/labelgen/discordant_decisive_label_review_classified.csv",
+  "review_packet": "out/labelgen/discordant_decisive_label_review_packet.csv",
+  "diagnosis": [
+    "Most decisive discordance is not direct opposite-sign conflict; it is one backend calling +/- while the other calls 0 or U.",
+    "This points to backend-specific effect suppression and 2-of-3 statistical fragility around the strict label boundary.",
+    "The right next step is manual/image-level review of representative discordant rows and alternate backend/detector diagnostics, not Gate training."
+  ]
+}
