@@ -58,6 +58,7 @@ def main() -> None:
     confirmation_packet = read_json("out/labelgen/label_noise_mechanism_confirmation_packet_audit.json")
     confirmation_audit = read_json("out/labelgen/label_noise_mechanism_confirmation_audit.json")
     independent_review_kit = read_json("out/labelgen/independent_review_kit/review_kit_manifest.json")
+    review_kit_handoff = read_json("out/labelgen/independent_review_kit/review_kit_handoff_audit.json")
     review_merge = read_json("out/labelgen/independent_review_kit/merge_readiness_audit.json")
     reviewed_confirmation_precheck = read_json("out/labelgen/independent_review_kit/reviewed_confirmation_precheck.json")
     review_pipeline_selftest = read_json("out/labelgen/independent_review_kit/review_pipeline_selftest.json")
@@ -110,6 +111,7 @@ def main() -> None:
             "label_noise_mechanism_confirmation_packet": bool(confirmation_packet),
             "label_noise_mechanism_confirmation_audit": bool(confirmation_audit),
             "label_noise_independent_review_kit": bool(independent_review_kit),
+            "label_noise_review_kit_handoff_audit": bool(review_kit_handoff),
             "label_noise_independent_review_merge_gate": bool(review_merge),
             "label_noise_reviewed_confirmation_precheck": bool(reviewed_confirmation_precheck),
             "label_noise_review_pipeline_selftest": bool(review_pipeline_selftest),
@@ -394,6 +396,16 @@ def main() -> None:
                     else "Independent review kit is missing."
                 ),
             },
+            "label_noise_review_kit_handoff_audit": {
+                "status": review_kit_handoff.get("status", "missing"),
+                "reason": (
+                    f"Review-kit handoff audit ready={review_kit_handoff.get('decision', {}).get('ready_for_external_reviewer')}; "
+                    f"file hashes recorded={bool(review_kit_handoff.get('files'))}; "
+                    "this is handoff readiness only and does not complete independent review."
+                    if review_kit_handoff
+                    else "Review-kit handoff audit is missing."
+                ),
+            },
             "label_noise_independent_review_merge_gate": {
                 "status": review_merge.get("status", "missing"),
                 "reason": (
@@ -482,6 +494,7 @@ def main() -> None:
             "Label-noise mechanism confirmation packet is materialized for offline independent confirmation only.",
             "Independent-confirmation audit is materialized and currently blocks mechanism confirmation because no independent rows are filled.",
             "Two-pass independent review kit is materialized with a reviewer return contract that forbids non-review column edits.",
+            "Review-kit handoff audit is materialized with file hashes and confirms the package is ready to send for external review.",
             "Independent-review merge gate is materialized and currently rejects the empty review kit, invalid enum values, and immutable context drift.",
             "Reviewed-packet confirmation precheck is materialized and currently reports the reviewed packet is missing.",
             "Label-noise review pipeline self-test is materialized and proves empty/invalid/tampered-context reviews cannot be merged.",
