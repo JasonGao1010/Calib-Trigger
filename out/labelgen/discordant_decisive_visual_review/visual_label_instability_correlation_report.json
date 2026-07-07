@@ -1,0 +1,141 @@
+{
+  "schema_version": "calibneed.visual_label_instability_correlation.v1",
+  "protocol_version": "v1.8",
+  "status": "diagnostic_only_visual_label_noise_audit",
+  "online_boundary": {
+    "offline_manual_review_only": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_change_main_label_table": true,
+    "does_not_create_online_features": true,
+    "does_not_release_gate": true
+  },
+  "inputs": {
+    "manual_annotation": "out/labelgen/discordant_decisive_visual_review/manual_annotation_initial_review.csv",
+    "classified_label_review": "out/labelgen/discordant_decisive_label_review_classified.csv"
+  },
+  "outputs": {
+    "joined_csv": "out/labelgen/discordant_decisive_visual_review/visual_label_instability_correlation.csv",
+    "report": "out/labelgen/discordant_decisive_visual_review/visual_label_instability_correlation_report.json",
+    "audit_md": "out/labelgen/discordant_decisive_visual_review/visual_label_instability_correlation.md"
+  },
+  "n_rows": 40,
+  "projection_plausible_counts": {
+    "yes": 40
+  },
+  "object_support_strength_counts": {
+    "weak": 25,
+    "medium": 15
+  },
+  "dominant_visual_condition_counts": {
+    "empty_road": 19,
+    "parked_or_construction": 12,
+    "curve_or_intersection": 5,
+    "occlusion_or_shadow": 2,
+    "small_or_far_objects": 2
+  },
+  "instability_type_counts": {
+    "low_power_boundary": 8,
+    "mixed_or_weak_boundary": 8,
+    "statistical_threshold_fragility": 8,
+    "two_of_three_fragility": 8,
+    "backend_effect_suppression": 4,
+    "effect_threshold_fragility": 2,
+    "opposite_decisive_direction": 2
+  },
+  "instability_by_visual_condition": {
+    "curve_or_intersection": {
+      "backend_effect_suppression": 0,
+      "effect_threshold_fragility": 0,
+      "low_power_boundary": 3,
+      "mixed_or_weak_boundary": 0,
+      "opposite_decisive_direction": 1,
+      "statistical_threshold_fragility": 0,
+      "two_of_three_fragility": 1
+    },
+    "empty_road": {
+      "backend_effect_suppression": 2,
+      "effect_threshold_fragility": 2,
+      "low_power_boundary": 2,
+      "mixed_or_weak_boundary": 5,
+      "opposite_decisive_direction": 0,
+      "statistical_threshold_fragility": 3,
+      "two_of_three_fragility": 5
+    },
+    "occlusion_or_shadow": {
+      "backend_effect_suppression": 0,
+      "effect_threshold_fragility": 0,
+      "low_power_boundary": 1,
+      "mixed_or_weak_boundary": 1,
+      "opposite_decisive_direction": 0,
+      "statistical_threshold_fragility": 0,
+      "two_of_three_fragility": 0
+    },
+    "parked_or_construction": {
+      "backend_effect_suppression": 2,
+      "effect_threshold_fragility": 0,
+      "low_power_boundary": 1,
+      "mixed_or_weak_boundary": 2,
+      "opposite_decisive_direction": 1,
+      "statistical_threshold_fragility": 4,
+      "two_of_three_fragility": 2
+    },
+    "small_or_far_objects": {
+      "backend_effect_suppression": 0,
+      "effect_threshold_fragility": 0,
+      "low_power_boundary": 1,
+      "mixed_or_weak_boundary": 0,
+      "opposite_decisive_direction": 0,
+      "statistical_threshold_fragility": 1,
+      "two_of_three_fragility": 0
+    }
+  },
+  "instability_by_object_support": {
+    "medium": {
+      "backend_effect_suppression": 2,
+      "effect_threshold_fragility": 0,
+      "low_power_boundary": 3,
+      "mixed_or_weak_boundary": 2,
+      "opposite_decisive_direction": 1,
+      "statistical_threshold_fragility": 5,
+      "two_of_three_fragility": 2
+    },
+    "weak": {
+      "backend_effect_suppression": 2,
+      "effect_threshold_fragility": 2,
+      "low_power_boundary": 5,
+      "mixed_or_weak_boundary": 6,
+      "opposite_decisive_direction": 1,
+      "statistical_threshold_fragility": 3,
+      "two_of_three_fragility": 6
+    }
+  },
+  "label_pair_by_object_support": {
+    "medium": {
+      "+": 6,
+      "-": 3,
+      "0": 4,
+      "U": 2
+    },
+    "weak": {
+      "+": 10,
+      "-": 3,
+      "0": 6,
+      "U": 6
+    }
+  },
+  "summary_numbers": {
+    "weak_support_rows": 25,
+    "medium_support_rows": 15,
+    "weak_support_rate": 0.625,
+    "projection_plausible_yes_rate": 1.0,
+    "median_min_paired_boxes": 17.0,
+    "median_max_backend_effect": 0.08276113754325255
+  },
+  "diagnosis": [
+    "The visual packet does not show coarse global projection failure: all 40 rows are marked projection-plausible in the initial review.",
+    "Weak object support is the dominant visual pattern, so the current evidence favors boundary/scene-fragility over a clean detector replacement success story.",
+    "This remains offline diagnostic evidence only; it cannot enter online features, label generation, threshold selection, or Gate."
+  ],
+  "next_step": "Use this audit to guide label-noise discussion or independent human confirmation; keep the main protocol blocked at strict label distribution."
+}
