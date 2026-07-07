@@ -77,7 +77,7 @@
     },
     "mv2d_current_t0_tiny_prepare": {
       "status": "prepare_only_no_inference",
-      "reason": "MV2D tiny current-T0 package has 8 rows and forbidden-key pass=True; no detector inference has been run."
+      "reason": "MV2D tiny current-T0 prepare package has 8 rows and forbidden-key pass=True; runtime status is audited separately."
     },
     "mv2d_current_t0_tiny_runtime_probe": {
       "status": "runtime_probe_blocked",

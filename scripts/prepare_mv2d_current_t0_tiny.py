@@ -391,7 +391,7 @@ def main() -> None:
                 and len(package_rows) > 0
             ),
             "evidence_status": "not_evidence_prepare_only",
-            "next_step": "Run a tiny MV2D runtime probe only after accepting the prepare-only boundary; do not use this package as Gate evidence.",
+            "next_step": "If no runtime probe report exists yet, run a tiny MV2D runtime probe after accepting the prepare-only boundary; never use this package itself as Gate evidence.",
         },
     }
     REPORT_JSON.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

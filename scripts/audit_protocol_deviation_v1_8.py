@@ -171,7 +171,7 @@ def main() -> None:
             "mv2d_current_t0_tiny_prepare": {
                 "status": mv2d_tiny.get("status", "missing"),
                 "reason": (
-                    f"MV2D tiny current-T0 package has {mv2d_tiny.get('summary', {}).get('n_rows')} rows and forbidden-key pass={mv2d_tiny.get('summary', {}).get('package_forbidden_key_pass')}; no detector inference has been run."
+                    f"MV2D tiny current-T0 prepare package has {mv2d_tiny.get('summary', {}).get('n_rows')} rows and forbidden-key pass={mv2d_tiny.get('summary', {}).get('package_forbidden_key_pass')}; runtime status is audited separately."
                     if mv2d_tiny
                     else "MV2D current-T0 tiny prepare package is missing."
                 ),
