@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import argparse
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,24 @@ VALID_MECHANISM = {
     "other_uncertain",
 }
 VALID_CONFIDENCE = {"low", "medium", "high"}
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--packet", type=Path, default=PACKET, help="Original confirmation packet CSV.")
+    parser.add_argument("--visual-pass", type=Path, default=VISUAL_PASS, help="Visual first-pass review CSV.")
+    parser.add_argument("--mechanism-pass", type=Path, default=MECHANISM_PASS, help="Mechanism second-pass review CSV.")
+    parser.add_argument("--out-packet", type=Path, default=OUT_PACKET, help="Reviewed packet output CSV.")
+    parser.add_argument("--out-json", type=Path, default=OUT_JSON, help="Merge audit JSON output.")
+    parser.add_argument("--out-md", type=Path, default=OUT_MD, help="Merge audit Markdown output.")
+    return parser.parse_args()
+
+
+def rel(path: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(ROOT))
+    except ValueError:
+        return str(path)
 
 
 def clean(series: pd.Series) -> pd.Series:
@@ -68,10 +87,20 @@ def duplicate_count(df: pd.DataFrame, col: str) -> int:
 
 
 def main() -> None:
-    KIT_DIR.mkdir(parents=True, exist_ok=True)
-    packet = pd.read_csv(PACKET)
-    visual = pd.read_csv(VISUAL_PASS)
-    mechanism = pd.read_csv(MECHANISM_PASS)
+    args = parse_args()
+    packet_path = args.packet
+    visual_path = args.visual_pass
+    mechanism_path = args.mechanism_pass
+    out_packet = args.out_packet
+    out_json = args.out_json
+    out_md = args.out_md
+    out_packet.parent.mkdir(parents=True, exist_ok=True)
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_md.parent.mkdir(parents=True, exist_ok=True)
+
+    packet = pd.read_csv(packet_path)
+    visual = pd.read_csv(visual_path)
+    mechanism = pd.read_csv(mechanism_path)
 
     packet_tokens = set(packet["sample_token"].astype(str))
     visual_tokens = set(visual["sample_token"].astype(str))
@@ -156,7 +185,7 @@ def main() -> None:
             how="left",
             validate="one_to_one",
         )
-        merged.to_csv(OUT_PACKET, index=False)
+        merged.to_csv(out_packet, index=False)
         status = "merge_ready_reviewed_packet_written"
     else:
         status = "merge_blocked_incomplete_or_invalid_review"
@@ -174,13 +203,13 @@ def main() -> None:
             "does_not_release_gate": True,
         },
         "inputs": {
-            "packet": str(PACKET.relative_to(ROOT)),
-            "visual_first_pass": str(VISUAL_PASS.relative_to(ROOT)),
-            "mechanism_second_pass": str(MECHANISM_PASS.relative_to(ROOT)),
+            "packet": rel(packet_path),
+            "visual_first_pass": rel(visual_path),
+            "mechanism_second_pass": rel(mechanism_path),
         },
         "outputs": {
-            "reviewed_packet": str(OUT_PACKET.relative_to(ROOT)) if merge_ready else None,
-            "audit": str(OUT_JSON.relative_to(ROOT)),
+            "reviewed_packet": rel(out_packet) if merge_ready else None,
+            "audit": rel(out_json),
         },
         "merge_ready": merge_ready,
         "integrity": integrity,
@@ -190,7 +219,7 @@ def main() -> None:
             "can_claim_label_distribution_fixed": False,
             "confirmation_command_after_merge": (
                 "python scripts/audit_label_noise_mechanism_confirmation.py "
-                "--packet out/labelgen/label_noise_mechanism_confirmation_packet_reviewed.csv "
+                f"--packet {rel(out_packet)} "
                 "--out-json out/labelgen/label_noise_mechanism_confirmation_reviewed_audit.json "
                 "--out-md out/labelgen/label_noise_mechanism_confirmation_reviewed_audit.md"
             ),
@@ -201,7 +230,7 @@ def main() -> None:
             ),
         },
     }
-    OUT_JSON.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    out_json.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     lines = [
         "# Independent review kit merge readiness audit",
@@ -215,7 +244,7 @@ def main() -> None:
         "Boundary: this merge gate is offline-only. It cannot change the main label table, train Gate, select thresholds, create online features, or release the Evid-A blocker.",
         "",
     ]
-    OUT_MD.write_text("\n".join(lines), encoding="utf-8")
+    out_md.write_text("\n".join(lines), encoding="utf-8")
 
     print(json.dumps({"status": status, "merge_ready": merge_ready, "reviewed_packet": report["outputs"]["reviewed_packet"]}, indent=2))
 
