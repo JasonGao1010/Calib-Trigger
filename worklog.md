@@ -174,7 +174,7 @@ v3 结果审计为 `beneficial_enriched_harmful_blocked`：`out/labelgen/strict_
 
 已更新 `audit_label_noise_mechanism_confirmation.py`，支持 `--packet` / `--out-json` / `--out-md`。默认仍审计原始 131 行 packet；若指向尚不存在的 reviewed packet，会输出 `missing_packet_for_independent_confirmation`，不会崩溃，也不会确认机制。已生成 `out/labelgen/independent_review_kit/reviewed_confirmation_precheck.json` 记录该提前审计结果。
 
-已新增 `test_label_noise_review_pipeline.py`，用临时 4-row fixture 自测独立复核管线。自测覆盖三种情况：空复核被 merge gate 拒收、非法枚举被拒收、完整临时复核可以生成临时 reviewed packet 但 confirmation 仍保持 diagnostic-only，且不会污染主 `label_noise_mechanism_confirmation_packet_reviewed.csv`。输出 `out/labelgen/independent_review_kit/review_pipeline_selftest.json` / `.md`；该产物只证明复核门防误用，不代表真实独立复核完成。
+已新增 `test_label_noise_review_pipeline.py`，用临时 4-row fixture 自测独立复核管线。自测覆盖空复核被 merge gate 拒收、非法枚举被拒收、上下文字段篡改被拒收、完整临时复核可以生成临时 reviewed packet 但 confirmation 仍保持 diagnostic-only，且不会污染主 `label_noise_mechanism_confirmation_packet_reviewed.csv`。输出 `out/labelgen/independent_review_kit/review_pipeline_selftest.json` / `.md`；该产物只证明复核门防误用，不代表真实独立复核完成。
 
 已新增 `audit_label_noise_review_kit_blinding.py`，输出 `out/labelgen/independent_review_kit/review_kit_blinding_audit.json` / `.md`。审计结果为 `passed_blinding_and_coverage`：40 行视觉盲审表没有后端标签、prior hint 或旧人工解释，131 行机制判读表排除了 prior mechanism hint 和旧人工解释，token 覆盖与 packet 对齐。该产物只验证复核入口结构合规，不能写成独立复核完成或机制确认。
 
