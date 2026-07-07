@@ -1,0 +1,25 @@
+{
+  "schema_version": "calibneed.discordant_visual_annotation_template.v1",
+  "protocol_version": "v1.8",
+  "status": "diagnostic_only_manual_annotation_template",
+  "online_boundary": {
+    "offline_manual_review_only": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_change_main_label_table": true,
+    "does_not_create_online_features": true,
+    "does_not_release_gate": true
+  },
+  "input_index": "out/labelgen/discordant_decisive_visual_review/index.csv",
+  "output_csv": "out/labelgen/discordant_decisive_visual_review/manual_annotation_template.csv",
+  "n_rows": 40,
+  "annotation_schema": {
+    "projection_plausible": "yes/no/uncertain",
+    "dominant_visual_condition": "empty_road/small_or_far_objects/occlusion_or_shadow/parked_or_construction/curve_or_intersection/mixed/uncertain",
+    "object_support_strength": "strong/medium/weak/uncertain",
+    "manual_label_instability_explanation": "free_text",
+    "reviewer_confidence": "high/medium/low",
+    "review_notes": "free_text"
+  },
+  "next_step": "Fill this sheet by human visual review before making any stronger visual-cause claim."
+}
