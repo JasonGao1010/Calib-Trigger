@@ -29,7 +29,7 @@
       "source": "out/labelgen/independent_review_kit/reviewer_codebook.md",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/reviewer_codebook.md",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "eb85de5ec3f4b225caeaea5fd21eb40ed44999359b465d9af324fa4f58c987c1",
       "bytes": 2300
@@ -38,7 +38,7 @@
       "source": "out/labelgen/independent_review_kit/visual_first_pass_blinded.csv",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/visual_first_pass_blinded.csv",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "2201968d299f31a8d190697ead9d0f2e53028b4e5f547c3684bb0828fec48b1e",
       "bytes": 6968
@@ -47,7 +47,7 @@
       "source": "out/labelgen/independent_review_kit/mechanism_second_pass_adjudication.csv",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/mechanism_second_pass_adjudication.csv",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "22000a6dee538e432d78b0e0c6aa80738a382165b197350802c5862290711543",
       "bytes": 57671
@@ -56,7 +56,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/contact_sheet.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/contact_sheet.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "aa890306de7ab8b6c06b821e63434da06c0e92723bb5756dd671df77e9568b10",
       "bytes": 16560852
@@ -65,7 +65,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/01_be71c94f.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/01_be71c94f.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "951db70e1f504f98754f7d0e1ff4377f1851f885b9cacb31eeb6770253997fd5",
       "bytes": 412388
@@ -74,7 +74,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/02_9c8f2def.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/02_9c8f2def.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "dee7f4ef53fb2ec0901fc799f58fb2a92f893aaaab5817dbd7096dbd173a4a97",
       "bytes": 362294
@@ -83,7 +83,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/03_581d89e6.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/03_581d89e6.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "c5379cdaa2247e729a8f92070e80a31423da1a96e70bae4c6b6308a39a4df36c",
       "bytes": 405341
@@ -92,7 +92,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/04_00cf7906.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/04_00cf7906.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "624c89c60225a95f2266afbd0afcabed2a513fb8337d09b591a923602c73bd25",
       "bytes": 413542
@@ -101,7 +101,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/05_568df10a.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/05_568df10a.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "ad50b7cb182e62188d4d8afb2edc59296cdc1679cec309260a31db92cc089cc0",
       "bytes": 427531
@@ -110,7 +110,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/06_050338e5.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/06_050338e5.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "42e6705038d43cdda666dad1d5915aba337743514f89c486cfe17b9dab0400f6",
       "bytes": 421573
@@ -119,7 +119,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/07_511a16b4.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/07_511a16b4.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "364696665813e9bc504511419ad928628ca8c2d0a7a0ec4c5a5024409cb92433",
       "bytes": 452222
@@ -128,7 +128,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/08_1299fa61.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/08_1299fa61.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "80719061878f808868b31bec889004b980344acd817bf01c4cfbb7920ac3e1e8",
       "bytes": 477333
@@ -137,7 +137,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/09_48cea2dc.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/09_48cea2dc.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "8a51c47dd7d7ec99645672d86dd166983598cc6e010878623bd8bec574367eec",
       "bytes": 358364
@@ -146,7 +146,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/10_6c7de63e.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/10_6c7de63e.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "086f3f3fe07108d3e52929f27177eaa761340af645a8d8d279255c0daaad91b9",
       "bytes": 440096
@@ -155,7 +155,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/11_261f6d2b.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/11_261f6d2b.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "3dc118ce5a4a63e836d22782452e2b79b03f500849e880627d401c926eea36c8",
       "bytes": 443719
@@ -164,7 +164,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/12_86958f43.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/12_86958f43.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "c4c1e57a1b0c985fe50f9bf807450f5dd6b1fe8800eb05a3ecade6b191637d94",
       "bytes": 392693
@@ -173,7 +173,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/13_a3015f7b.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/13_a3015f7b.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "2f3a3487a99fe6e136329e784f09b609ba897e18149f1404868b1bdade0fe11f",
       "bytes": 399529
@@ -182,7 +182,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/14_6b506fcb.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/14_6b506fcb.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "98462c553fd138380da5fc0c6a9dfc9329eb3d3f64d8b3aefc9bbe2cc503addd",
       "bytes": 417469
@@ -191,7 +191,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/15_35eb563d.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/15_35eb563d.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "db3067e40e4b30c8b2f3daed9d8db73806cd8ec5b96751c0faa4a68472a3236a",
       "bytes": 441890
@@ -200,7 +200,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/16_96dbf7de.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/16_96dbf7de.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "a7be7aa343d4c342b47c3be9a09bd4cd50cff636a6638f766ba8c6c9e9c7cad8",
       "bytes": 455098
@@ -209,7 +209,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/17_f6755e33.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/17_f6755e33.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "6204e8ef5edc624b43232bd999a54f1bda4415738f6fc286de4c5b28c999936d",
       "bytes": 394000
@@ -218,7 +218,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/18_f00ff0e1.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/18_f00ff0e1.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "6b899918d27d85417fae5a5a08c60379c658be8ad18a35f10786e1f2d0b9cfdb",
       "bytes": 425705
@@ -227,7 +227,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/19_49fadbef.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/19_49fadbef.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "bd11c85647a77cdfd04a0f59cf72f2db89a7164f8da79cab6f13d3e9b31514a4",
       "bytes": 444378
@@ -236,7 +236,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/20_17d6152b.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/20_17d6152b.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "74d368b31ea4c33479d95deef10e16bf3866ee96a0bcd8574673813a4b6c9a6e",
       "bytes": 436497
@@ -245,7 +245,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/21_9234bbf8.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/21_9234bbf8.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "948c28be122e03d846468931419d3d723f2ab0cd2aa5044c09a91f7116b6c9d8",
       "bytes": 388210
@@ -254,7 +254,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/22_da7a639a.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/22_da7a639a.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "49e42b8ea3969d9810ca509440e22a9383d5789facd14b8f04fe190092463970",
       "bytes": 368924
@@ -263,7 +263,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/23_020154f4.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/23_020154f4.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "a62f1e695629a65986f8ade44b1533977f4de2991b83e15ffd2b73f438b674c2",
       "bytes": 437711
@@ -272,7 +272,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/24_d8251bbc.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/24_d8251bbc.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "a744ea7729ee00c309c011d030884824431479ea9b16209a4410b40c14d12119",
       "bytes": 403172
@@ -281,7 +281,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/25_247c70b9.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/25_247c70b9.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "4019fccd6a2f8c4b28d34a06d18731f2b211e74eeaa193690937054241ca2f2a",
       "bytes": 339782
@@ -290,7 +290,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/26_883f8d77.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/26_883f8d77.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "a02e2eb1a1452058071232ebaf4b301ee3d8353dabca9dba2a2fae56c30d7f8c",
       "bytes": 451731
@@ -299,7 +299,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/27_5041ca2a.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/27_5041ca2a.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "d38900958e8119e9018a0396ebe3a7fc7d518ff45fdc9450e5d1f844cbfb817f",
       "bytes": 350310
@@ -308,7 +308,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/28_d3dece03.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/28_d3dece03.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "263499f59eab57e9a6ae8d6d8fd3b7d7d435af2aa3f7aaf52fcea53e8dc79f6d",
       "bytes": 404954
@@ -317,7 +317,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/29_aa44087d.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/29_aa44087d.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "084b9581e9e085d50a57bcaf5dc5f82e2441e19b11e61197073f36937974aba8",
       "bytes": 398046
@@ -326,7 +326,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/30_f8eae9f2.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/30_f8eae9f2.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "59e0bc74de1b216982abb23bcc739d1dd71aa0ee2c96c68db433e70924452651",
       "bytes": 458937
@@ -335,7 +335,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/31_ab67269e.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/31_ab67269e.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "d21f755fa1597aa33886f9f1283b8bf39622fd75b40aae6698e410da27ef7f54",
       "bytes": 406698
@@ -344,7 +344,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/32_ec3eabae.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/32_ec3eabae.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "13e97e729649b99f8f319b2bb2cd9c066818719ea07ae8b07810b42573a1db5a",
       "bytes": 405247
@@ -353,7 +353,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/33_24684b9c.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/33_24684b9c.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "415acd9d47156a2f08a739e9136d52f3a369eb2a4302a5f0d35ff11dc039caa7",
       "bytes": 374237
@@ -362,7 +362,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/34_473f9f70.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/34_473f9f70.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "2011ca091f5ceab7ee4a38f2072ecf543992565abb326d860c4da767feae71ef",
       "bytes": 404100
@@ -371,7 +371,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/35_c990d768.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/35_c990d768.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "9e343bd8fa1f35b6d8608862bfbd8521fdd4915efdbdec567782ac6104bc9dbb",
       "bytes": 405598
@@ -380,7 +380,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/36_2c5a6350.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/36_2c5a6350.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "a1cea26ad43a071cd0f19666c0a87839a0040c02a0dc86e91882ea557b104aa7",
       "bytes": 447807
@@ -389,7 +389,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/37_75d9b7ca.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/37_75d9b7ca.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "7b90af72adc7a3a123549a8abc5e869be8a84e23edbe385446353bccdb2b8e0d",
       "bytes": 435961
@@ -398,7 +398,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/38_a151f7b0.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/38_a151f7b0.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "b33803f688a71fec5aa4e9ecf673fe08038f48e85474cb27d152b0363452db5e",
       "bytes": 375618
@@ -407,7 +407,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/39_4ea2156b.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/39_4ea2156b.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "7a7c453b276eaca9969bfaf6e5bb6c890794251ab878a2fbee904cfb689bcd6f",
       "bytes": 363883
@@ -416,7 +416,7 @@
       "source": "out/labelgen/discordant_decisive_visual_review/panels/40_cd908fdc.png",
       "target": "out/labelgen/independent_review_kit/external_reviewer_bundle/panels/40_cd908fdc.png",
       "source_exists": true,
-      "target_preexisted": false,
+      "target_preexisted": true,
       "status": "copied_or_already_identical",
       "sha256": "79246d379d199be52f168ee4e59d7d2910129a6244e07cead2b598a5f043a72f",
       "bytes": 430298
