@@ -101,6 +101,9 @@ def weak_slice_anchors() -> dict[str, list[int]]:
         & (~slices["passes_wilson_3pct_both"].astype(bool))
     ]
     x = pd.read_csv(EVID_X)
+    if "level" not in x.columns and MAIN_LABELS.exists():
+        labels = pd.read_csv(MAIN_LABELS)[["sample_token", "level"]]
+        x = x.merge(labels, on="sample_token", how="left", validate="one_to_one")
     masks = []
     for row in weak.itertuples(index=False):
         name = str(row.slice)
