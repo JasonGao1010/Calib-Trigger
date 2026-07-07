@@ -1,0 +1,1193 @@
+{
+  "schema_version": "calibneed.backend_specific_obs_diagnostic.v1",
+  "protocol_version": "v1.8",
+  "status": "diagnostic_only_label_distribution_blocked",
+  "online_boundary": {
+    "uses_materialized_gt_free_evid_b_features": true,
+    "does_not_train_gate": true,
+    "does_not_select_threshold": true,
+    "does_not_report_method_success": true,
+    "test_split_is_audit_only": true
+  },
+  "feature_groups": {
+    "NoCalib_Static": 29,
+    "NoCalib_StaticTemporal": 37,
+    "CalibOnly": 3,
+    "All_GTFree": 40
+  },
+  "reports": {
+    "BEVCalib": {
+      "label_file": "out/labelgen/perbox_labels.csv",
+      "n": 3000,
+      "label_counts": {
+        "0": 2302,
+        "U": 566,
+        "+": 87,
+        "-": 45
+      },
+      "label_rates": {
+        "0": 0.7673333333333333,
+        "U": 0.18866666666666668,
+        "+": 0.029,
+        "-": 0.015
+      },
+      "tasks": {
+        "benefit": {
+          "NoCalib_Static": {
+            "dev": {
+              "linear": {
+                "auc": 0.5903,
+                "ap": 0.0934,
+                "n_train_pos": 64,
+                "n_eval_pos": 19
+              },
+              "extra_trees": {
+                "auc": 0.6627,
+                "ap": 0.169,
+                "n_train_pos": 64,
+                "n_eval_pos": 19
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.4282,
+                "ap": 0.0137,
+                "n_train_pos": 64,
+                "n_eval_pos": 4
+              },
+              "extra_trees": {
+                "auc": 0.473,
+                "ap": 0.0142,
+                "n_train_pos": 64,
+                "n_eval_pos": 4
+              }
+            },
+            "n_train": 1796,
+            "n_dev": 310,
+            "n_test": 328
+          },
+          "NoCalib_StaticTemporal": {
+            "dev": {
+              "linear": {
+                "auc": 0.5817,
+                "ap": 0.0865,
+                "n_train_pos": 64,
+                "n_eval_pos": 19
+              },
+              "extra_trees": {
+                "auc": 0.6245,
+                "ap": 0.1384,
+                "n_train_pos": 64,
+                "n_eval_pos": 19
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.4421,
+                "ap": 0.0137,
+                "n_train_pos": 64,
+                "n_eval_pos": 4
+              },
+              "extra_trees": {
+                "auc": 0.6319,
+                "ap": 0.021,
+                "n_train_pos": 64,
+                "n_eval_pos": 4
+              }
+            },
+            "n_train": 1796,
+            "n_dev": 310,
+            "n_test": 328
+          },
+          "CalibOnly": {
+            "dev": {
+              "linear": {
+                "auc": 0.4422,
+                "ap": 0.0596,
+                "n_train_pos": 64,
+                "n_eval_pos": 19
+              },
+              "extra_trees": {
+                "auc": 0.573,
+                "ap": 0.0814,
+                "n_train_pos": 64,
+                "n_eval_pos": 19
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.4799,
+                "ap": 0.015,
+                "n_train_pos": 64,
+                "n_eval_pos": 4
+              },
+              "extra_trees": {
+                "auc": 0.3372,
+                "ap": 0.011,
+                "n_train_pos": 64,
+                "n_eval_pos": 4
+              }
+            },
+            "n_train": 1796,
+            "n_dev": 310,
+            "n_test": 328
+          },
+          "All_GTFree": {
+            "dev": {
+              "linear": {
+                "auc": 0.5802,
+                "ap": 0.0865,
+                "n_train_pos": 64,
+                "n_eval_pos": 19
+              },
+              "extra_trees": {
+                "auc": 0.6242,
+                "ap": 0.1189,
+                "n_train_pos": 64,
+                "n_eval_pos": 19
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.4452,
+                "ap": 0.0139,
+                "n_train_pos": 64,
+                "n_eval_pos": 4
+              },
+              "extra_trees": {
+                "auc": 0.5193,
+                "ap": 0.0152,
+                "n_train_pos": 64,
+                "n_eval_pos": 4
+              }
+            },
+            "n_train": 1796,
+            "n_dev": 310,
+            "n_test": 328
+          }
+        },
+        "risk": {
+          "NoCalib_Static": {
+            "dev": {
+              "linear": {
+                "auc": 0.1217,
+                "ap": 0.0088,
+                "n_train_pos": 32,
+                "n_eval_pos": 4
+              },
+              "extra_trees": {
+                "auc": 0.4583,
+                "ap": 0.0932,
+                "n_train_pos": 32,
+                "n_eval_pos": 4
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.5709,
+                "ap": 0.0568,
+                "n_train_pos": 32,
+                "n_eval_pos": 9
+              },
+              "extra_trees": {
+                "auc": 0.4566,
+                "ap": 0.029,
+                "n_train_pos": 32,
+                "n_eval_pos": 9
+              }
+            },
+            "n_train": 1796,
+            "n_dev": 310,
+            "n_test": 328
+          },
+          "NoCalib_StaticTemporal": {
+            "dev": {
+              "linear": {
+                "auc": 0.1863,
+                "ap": 0.0096,
+                "n_train_pos": 32,
+                "n_eval_pos": 4
+              },
+              "extra_trees": {
+                "auc": 0.7525,
+                "ap": 0.039,
+                "n_train_pos": 32,
+                "n_eval_pos": 4
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.6057,
+                "ap": 0.0543,
+                "n_train_pos": 32,
+                "n_eval_pos": 9
+              },
+              "extra_trees": {
+                "auc": 0.4932,
+                "ap": 0.0531,
+                "n_train_pos": 32,
+                "n_eval_pos": 9
+              }
+            },
+            "n_train": 1796,
+            "n_dev": 310,
+            "n_test": 328
+          },
+          "CalibOnly": {
+            "dev": {
+              "linear": {
+                "auc": 0.5711,
+                "ap": 0.0219,
+                "n_train_pos": 32,
+                "n_eval_pos": 4
+              },
+              "extra_trees": {
+                "auc": 0.6021,
+                "ap": 0.0567,
+                "n_train_pos": 32,
+                "n_eval_pos": 4
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.5653,
+                "ap": 0.0355,
+                "n_train_pos": 32,
+                "n_eval_pos": 9
+              },
+              "extra_trees": {
+                "auc": 0.3582,
+                "ap": 0.022,
+                "n_train_pos": 32,
+                "n_eval_pos": 9
+              }
+            },
+            "n_train": 1796,
+            "n_dev": 310,
+            "n_test": 328
+          },
+          "All_GTFree": {
+            "dev": {
+              "linear": {
+                "auc": 0.2083,
+                "ap": 0.0099,
+                "n_train_pos": 32,
+                "n_eval_pos": 4
+              },
+              "extra_trees": {
+                "auc": 0.799,
+                "ap": 0.0432,
+                "n_train_pos": 32,
+                "n_eval_pos": 4
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.6576,
+                "ap": 0.0552,
+                "n_train_pos": 32,
+                "n_eval_pos": 9
+              },
+              "extra_trees": {
+                "auc": 0.4911,
+                "ap": 0.0412,
+                "n_train_pos": 32,
+                "n_eval_pos": 9
+              }
+            },
+            "n_train": 1796,
+            "n_dev": 310,
+            "n_test": 328
+          }
+        },
+        "waste": {
+          "NoCalib_Static": {
+            "dev": {
+              "linear": {
+                "auc": 0.5196,
+                "ap": 0.9124,
+                "n_train_pos": 1700,
+                "n_eval_pos": 287
+              },
+              "extra_trees": {
+                "auc": 0.5978,
+                "ap": 0.9343,
+                "n_train_pos": 1700,
+                "n_eval_pos": 287
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.5096,
+                "ap": 0.9658,
+                "n_train_pos": 1700,
+                "n_eval_pos": 315
+              },
+              "extra_trees": {
+                "auc": 0.5748,
+                "ap": 0.9737,
+                "n_train_pos": 1700,
+                "n_eval_pos": 315
+              }
+            },
+            "n_train": 1796,
+            "n_dev": 310,
+            "n_test": 328
+          },
+          "NoCalib_StaticTemporal": {
+            "dev": {
+              "linear": {
+                "auc": 0.5161,
+                "ap": 0.9162,
+                "n_train_pos": 1700,
+                "n_eval_pos": 287
+              },
+              "extra_trees": {
+                "auc": 0.5946,
+                "ap": 0.9311,
+                "n_train_pos": 1700,
+                "n_eval_pos": 287
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.5324,
+                "ap": 0.9663,
+                "n_train_pos": 1700,
+                "n_eval_pos": 315
+              },
+              "extra_trees": {
+                "auc": 0.662,
+                "ap": 0.9824,
+                "n_train_pos": 1700,
+                "n_eval_pos": 315
+              }
+            },
+            "n_train": 1796,
+            "n_dev": 310,
+            "n_test": 328
+          },
+          "CalibOnly": {
+            "dev": {
+              "linear": {
+                "auc": 0.5378,
+                "ap": 0.9419,
+                "n_train_pos": 1700,
+                "n_eval_pos": 287
+              },
+              "extra_trees": {
+                "auc": 0.5951,
+                "ap": 0.9431,
+                "n_train_pos": 1700,
+                "n_eval_pos": 287
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.5543,
+                "ap": 0.9704,
+                "n_train_pos": 1700,
+                "n_eval_pos": 315
+              },
+              "extra_trees": {
+                "auc": 0.4464,
+                "ap": 0.9493,
+                "n_train_pos": 1700,
+                "n_eval_pos": 315
+              }
+            },
+            "n_train": 1796,
+            "n_dev": 310,
+            "n_test": 328
+          },
+          "All_GTFree": {
+            "dev": {
+              "linear": {
+                "auc": 0.5116,
+                "ap": 0.9165,
+                "n_train_pos": 1700,
+                "n_eval_pos": 287
+              },
+              "extra_trees": {
+                "auc": 0.6284,
+                "ap": 0.9377,
+                "n_train_pos": 1700,
+                "n_eval_pos": 287
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.5341,
+                "ap": 0.9641,
+                "n_train_pos": 1700,
+                "n_eval_pos": 315
+              },
+              "extra_trees": {
+                "auc": 0.5971,
+                "ap": 0.9764,
+                "n_train_pos": 1700,
+                "n_eval_pos": 315
+              }
+            },
+            "n_train": 1796,
+            "n_dev": 310,
+            "n_test": 328
+          }
+        },
+        "unknown": {
+          "NoCalib_Static": {
+            "dev": {
+              "linear": {
+                "auc": 0.8745,
+                "ap": 0.8245,
+                "n_train_pos": 371,
+                "n_eval_pos": 128
+              },
+              "extra_trees": {
+                "auc": 0.894,
+                "ap": 0.8425,
+                "n_train_pos": 371,
+                "n_eval_pos": 128
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.937,
+                "ap": 0.8417,
+                "n_train_pos": 371,
+                "n_eval_pos": 67
+              },
+              "extra_trees": {
+                "auc": 0.9442,
+                "ap": 0.9017,
+                "n_train_pos": 371,
+                "n_eval_pos": 67
+              }
+            },
+            "n_train": 2167,
+            "n_dev": 438,
+            "n_test": 395
+          },
+          "NoCalib_StaticTemporal": {
+            "dev": {
+              "linear": {
+                "auc": 0.8696,
+                "ap": 0.8131,
+                "n_train_pos": 371,
+                "n_eval_pos": 128
+              },
+              "extra_trees": {
+                "auc": 0.891,
+                "ap": 0.8412,
+                "n_train_pos": 371,
+                "n_eval_pos": 128
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.9394,
+                "ap": 0.8567,
+                "n_train_pos": 371,
+                "n_eval_pos": 67
+              },
+              "extra_trees": {
+                "auc": 0.936,
+                "ap": 0.8951,
+                "n_train_pos": 371,
+                "n_eval_pos": 67
+              }
+            },
+            "n_train": 2167,
+            "n_dev": 438,
+            "n_test": 395
+          },
+          "CalibOnly": {
+            "dev": {
+              "linear": {
+                "auc": 0.7051,
+                "ap": 0.4444,
+                "n_train_pos": 371,
+                "n_eval_pos": 128
+              },
+              "extra_trees": {
+                "auc": 0.6052,
+                "ap": 0.3246,
+                "n_train_pos": 371,
+                "n_eval_pos": 128
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.8031,
+                "ap": 0.3526,
+                "n_train_pos": 371,
+                "n_eval_pos": 67
+              },
+              "extra_trees": {
+                "auc": 0.7872,
+                "ap": 0.3341,
+                "n_train_pos": 371,
+                "n_eval_pos": 67
+              }
+            },
+            "n_train": 2167,
+            "n_dev": 438,
+            "n_test": 395
+          },
+          "All_GTFree": {
+            "dev": {
+              "linear": {
+                "auc": 0.872,
+                "ap": 0.8174,
+                "n_train_pos": 371,
+                "n_eval_pos": 128
+              },
+              "extra_trees": {
+                "auc": 0.8901,
+                "ap": 0.8377,
+                "n_train_pos": 371,
+                "n_eval_pos": 128
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.9404,
+                "ap": 0.8631,
+                "n_train_pos": 371,
+                "n_eval_pos": 67
+              },
+              "extra_trees": {
+                "auc": 0.9372,
+                "ap": 0.8958,
+                "n_train_pos": 371,
+                "n_eval_pos": 67
+              }
+            },
+            "n_train": 2167,
+            "n_dev": 438,
+            "n_test": 395
+          }
+        }
+      }
+    },
+    "I2PNet": {
+      "label_file": "out/labelgen/i2p_perbox_labels.csv",
+      "n": 3000,
+      "label_counts": {
+        "0": 2282,
+        "U": 589,
+        "+": 75,
+        "-": 54
+      },
+      "label_rates": {
+        "0": 0.7606666666666667,
+        "U": 0.19633333333333333,
+        "+": 0.025,
+        "-": 0.018
+      },
+      "tasks": {
+        "benefit": {
+          "NoCalib_Static": {
+            "dev": {
+              "linear": {
+                "auc": 0.5185,
+                "ap": 0.0363,
+                "n_train_pos": 54,
+                "n_eval_pos": 10
+              },
+              "extra_trees": {
+                "auc": 0.6158,
+                "ap": 0.0812,
+                "n_train_pos": 54,
+                "n_eval_pos": 10
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.5017,
+                "ap": 0.0627,
+                "n_train_pos": 54,
+                "n_eval_pos": 11
+              },
+              "extra_trees": {
+                "auc": 0.5173,
+                "ap": 0.0468,
+                "n_train_pos": 54,
+                "n_eval_pos": 11
+              }
+            },
+            "n_train": 1790,
+            "n_dev": 313,
+            "n_test": 308
+          },
+          "NoCalib_StaticTemporal": {
+            "dev": {
+              "linear": {
+                "auc": 0.5479,
+                "ap": 0.0407,
+                "n_train_pos": 54,
+                "n_eval_pos": 10
+              },
+              "extra_trees": {
+                "auc": 0.6208,
+                "ap": 0.0626,
+                "n_train_pos": 54,
+                "n_eval_pos": 10
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.4995,
+                "ap": 0.0428,
+                "n_train_pos": 54,
+                "n_eval_pos": 11
+              },
+              "extra_trees": {
+                "auc": 0.5118,
+                "ap": 0.0461,
+                "n_train_pos": 54,
+                "n_eval_pos": 11
+              }
+            },
+            "n_train": 1790,
+            "n_dev": 313,
+            "n_test": 308
+          },
+          "CalibOnly": {
+            "dev": {
+              "linear": {
+                "auc": 0.6924,
+                "ap": 0.0835,
+                "n_train_pos": 54,
+                "n_eval_pos": 10
+              },
+              "extra_trees": {
+                "auc": 0.3769,
+                "ap": 0.1264,
+                "n_train_pos": 54,
+                "n_eval_pos": 10
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.4126,
+                "ap": 0.036,
+                "n_train_pos": 54,
+                "n_eval_pos": 11
+              },
+              "extra_trees": {
+                "auc": 0.5378,
+                "ap": 0.0419,
+                "n_train_pos": 54,
+                "n_eval_pos": 11
+              }
+            },
+            "n_train": 1790,
+            "n_dev": 313,
+            "n_test": 308
+          },
+          "All_GTFree": {
+            "dev": {
+              "linear": {
+                "auc": 0.5069,
+                "ap": 0.0359,
+                "n_train_pos": 54,
+                "n_eval_pos": 10
+              },
+              "extra_trees": {
+                "auc": 0.6267,
+                "ap": 0.0715,
+                "n_train_pos": 54,
+                "n_eval_pos": 10
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.5216,
+                "ap": 0.0532,
+                "n_train_pos": 54,
+                "n_eval_pos": 11
+              },
+              "extra_trees": {
+                "auc": 0.6765,
+                "ap": 0.0609,
+                "n_train_pos": 54,
+                "n_eval_pos": 11
+              }
+            },
+            "n_train": 1790,
+            "n_dev": 313,
+            "n_test": 308
+          }
+        },
+        "risk": {
+          "NoCalib_Static": {
+            "dev": {
+              "linear": {
+                "auc": 0.5429,
+                "ap": 0.0198,
+                "n_train_pos": 42,
+                "n_eval_pos": 5
+              },
+              "extra_trees": {
+                "auc": 0.3818,
+                "ap": 0.0198,
+                "n_train_pos": 42,
+                "n_eval_pos": 5
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.5539,
+                "ap": 0.0313,
+                "n_train_pos": 42,
+                "n_eval_pos": 7
+              },
+              "extra_trees": {
+                "auc": 0.6194,
+                "ap": 0.1057,
+                "n_train_pos": 42,
+                "n_eval_pos": 7
+              }
+            },
+            "n_train": 1790,
+            "n_dev": 313,
+            "n_test": 308
+          },
+          "NoCalib_StaticTemporal": {
+            "dev": {
+              "linear": {
+                "auc": 0.5578,
+                "ap": 0.0222,
+                "n_train_pos": 42,
+                "n_eval_pos": 5
+              },
+              "extra_trees": {
+                "auc": 0.4269,
+                "ap": 0.0222,
+                "n_train_pos": 42,
+                "n_eval_pos": 5
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.5135,
+                "ap": 0.0276,
+                "n_train_pos": 42,
+                "n_eval_pos": 7
+              },
+              "extra_trees": {
+                "auc": 0.5952,
+                "ap": 0.098,
+                "n_train_pos": 42,
+                "n_eval_pos": 7
+              }
+            },
+            "n_train": 1790,
+            "n_dev": 313,
+            "n_test": 308
+          },
+          "CalibOnly": {
+            "dev": {
+              "linear": {
+                "auc": 0.5883,
+                "ap": 0.0232,
+                "n_train_pos": 42,
+                "n_eval_pos": 5
+              },
+              "extra_trees": {
+                "auc": 0.461,
+                "ap": 0.0167,
+                "n_train_pos": 42,
+                "n_eval_pos": 5
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.5776,
+                "ap": 0.0327,
+                "n_train_pos": 42,
+                "n_eval_pos": 7
+              },
+              "extra_trees": {
+                "auc": 0.5937,
+                "ap": 0.0306,
+                "n_train_pos": 42,
+                "n_eval_pos": 7
+              }
+            },
+            "n_train": 1790,
+            "n_dev": 313,
+            "n_test": 308
+          },
+          "All_GTFree": {
+            "dev": {
+              "linear": {
+                "auc": 0.5688,
+                "ap": 0.0227,
+                "n_train_pos": 42,
+                "n_eval_pos": 5
+              },
+              "extra_trees": {
+                "auc": 0.4224,
+                "ap": 0.0264,
+                "n_train_pos": 42,
+                "n_eval_pos": 5
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.5164,
+                "ap": 0.0285,
+                "n_train_pos": 42,
+                "n_eval_pos": 7
+              },
+              "extra_trees": {
+                "auc": 0.5486,
+                "ap": 0.074,
+                "n_train_pos": 42,
+                "n_eval_pos": 7
+              }
+            },
+            "n_train": 1790,
+            "n_dev": 313,
+            "n_test": 308
+          }
+        },
+        "waste": {
+          "NoCalib_Static": {
+            "dev": {
+              "linear": {
+                "auc": 0.5405,
+                "ap": 0.9592,
+                "n_train_pos": 1694,
+                "n_eval_pos": 298
+              },
+              "extra_trees": {
+                "auc": 0.6054,
+                "ap": 0.9621,
+                "n_train_pos": 1694,
+                "n_eval_pos": 298
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.432,
+                "ap": 0.9246,
+                "n_train_pos": 1694,
+                "n_eval_pos": 290
+              },
+              "extra_trees": {
+                "auc": 0.4456,
+                "ap": 0.9182,
+                "n_train_pos": 1694,
+                "n_eval_pos": 290
+              }
+            },
+            "n_train": 1790,
+            "n_dev": 313,
+            "n_test": 308
+          },
+          "NoCalib_StaticTemporal": {
+            "dev": {
+              "linear": {
+                "auc": 0.5253,
+                "ap": 0.9526,
+                "n_train_pos": 1694,
+                "n_eval_pos": 298
+              },
+              "extra_trees": {
+                "auc": 0.5951,
+                "ap": 0.9624,
+                "n_train_pos": 1694,
+                "n_eval_pos": 298
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.4822,
+                "ap": 0.9384,
+                "n_train_pos": 1694,
+                "n_eval_pos": 290
+              },
+              "extra_trees": {
+                "auc": 0.4395,
+                "ap": 0.9406,
+                "n_train_pos": 1694,
+                "n_eval_pos": 290
+              }
+            },
+            "n_train": 1790,
+            "n_dev": 313,
+            "n_test": 308
+          },
+          "CalibOnly": {
+            "dev": {
+              "linear": {
+                "auc": 0.6738,
+                "ap": 0.9788,
+                "n_train_pos": 1694,
+                "n_eval_pos": 298
+              },
+              "extra_trees": {
+                "auc": 0.4694,
+                "ap": 0.9564,
+                "n_train_pos": 1694,
+                "n_eval_pos": 298
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.4954,
+                "ap": 0.9486,
+                "n_train_pos": 1694,
+                "n_eval_pos": 290
+              },
+              "extra_trees": {
+                "auc": 0.4793,
+                "ap": 0.946,
+                "n_train_pos": 1694,
+                "n_eval_pos": 290
+              }
+            },
+            "n_train": 1790,
+            "n_dev": 313,
+            "n_test": 308
+          },
+          "All_GTFree": {
+            "dev": {
+              "linear": {
+                "auc": 0.523,
+                "ap": 0.952,
+                "n_train_pos": 1694,
+                "n_eval_pos": 298
+              },
+              "extra_trees": {
+                "auc": 0.6215,
+                "ap": 0.9654,
+                "n_train_pos": 1694,
+                "n_eval_pos": 298
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.4851,
+                "ap": 0.9377,
+                "n_train_pos": 1694,
+                "n_eval_pos": 290
+              },
+              "extra_trees": {
+                "auc": 0.4393,
+                "ap": 0.9364,
+                "n_train_pos": 1694,
+                "n_eval_pos": 290
+              }
+            },
+            "n_train": 1790,
+            "n_dev": 313,
+            "n_test": 308
+          }
+        },
+        "unknown": {
+          "NoCalib_Static": {
+            "dev": {
+              "linear": {
+                "auc": 0.8841,
+                "ap": 0.8362,
+                "n_train_pos": 377,
+                "n_eval_pos": 125
+              },
+              "extra_trees": {
+                "auc": 0.8901,
+                "ap": 0.8332,
+                "n_train_pos": 377,
+                "n_eval_pos": 125
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.8601,
+                "ap": 0.7904,
+                "n_train_pos": 377,
+                "n_eval_pos": 87
+              },
+              "extra_trees": {
+                "auc": 0.8993,
+                "ap": 0.8435,
+                "n_train_pos": 377,
+                "n_eval_pos": 87
+              }
+            },
+            "n_train": 2167,
+            "n_dev": 438,
+            "n_test": 395
+          },
+          "NoCalib_StaticTemporal": {
+            "dev": {
+              "linear": {
+                "auc": 0.8805,
+                "ap": 0.8106,
+                "n_train_pos": 377,
+                "n_eval_pos": 125
+              },
+              "extra_trees": {
+                "auc": 0.8854,
+                "ap": 0.8236,
+                "n_train_pos": 377,
+                "n_eval_pos": 125
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.8525,
+                "ap": 0.7725,
+                "n_train_pos": 377,
+                "n_eval_pos": 87
+              },
+              "extra_trees": {
+                "auc": 0.8936,
+                "ap": 0.8347,
+                "n_train_pos": 377,
+                "n_eval_pos": 87
+              }
+            },
+            "n_train": 2167,
+            "n_dev": 438,
+            "n_test": 395
+          },
+          "CalibOnly": {
+            "dev": {
+              "linear": {
+                "auc": 0.7202,
+                "ap": 0.4714,
+                "n_train_pos": 377,
+                "n_eval_pos": 125
+              },
+              "extra_trees": {
+                "auc": 0.6383,
+                "ap": 0.3534,
+                "n_train_pos": 377,
+                "n_eval_pos": 125
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.762,
+                "ap": 0.4223,
+                "n_train_pos": 377,
+                "n_eval_pos": 87
+              },
+              "extra_trees": {
+                "auc": 0.7337,
+                "ap": 0.4047,
+                "n_train_pos": 377,
+                "n_eval_pos": 87
+              }
+            },
+            "n_train": 2167,
+            "n_dev": 438,
+            "n_test": 395
+          },
+          "All_GTFree": {
+            "dev": {
+              "linear": {
+                "auc": 0.8819,
+                "ap": 0.8129,
+                "n_train_pos": 377,
+                "n_eval_pos": 125
+              },
+              "extra_trees": {
+                "auc": 0.8857,
+                "ap": 0.8242,
+                "n_train_pos": 377,
+                "n_eval_pos": 125
+              }
+            },
+            "test_audit_only": {
+              "linear": {
+                "auc": 0.8562,
+                "ap": 0.7743,
+                "n_train_pos": 377,
+                "n_eval_pos": 87
+              },
+              "extra_trees": {
+                "auc": 0.894,
+                "ap": 0.8342,
+                "n_train_pos": 377,
+                "n_eval_pos": 87
+              }
+            },
+            "n_train": 2167,
+            "n_dev": 438,
+            "n_test": 395
+          }
+        }
+      }
+    }
+  },
+  "summary": {
+    "BEVCalib": {
+      "best_benefit_auc": {
+        "group": "NoCalib_Static",
+        "model": "extra_trees",
+        "split": "dev",
+        "auc": 0.6627,
+        "ap": 0.169
+      },
+      "best_risk_auc": {
+        "group": "All_GTFree",
+        "model": "extra_trees",
+        "split": "dev",
+        "auc": 0.799,
+        "ap": 0.0432
+      },
+      "best_unknown_auc": {
+        "group": "NoCalib_Static",
+        "model": "extra_trees",
+        "split": "test_audit_only",
+        "auc": 0.9442,
+        "ap": 0.9017
+      }
+    },
+    "I2PNet": {
+      "best_benefit_auc": {
+        "group": "CalibOnly",
+        "model": "linear",
+        "split": "dev",
+        "auc": 0.6924,
+        "ap": 0.0835
+      },
+      "best_risk_auc": {
+        "group": "NoCalib_Static",
+        "model": "extra_trees",
+        "split": "test_audit_only",
+        "auc": 0.6194,
+        "ap": 0.1057
+      },
+      "best_unknown_auc": {
+        "group": "NoCalib_Static",
+        "model": "extra_trees",
+        "split": "test_audit_only",
+        "auc": 0.8993,
+        "ap": 0.8435
+      }
+    }
+  },
+  "blocking_context": {
+    "label_distribution_pass": false,
+    "label_distribution_blockers": [
+      "beneficial rate 2.90% is below 3%",
+      "harmful rate 1.50% is below 3%"
+    ],
+    "backend_decisive_agreement_rate": 0.08368200836820083,
+    "stable_decisive_counts": {
+      "+": 14,
+      "-": 6
+    }
+  },
+  "diagnosis": [
+    "Backend-specific observability remains diagnostic only because strict label distribution and decisive backend agreement are not sufficient for Gate.",
+    "Any promising AUC/AP here can guide evidence design, but it cannot define thresholds or main results.",
+    "The next protocol-safe step is to review discordant decisive labels or test alternate detector/backend diagnostics, not to train a unified trigger."
+  ]
+}
