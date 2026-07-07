@@ -8,7 +8,7 @@
 | Perturb | usable | 850 scenes / 34,149 samples，FRONT static-offset |
 | Det smoke | usable smoke | 已按 current-T0 重跑 500 samples，输出不含扰动真值列 |
 | Detector sensitivity | passed | LiDAR-only、reference baseline、paired sensitivity 均已补；mean score 严格单调退化 |
-| LabelGen backend | usable smoke | BEVCalib backend-on-T0 已生成 500 条 leakage-free `Tb` |
+| LabelGen backend | usable smoke | BEVCalib backend-on-T0 已生成两个 1500-sample leakage-free `Tb` batch，并合并为 3000 strict labels |
 | Per-box 标签 | usable sparse | combined 3000 strict labels：`0=2302, U=566, +=87, -=45`；`+/-` 均未达 3% |
 | Obs | weak / not passed | 3000 NoCalib signal weak，label distribution blocker 未解除，不能放行 Gate |
 | Protocol audit | blocked at Evid-A label distribution | 已按 v1.8 顺序落盘每阶段状态，Base/Gate/Eval/Abl/Paper 不能合法启动 |
