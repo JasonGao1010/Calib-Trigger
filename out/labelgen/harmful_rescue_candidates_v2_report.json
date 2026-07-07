@@ -22,6 +22,12 @@
     "backend_instability_neighbor": 240,
     "harmful_neighbor": 216
   },
+  "quota_shortfall": {
+    "harmful_neighbor": 384,
+    "backend_instability_neighbor": 260,
+    "mid_density_power": 0
+  },
+  "quota_note": "If an arm has shortfall, the remaining rows are filled by the highest-priority remaining diagnostic candidates; this is not a claim that the quota arm is saturated.",
   "level_counts": {
     "mild": 445,
     "nominal": 420,
