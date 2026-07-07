@@ -37,6 +37,7 @@
     "label_noise_independent_review_kit": true,
     "label_noise_review_kit_handoff_audit": true,
     "label_noise_external_review_bundle": true,
+    "label_noise_external_review_archive": true,
     "label_noise_independent_review_merge_gate": true,
     "label_noise_reviewed_confirmation_precheck": true,
     "label_noise_review_pipeline_selftest": true,
@@ -174,6 +175,10 @@
       "status": "bundle_ready_for_external_review",
       "reason": "External review bundle ready=True; files=44, panel files=40; this is reviewer material packaging only and does not complete independent review."
     },
+    "label_noise_external_review_archive": {
+      "status": "archive_ready_for_external_review",
+      "reason": "External review archive ready=True; allowed files=46, panel files=40, disallowed files=0, archive content matches allowed files=True; this is a single-file reviewer handoff package only and does not complete independent review."
+    },
     "label_noise_independent_review_merge_gate": {
       "status": "merge_blocked_incomplete_or_invalid_review",
       "reason": "Merge ready=False; visual complete=0/40, mechanism complete=0/131; visual immutable drift=0, mechanism immutable drift=0; no reviewed packet can be used until this passes."
@@ -234,6 +239,7 @@
     "Two-pass independent review kit is materialized with a reviewer return contract that forbids non-review column edits.",
     "Review-kit handoff audit is materialized with file hashes and visual panel asset checks, and confirms the package is ready to send for external review.",
     "External reviewer bundle is materialized with codebook, review CSVs, contact sheet, and panel assets.",
+    "External reviewer bundle archive is materialized as a single-file, whitelist-audited offline handoff package.",
     "Independent-review merge gate is materialized and currently rejects the empty review kit, invalid enum values, and immutable context drift.",
     "Reviewed-packet confirmation precheck is materialized and currently reports the reviewed packet is missing.",
     "Label-noise review pipeline self-test is materialized and proves empty/invalid/tampered-context reviews cannot be merged.",
