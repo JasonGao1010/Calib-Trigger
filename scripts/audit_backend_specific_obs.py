@@ -121,16 +121,15 @@ def backend_report(name: str, label_path: Path, x: pd.DataFrame, groups: dict[st
     }
 
 
-def best_metric(report: dict[str, Any], task: str, metric: str = "auc") -> dict[str, Any]:
-    best = {"group": None, "model": None, "split": None, metric: None, "ap": None}
+def best_metric(report: dict[str, Any], task: str, split_name: str = "dev", metric: str = "auc") -> dict[str, Any]:
+    best = {"group": None, "model": None, "split": split_name, metric: None, "ap": None}
     for group, group_report in report["tasks"].get(task, {}).items():
-        for split in ["dev", "test_audit_only"]:
-            for model, values in group_report.get(split, {}).items():
-                value = values.get(metric)
-                if value is None:
-                    continue
-                if best[metric] is None or value > best[metric]:
-                    best = {"group": group, "model": model, "split": split, metric: value, "ap": values.get("ap")}
+        for model, values in group_report.get(split_name, {}).items():
+            value = values.get(metric)
+            if value is None:
+                continue
+            if best[metric] is None or value > best[metric]:
+                best = {"group": group, "model": model, "split": split_name, metric: value, "ap": values.get("ap")}
     return best
 
 
@@ -146,9 +145,11 @@ def main() -> None:
     backend_instability = read_json(BACKEND_INSTABILITY)
     summary = {
         backend: {
-            "best_benefit_auc": best_metric(report, "benefit"),
-            "best_risk_auc": best_metric(report, "risk"),
-            "best_unknown_auc": best_metric(report, "unknown"),
+            "best_dev_benefit_auc": best_metric(report, "benefit", "dev"),
+            "best_dev_risk_auc": best_metric(report, "risk", "dev"),
+            "best_dev_unknown_auc": best_metric(report, "unknown", "dev"),
+            "best_test_audit_benefit_auc": best_metric(report, "benefit", "test_audit_only"),
+            "best_test_audit_risk_auc": best_metric(report, "risk", "test_audit_only"),
         }
         for backend, report in reports.items()
     }
@@ -184,10 +185,10 @@ def main() -> None:
         "",
         "- status: diagnostic_only_label_distribution_blocked",
         f"- feature groups: {report['feature_groups']}",
-        f"- BEVCalib best benefit AUC: {summary['BEVCalib']['best_benefit_auc']}",
-        f"- BEVCalib best risk AUC: {summary['BEVCalib']['best_risk_auc']}",
-        f"- I2PNet best benefit AUC: {summary['I2PNet']['best_benefit_auc']}",
-        f"- I2PNet best risk AUC: {summary['I2PNet']['best_risk_auc']}",
+        f"- BEVCalib best dev benefit AUC: {summary['BEVCalib']['best_dev_benefit_auc']}",
+        f"- BEVCalib best dev risk AUC: {summary['BEVCalib']['best_dev_risk_auc']}",
+        f"- I2PNet best dev benefit AUC: {summary['I2PNet']['best_dev_benefit_auc']}",
+        f"- I2PNet best dev risk AUC: {summary['I2PNet']['best_dev_risk_auc']}",
         f"- blocking context: {report['blocking_context']}",
         "",
         "## Diagnosis",
