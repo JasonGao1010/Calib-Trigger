@@ -55,3 +55,5 @@
 - 必须加边界：该审计只是路线选择和偏离防护，不是协议通过、标签修复或方法贡献。
 - 可以写：label-noise mechanism confirmation packet 已覆盖 131 行，其中包括 93 个 harmful-union、6 个 stable harmful、14 个 stable beneficial 和 40 个已有视觉复核样本。
 - 必须加边界：该 packet 是 offline independent confirmation 材料，不能作为在线 trigger 特征、主标签表、阈值选择或 Gate 训练依据。
+- 可以写：independent-confirmation audit 已物化，当前显示 `0/131` 行完成独立复核。
+- 必须加边界：不能写成 label-noise mechanism 已被独立确认；只有独立字段完整、合法并重跑审计后，才可写成 diagnostic-only 机制解释。

@@ -165,3 +165,5 @@ v3 结果审计为 `beneficial_enriched_harmful_blocked`：`out/labelgen/strict_
 已新增 `audit_next_axis_after_v5.py`，输出 `out/labelgen/next_axis_after_v5_audit.json` / `.md`。审计结论是：v3-v5 已足够说明继续重复 tight harmful-neighbor 采样不合理，backend union 重标会把后端特异性噪声写进主标签，MV2D tiny runtime 在当前本机环境仍 blocked；下一步最合适的协议内动作是 label-noise mechanism / independent confirmation。该审计不改标签、不训练 Gate、不选阈值。
 
 已新增 `build_label_noise_mechanism_confirmation_packet.py`，输出 `out/labelgen/label_noise_mechanism_confirmation_packet.csv` 和 `_audit.json` / `.md`。packet 共 131 行，覆盖 93 个 harmful-union、6 个 stable harmful、14 个 stable beneficial 和 40 个已有视觉复核样本，并保留独立复核字段。它是 offline confirmation 材料，不能进入在线特征、主标签表、threshold selection 或 Gate。
+
+已新增 `audit_label_noise_mechanism_confirmation.py`，输出 `out/labelgen/label_noise_mechanism_confirmation_audit.json` / `.md`。该审计检查 independent projection、object support、mechanism label 和 reviewer confidence 是否完整且使用固定枚举。当前结果为 `awaiting_independent_confirmation`，`0/131` 行完成独立复核，所以不能把 packet 写成机制已确认；它只是防止空 packet 被误用的验收门。

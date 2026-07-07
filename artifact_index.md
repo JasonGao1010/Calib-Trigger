@@ -59,6 +59,7 @@
 | LabelGen | `out/labelgen/harmful_neighbor_tight_rescue_v5_perbox_labels.csv`, `out/labelgen/harmful_neighbor_tight_rescue_v5_perbox_report.json`, `out/labelgen/harmful_neighbor_tight_rescue_v5_result_audit.json` | exhausted / not reproduced | v5: `0=74, +=3, U=1, -=1`; harmful 1.27%; v4 local signal did not reproduce |
 | LabelGen | `out/labelgen/next_axis_after_v5_audit.json`, `out/labelgen/next_axis_after_v5_audit.md` | route decision audit | rules out repeated tight harmful-neighbor sampling and backend-union relabeling; selects label-noise mechanism / independent confirmation |
 | LabelGen | `out/labelgen/label_noise_mechanism_confirmation_packet.csv`, `out/labelgen/label_noise_mechanism_confirmation_packet_audit.json` | offline confirmation packet | 131 rows for independent mechanism review; no label changes, online features, threshold selection, or Gate release |
+| LabelGen | `out/labelgen/label_noise_mechanism_confirmation_audit.json`, `out/labelgen/label_noise_mechanism_confirmation_audit.md` | independent-confirmation gate | 0/131 rows complete; blocks mechanism-confirmed wording until independent fields are filled |
 | LabelGen | `out/labelgen/discordant_decisive_visual_review/report.json`, `out/labelgen/discordant_decisive_visual_review/contact_sheet.png` | diagnostic visual packet | 40 representative discordant decisive samples with CAM_FRONT + current-T0 LiDAR projection for offline manual review |
 | LabelGen | `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json`, `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.md` | diagnostic visual findings | preliminary manual review: no obvious global projection failure; likely weak-object/occlusion/scene-boundary fragility |
 | LabelGen | `out/labelgen/discordant_decisive_visual_review/manual_annotation_template.csv`, `out/labelgen/discordant_decisive_visual_review/manual_annotation_template_report.json` | diagnostic annotation template | structured 40-row sheet for offline human panel review |
@@ -93,6 +94,6 @@
 3. v4 harmful-specific rescue improved harmful density to `18/800 = 2.25%`, but still fails the 3% line; only the `any_harmful_neighbor_tight` sub-arm is locally promising at `8/247 = 3.24%`.
 4. v5 tighter harmful-neighbor diagnostic found only 79 remaining candidates and did not reproduce the v4 local signal: `-=1/79 = 1.27%`.
 5. v5 后下一证据轴审计已选择 label-noise mechanism / independent confirmation；不要继续重复 tight harmful-neighbor sampling，也不要用 backend union 重标。
-6. 当前独立确认 packet 已有 131 行，下一步是独立复核或在其基础上做机制分类审计；不要把 packet 写成在线证据。
+6. 当前独立确认 packet 已有 131 行，但 independent-confirmation audit 显示 `0/131` 行完成；下一步必须由独立复核填写字段后重跑审计，不要把空 packet 写成机制结论。
 7. Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes; the current attempt timed out without prediction and remains diagnostic-only.
 8. Keep Gate / threshold selection / Eval blocked until Evid-A label distribution and Obs evidence are strong enough.
