@@ -232,6 +232,11 @@ def main() -> None:
             "does_not_change_main_label_table": True,
         },
         "arm_counts": {str(k): int(v) for k, v in selected_df["rescue_arm"].value_counts().to_dict().items()},
+        "quota_shortfall": {
+            arm: max(0, quota - int(selected_df["rescue_arm"].value_counts().to_dict().get(arm, 0)))
+            for arm, quota in QUOTAS.items()
+        },
+        "quota_note": "If an arm has shortfall, the remaining rows are filled by the highest-priority remaining diagnostic candidates; this is not a claim that the quota arm is saturated.",
         "level_counts": {str(k): int(v) for k, v in selected_df["level"].value_counts().to_dict().items()},
         "n_gt_summary": {
             "min": int(selected_df["n_gt"].min()) if len(selected_df) else None,
