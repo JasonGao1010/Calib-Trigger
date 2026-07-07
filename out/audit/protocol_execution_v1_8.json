@@ -14,7 +14,6 @@
     "blockers": [
       "beneficial rate 2.90% is below 3%",
       "harmful rate 1.50% is below 3%",
-      "projection anomaly check missing",
       "cross-backend consistency missing"
     ]
   },
@@ -79,7 +78,6 @@
       "blockers": [
         "beneficial rate 2.90% is below 3%",
         "harmful rate 1.50% is below 3%",
-        "projection anomaly check missing",
         "cross-backend consistency missing"
       ]
     },
