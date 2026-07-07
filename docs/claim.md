@@ -61,3 +61,5 @@
 - 必须加边界：review kit 是复核入口，不是复核结果；不能据此写成机制解释、标签修复或 Gate-ready。
 - 可以写：independent-review merge gate 已物化，当前因视觉盲审 `0/40`、机制判读 `0/131` 完成而拒收。
 - 必须加边界：没有通过 merge gate 前，不能生成或使用 reviewed packet，也不能重跑确认审计得出机制结论。
+- 可以写：confirmation audit 已支持用 `--packet` 审计 reviewed packet；当前 reviewed packet 不存在，提前审计会返回 missing。
+- 必须加边界：支持 reviewed packet 入口不等于 reviewed packet 已存在，也不等于 independent confirmation ready。
