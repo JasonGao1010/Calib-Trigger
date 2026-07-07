@@ -388,6 +388,7 @@ def main() -> None:
                 "reason": (
                     f"Review kit has visual first pass rows={independent_review_kit.get('review_design', {}).get('visual_first_pass_rows')} "
                     f"and mechanism second pass rows={independent_review_kit.get('review_design', {}).get('mechanism_second_pass_rows')}; "
+                    f"return contract forbids non-review column edits={independent_review_kit.get('return_contract', {}).get('must_not_edit_non_review_columns')}; "
                     "it is offline-only and cannot release Gate."
                     if independent_review_kit
                     else "Independent review kit is missing."
@@ -480,7 +481,7 @@ def main() -> None:
             "Next-axis audit after v5 is materialized and rules out repeating tight harmful-neighbor sampling or backend-union relabeling.",
             "Label-noise mechanism confirmation packet is materialized for offline independent confirmation only.",
             "Independent-confirmation audit is materialized and currently blocks mechanism confirmation because no independent rows are filled.",
-            "Two-pass independent review kit is materialized to reduce prior-hint bias before mechanism confirmation.",
+            "Two-pass independent review kit is materialized with a reviewer return contract that forbids non-review column edits.",
             "Independent-review merge gate is materialized and currently rejects the empty review kit, invalid enum values, and immutable context drift.",
             "Reviewed-packet confirmation precheck is materialized and currently reports the reviewed packet is missing.",
             "Label-noise review pipeline self-test is materialized and proves empty/invalid/tampered-context reviews cannot be merged.",

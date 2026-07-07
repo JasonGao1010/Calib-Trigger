@@ -175,10 +175,32 @@ def main() -> None:
             "independent_mechanism_label": VALID_MECHANISM,
             "independent_reviewer_confidence": VALID_CONFIDENCE,
         },
+        "return_contract": {
+            "reviewer_may_edit_columns": [
+                "independent_projection_plausible",
+                "independent_object_support_strength",
+                "independent_mechanism_label",
+                "independent_reviewer_confidence",
+                "independent_notes",
+            ],
+            "must_not_edit_non_review_columns": True,
+            "merge_gate_rejects": [
+                "missing required review fields",
+                "invalid enum values",
+                "duplicate sample_token rows",
+                "missing or extra sample_token rows",
+                "non-review context/evidence column drift",
+            ],
+            "validation_commands": [
+                "python scripts/audit_label_noise_review_kit_blinding.py",
+                "python scripts/merge_label_noise_independent_review_kit.py",
+                "python scripts/audit_label_noise_mechanism_confirmation.py --packet out/labelgen/label_noise_mechanism_confirmation_packet_reviewed.csv --out-json out/labelgen/label_noise_mechanism_confirmation_reviewed_audit.json --out-md out/labelgen/label_noise_mechanism_confirmation_reviewed_audit.md",
+            ],
+        },
         "decision": {
             "can_start_gate": False,
             "can_claim_mechanism_confirmed": False,
-            "next_step": "Complete visual first pass where panels exist, complete mechanism second pass for all 131 rows, run merge_label_noise_independent_review_kit.py, then run audit_label_noise_mechanism_confirmation.py with --packet out/labelgen/label_noise_mechanism_confirmation_packet_reviewed.csv.",
+            "next_step": "Complete only the independent review columns, leave all context/evidence columns unchanged, run merge_label_noise_independent_review_kit.py, then run audit_label_noise_mechanism_confirmation.py with --packet out/labelgen/label_noise_mechanism_confirmation_packet_reviewed.csv.",
         },
     }
     MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -200,6 +222,8 @@ def main() -> None:
         "- `independent_reviewer_confidence`: low / medium / high",
         "- `independent_notes`: short reason",
         "",
+        "Do not edit any other columns. The merge gate will reject changed tokens, changed case IDs, changed panel/context/evidence values, duplicate rows, missing rows, or extra rows.",
+        "",
         "## Pass 2: Mechanism Adjudication",
         "",
         f"File: `{ADJUDICATION_PASS.relative_to(ROOT)}`",
@@ -212,7 +236,9 @@ def main() -> None:
     codebook_lines.extend(
         [
             "",
-            "Completion condition: every row in the original packet must have independent projection/object-support/mechanism/confidence fields filled with valid values. Then run `python scripts/merge_label_noise_independent_review_kit.py`; only after it writes the reviewed packet should you run `python scripts/audit_label_noise_mechanism_confirmation.py --packet out/labelgen/label_noise_mechanism_confirmation_packet_reviewed.csv --out-json out/labelgen/label_noise_mechanism_confirmation_reviewed_audit.json --out-md out/labelgen/label_noise_mechanism_confirmation_reviewed_audit.md`.",
+            "Return contract: edit only `independent_projection_plausible`, `independent_object_support_strength`, `independent_mechanism_label`, `independent_reviewer_confidence`, and `independent_notes`. Do not edit `sample_token`, `case_id`, labels, backend/effect columns, panel paths, context columns, or row order.",
+            "",
+            "Completion condition: every row in the original packet must have independent projection/object-support/mechanism/confidence fields filled with valid values. Then run `python scripts/audit_label_noise_review_kit_blinding.py` and `python scripts/merge_label_noise_independent_review_kit.py`; only after merge writes the reviewed packet should you run `python scripts/audit_label_noise_mechanism_confirmation.py --packet out/labelgen/label_noise_mechanism_confirmation_packet_reviewed.csv --out-json out/labelgen/label_noise_mechanism_confirmation_reviewed_audit.json --out-md out/labelgen/label_noise_mechanism_confirmation_reviewed_audit.md`.",
             "",
         ]
     )
