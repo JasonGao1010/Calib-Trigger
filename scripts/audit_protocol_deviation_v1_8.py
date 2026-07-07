@@ -35,6 +35,7 @@ def main() -> None:
     discordant_review = read_json("out/labelgen/discordant_decisive_label_review.json")
     harmful_semantics = read_json("out/labelgen/harmful_scarcity_backend_semantics_audit.json")
     enrichment_feasibility = read_json("out/labelgen/strict_label_enrichment_feasibility_audit.json")
+    enrichment_candidates = read_json("out/labelgen/strict_enrichment_rescue_candidates_v3_report.json")
     discordant_visual = read_json("out/labelgen/discordant_decisive_visual_review/report.json")
     manual_visual = read_json("out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json")
     visual_template = read_json("out/labelgen/discordant_decisive_visual_review/manual_annotation_template_report.json")
@@ -69,6 +70,7 @@ def main() -> None:
             "discordant_decisive_review": bool(discordant_review),
             "harmful_scarcity_backend_semantics": bool(harmful_semantics),
             "strict_label_enrichment_feasibility": bool(enrichment_feasibility),
+            "strict_enrichment_rescue_candidates_v3": bool(enrichment_candidates),
             "discordant_decisive_visual_review": bool(discordant_visual),
             "manual_visual_review_findings": bool(manual_visual),
             "manual_visual_annotation_template": bool(visual_template),
@@ -151,6 +153,14 @@ def main() -> None:
                     f"robust Wilson-lower-bound candidates: {enrichment_feasibility.get('main_3000', {}).get('robust_candidate_count')}; no sampling solution claim."
                     if enrichment_feasibility
                     else "Strict label enrichment feasibility audit is missing."
+                ),
+            },
+            "strict_enrichment_rescue_candidates_v3": {
+                "status": enrichment_candidates.get("status", "missing"),
+                "reason": (
+                    f"Changed diagnostic candidate set has {enrichment_candidates.get('n_candidates')} rows with arm counts {enrichment_candidates.get('arm_counts')}; no Det/LabelGen result yet."
+                    if enrichment_candidates
+                    else "Strict enrichment rescue v3 candidate set is missing."
                 ),
             },
             "discordant_decisive_visual_review": {
@@ -254,6 +264,7 @@ def main() -> None:
             "Discordant decisive label review is materialized and confirms the main issue is boundary/statistical fragility, not stable opposite-sign conflict.",
             "Harmful scarcity backend-semantics audit is materialized and shows backend-union harmful would be noisy rather than Gate-ready.",
             "Strict label enrichment feasibility audit is materialized; observed slices are weak candidates but not a robust sampling solution.",
+            "Strict enrichment rescue v3 candidate set is materialized as a changed diagnostic sampling plan only.",
             "Discordant decisive visual review packet is materialized for offline manual inspection only.",
             "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
             "Manual visual annotation template is materialized as offline review infrastructure.",

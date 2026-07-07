@@ -29,16 +29,17 @@
 12. Discordant decisive label review 已物化：219 个 discordant decisive 样本中，141 个是 2-of-3 边界脆弱、42 个是统计阈值脆弱，真正 opposite decisive 只有 2 个；这更像严格标签规则和后端边界样本脆弱，不是简单缺样本。
 13. Harmful scarcity backend-semantics audit 已物化：BEVCalib/I2P harmful 并集为 93，但同号稳定 harmful 只有 6，说明不能用 backend union 重标放行。
 14. Strict label enrichment feasibility audit 已物化：主 3000 里有 6 个 slice 点估计同时过 `+/- >=3%`，但稳健下界候选为 0，不能写成采样方案成功。
-15. Discordant decisive visual review packet 已物化：40 个代表样本已生成 CAM_FRONT + current-T0 LiDAR 投影面板，供人工复核边界样本；它不训练 trigger、不选阈值、不改主标签。
-16. Manual visual review findings 已补：高细节抽看的代表面板没有明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only。
-17. Manual annotation template 已补：40 个 visual review 样本都有结构化标注行，可逐例填写 projection plausibility、视觉场景条件、object support 和 reviewer confidence。
-18. Initial visual annotation review 已补：40 行均已填写；粗看投影均合理，弱 object support 为 25/40，场景主要是空路面、停车/施工、弯道/路口，仍只支持 diagnostic-only 边界/场景脆弱解释。
-19. Visual/label-instability correlation audit 已补：40 行粗看 projection plausible 全为 yes，弱 object support 为 25/40，进一步支持弱目标/场景边界脆弱诊断。
-20. Alternate detector/backend preflight 已补：MV2D repo/checkpoint/config 存在，是唯一额外 camera-LiDAR detector 候选；TransFusion-LiDAR 只能做 control；CalibGuard 旧 MV2D smoke 未 ready，不能作为 CalibNeed v1.8 evidence。
-21. MV2D current-T0 tiny prepare 已补：8 个代表样本生成 MV2D info/config/COCO stub；输入 pkl 递归检查无 GT/label/delta/post 字段，COCO annotations 为空；还未跑 MV2D 推理。
-22. MV2D current-T0 tiny runtime probe 已尝试：`calibguard-mv2d` 依赖预检通过，但旧 torch-cu113 栈对 RTX 5080 有兼容警告；240 秒内没有生成 prediction，仍是 runtime diagnostic blocker。
-23. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
-24. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
+15. Strict enrichment rescue v3 candidate set 已物化：800 个未标注候选，按 weak-slice neighbor、parking、intersection、medium/severe 四个 diagnostic arm 配平；尚未跑 Det/LabelGen。
+16. Discordant decisive visual review packet 已物化：40 个代表样本已生成 CAM_FRONT + current-T0 LiDAR 投影面板，供人工复核边界样本；它不训练 trigger、不选阈值、不改主标签。
+17. Manual visual review findings 已补：高细节抽看的代表面板没有明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；该结论仍是 diagnostic-only。
+18. Manual annotation template 已补：40 个 visual review 样本都有结构化标注行，可逐例填写 projection plausibility、视觉场景条件、object support 和 reviewer confidence。
+19. Initial visual annotation review 已补：40 行均已填写；粗看投影均合理，弱 object support 为 25/40，场景主要是空路面、停车/施工、弯道/路口，仍只支持 diagnostic-only 边界/场景脆弱解释。
+20. Visual/label-instability correlation audit 已补：40 行粗看 projection plausible 全为 yes，弱 object support 为 25/40，进一步支持弱目标/场景边界脆弱诊断。
+21. Alternate detector/backend preflight 已补：MV2D repo/checkpoint/config 存在，是唯一额外 camera-LiDAR detector 候选；TransFusion-LiDAR 只能做 control；CalibGuard 旧 MV2D smoke 未 ready，不能作为 CalibNeed v1.8 evidence。
+22. MV2D current-T0 tiny prepare 已补：8 个代表样本生成 MV2D info/config/COCO stub；输入 pkl 递归检查无 GT/label/delta/post 字段，COCO annotations 为空；还未跑 MV2D 推理。
+23. MV2D current-T0 tiny runtime probe 已尝试：`calibguard-mv2d` 依赖预检通过，但旧 torch-cu113 栈对 RTX 5080 有兼容警告；240 秒内没有生成 prediction，仍是 runtime diagnostic blocker。
+24. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
+25. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
 
@@ -97,6 +98,8 @@
 已新增 `harmful_scarcity_backend_semantics_audit.json` / `.md` / `.csv`。BEVCalib harmful 为 45，I2P harmful 为 54，两个后端 harmful 并集为 93，数值上超过 3% 线；但同号稳定 harmful 只有 6。结论是不能用 backend union 重标解决 blocker，否则会把后端特异性噪声写进主标签。
 
 已新增 `strict_label_enrichment_feasibility_audit.json` / `.md` / `.csv`。它检查主 3000 的 level、context、det/geometry feature 分箱和若干 pairwise slice：6 个 slice 点估计同时达到 `+/- >= 3%`，但 Wilson 下界同时过线的 robust slice 为 0；harmful rescue v2 整体 harmful 仍只有 1.8%。该结果只能指导下一轮 diagnostic sampling，不能作为采样方案成功或 Gate 依据。
+
+已新增 `strict_enrichment_rescue_candidates_v3.csv` / `_report.json`。候选集包含 800 个未标注样本，和主 3000 + rescue v2 1500 无重叠；四个 arm 分别为 weak-slice neighbor、parking context、intersection context、medium/severe context，各自达到配额。它只是下一轮 diagnostic Det/LabelGen 的候选设计，不是 label evidence。
 
 已新增 `discordant_decisive_visual_review/`。该目录包含 40 个 representative discordant decisive 样本的 CAM_FRONT + current-T0 LiDAR 投影面板和 contact sheet；状态是 diagnostic-only visual packet，只能用于人工复核，不进入在线 trigger 证据。
 

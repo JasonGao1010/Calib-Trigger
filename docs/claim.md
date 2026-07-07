@@ -43,3 +43,5 @@
 - 必须加边界：不能把 BEVCalib/I2P 后端并集当成合法重标规则，也不能据此启动 Gate。
 - 可以写：富集可行性审计找到少数点估计过线 slice，但没有稳健过线 slice。
 - 必须加边界：不能把这些 slice 写成已解决采样方案，只能作为下一轮 diagnostic sampling 的线索。
+- 可以写：strict enrichment rescue v3 已生成 800 个未标注诊断候选，准备进入下一轮 Det/LabelGen 验证。
+- 必须加边界：候选集本身没有 label evidence，不能写成 distribution blocker 已缓解。

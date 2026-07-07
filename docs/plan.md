@@ -46,17 +46,18 @@ v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 8. Discordant decisive review 已补：不稳定样本主要来自 2-of-3 边界脆弱和统计阈值脆弱，opposite direction 只有 2 例。
 9. Harmful scarcity backend-semantics audit 已补：harmful 后端并集为 93，但同号稳定 harmful 只有 6；不能通过后端并集重标绕过 3% 线。
 10. Strict label enrichment feasibility audit 已补：有 6 个点估计弱候选 slice，但 robust 候选为 0；只能指导下一轮诊断采样。
-11. Discordant decisive visual review packet 已补：40 个代表样本已生成视觉面板，但还需要人工逐例复核，不能直接转成结论或特征。
-12. Manual visual review findings 已补：初查未见明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；仍需结构化标注或替代 detector/backend 验证。
-13. Manual annotation template 已补：40 个视觉样本已转成统一人工标注表，下一步可填写 projection plausibility、视觉场景条件和 reviewer confidence。
-14. Initial visual annotation review 已补：40 行均已初始标注，弱 object support 为主，仍需独立确认或替代 detector/backend 诊断。
-15. Visual/label-instability correlation 已补：40 行粗看 projection plausible 全为 yes，weak object support 为 25/40；它只支持边界/场景脆弱诊断。
-16. Alternate detector/backend preflight 已补：MV2D 是候选 detector 诊断，但还缺 CalibNeed current-T0 package、runtime、parser 和 leakage audit；旧 CalibGuard MV2D 不能复用为本课题证据。
-17. MV2D current-T0 tiny prepare 已补：8-row package 和 input contract audit 已落盘，forbidden-key audit 通过；这仍是 prepare-only，不是 detector result。
-18. MV2D current-T0 tiny runtime probe 已尝试：依赖预检通过，但 240 秒内没有 prediction；当前只能记录为 runtime diagnostic blocker，不能作为 detector result。
-19. Backend-specific Obs diagnostic 已补：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`；这只能作为诊断信号，不能转成 Gate。
-20. Obs 有 3000-sample weak signal，但 label distribution 未过，所以不能支持 Gate 训练、threshold selection 或 Eval 主表。
+11. Strict enrichment rescue v3 candidate set 已补：800 个未标注候选，4 个 diagnostic arm 配平；下一步只能先跑 diagnostic Det。
+12. Discordant decisive visual review packet 已补：40 个代表样本已生成视觉面板，但还需要人工逐例复核，不能直接转成结论或特征。
+13. Manual visual review findings 已补：初查未见明显全局投影错误，更像弱目标支持、遮挡、树影、弯道和统计边界样本导致的摇摆；仍需结构化标注或替代 detector/backend 验证。
+14. Manual annotation template 已补：40 个视觉样本已转成统一人工标注表，下一步可填写 projection plausibility、视觉场景条件和 reviewer confidence。
+15. Initial visual annotation review 已补：40 行均已初始标注，弱 object support 为主，仍需独立确认或替代 detector/backend 诊断。
+16. Visual/label-instability correlation 已补：40 行粗看 projection plausible 全为 yes，weak object support 为 25/40；它只支持边界/场景脆弱诊断。
+17. Alternate detector/backend preflight 已补：MV2D 是候选 detector 诊断，但还缺 CalibNeed current-T0 package、runtime、parser 和 leakage audit；旧 CalibGuard MV2D 不能复用为本课题证据。
+18. MV2D current-T0 tiny prepare 已补：8-row package 和 input contract audit 已落盘，forbidden-key audit 通过；这仍是 prepare-only，不是 detector result。
+19. MV2D current-T0 tiny runtime probe 已尝试：依赖预检通过，但 240 秒内没有 prediction；当前只能记录为 runtime diagnostic blocker，不能作为 detector result。
+20. Backend-specific Obs diagnostic 已补：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`；这只能作为诊断信号，不能转成 Gate。
+21. Obs 有 3000-sample weak signal，但 label distribution 未过，所以不能支持 Gate 训练、threshold selection 或 Eval 主表。
 
 ## 本轮顺序审计结论
 
-`out/audit/protocol_execution_v1_8.json` 和 `.md` 已按协议顺序记录每个阶段的状态。当前能合法完成的是 Gov、Perturb、Det current-T0 cache、LiDAR-only control、reference baseline、paired sensitivity cache、3000 BEVCalib/I2P LabelGen、strict per-box labels、projection anomaly sanity audit、cross-backend consistency audit、Evid-B GT-free feature materialization、discordant decisive 诊断复核包、harmful scarcity backend-semantics audit、strict label enrichment feasibility audit、manual visual preliminary findings、visual/label-instability correlation、MV2D prepare/runtime blocker 诊断和 Obs weak signal。第一个硬阻断仍是 Evid-A strict label distribution。该条件未过前，后续 Base / Gate / Eval / Abl / Paper 只能列为 blocked，不能写成完成。
+`out/audit/protocol_execution_v1_8.json` 和 `.md` 已按协议顺序记录每个阶段的状态。当前能合法完成的是 Gov、Perturb、Det current-T0 cache、LiDAR-only control、reference baseline、paired sensitivity cache、3000 BEVCalib/I2P LabelGen、strict per-box labels、projection anomaly sanity audit、cross-backend consistency audit、Evid-B GT-free feature materialization、discordant decisive 诊断复核包、harmful scarcity backend-semantics audit、strict label enrichment feasibility audit、strict enrichment rescue v3 candidate design、manual visual preliminary findings、visual/label-instability correlation、MV2D prepare/runtime blocker 诊断和 Obs weak signal。第一个硬阻断仍是 Evid-A strict label distribution。该条件未过前，后续 Base / Gate / Eval / Abl / Paper 只能列为 blocked，不能写成完成。

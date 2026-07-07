@@ -42,6 +42,7 @@
 | LabelGen | `out/labelgen/discordant_decisive_label_review_classified.csv`, `out/labelgen/discordant_decisive_label_review_packet.csv` | review packet | classified discordant decisive rows and representative samples |
 | LabelGen | `out/labelgen/harmful_scarcity_backend_semantics_audit.json`, `out/labelgen/harmful_scarcity_backend_semantics_rows.csv` | diagnostic audit | harmful union reaches 93 but stable same-sign harmful is only 6; no relabel/Gate release |
 | LabelGen | `out/labelgen/strict_label_enrichment_feasibility_audit.json`, `out/labelgen/strict_label_enrichment_feasibility_slices.csv` | diagnostic audit | 6 weak point-estimate enrichment slices, 0 robust candidates; no sampling-solution claim |
+| LabelGen | `out/labelgen/strict_enrichment_rescue_candidates_v3.csv`, `out/labelgen/strict_enrichment_rescue_candidates_v3_report.json` | candidate design only | 800 unlabelled diagnostic candidates from weak enrichment slices; no detector/LabelGen result yet |
 | LabelGen | `out/labelgen/discordant_decisive_visual_review/report.json`, `out/labelgen/discordant_decisive_visual_review/contact_sheet.png` | diagnostic visual packet | 40 representative discordant decisive samples with CAM_FRONT + current-T0 LiDAR projection for offline manual review |
 | LabelGen | `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json`, `out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.md` | diagnostic visual findings | preliminary manual review: no obvious global projection failure; likely weak-object/occlusion/scene-boundary fragility |
 | LabelGen | `out/labelgen/discordant_decisive_visual_review/manual_annotation_template.csv`, `out/labelgen/discordant_decisive_visual_review/manual_annotation_template_report.json` | diagnostic annotation template | structured 40-row sheet for offline human panel review |
@@ -72,6 +73,7 @@
 ## Next Required Artifacts
 
 1. Resolve strict LabelGen distribution after 3000 labels: BEVCalib needs `+3` more beneficial and `+45` more harmful labels to reach 3% on n=3000.
-2. Continue only with diagnostic rescue for backend instability, detector choice, or label-noise analysis; harmful rescue v2 still fails harmful >= 3%.
-3. Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes; the current attempt timed out without prediction and remains diagnostic-only.
-4. Keep Gate / threshold selection / Eval blocked until Evid-A label distribution and Obs evidence are strong enough.
+2. If continuing rescue, next executable step is diagnostic-only Det on `strict_enrichment_rescue_candidates_v3.csv`; do not read the candidate set itself as evidence.
+3. Continue only with diagnostic rescue for backend instability, detector choice, or label-noise analysis; harmful rescue v2 still fails harmful >= 3%.
+4. Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes; the current attempt timed out without prediction and remains diagnostic-only.
+5. Keep Gate / threshold selection / Eval blocked until Evid-A label distribution and Obs evidence are strong enough.
