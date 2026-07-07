@@ -54,6 +54,8 @@ def main() -> None:
     mv2d_tiny = read_json("out/det/mv2d_current_t0_tiny/report.json")
     mv2d_tiny_runtime = read_json("out/det/mv2d_current_t0_tiny/runtime_probe_report.json")
     backend_obs = read_json("out/obs/backend_specific_obs_diagnostic.json")
+    next_axis = read_json("out/labelgen/next_axis_after_v5_audit.json")
+    confirmation_packet = read_json("out/labelgen/label_noise_mechanism_confirmation_packet_audit.json")
 
     label_counts = labels.get("label_counts", {})
     n = int(labels.get("n", 0))
@@ -98,6 +100,8 @@ def main() -> None:
             "mv2d_current_t0_tiny_prepare": bool(mv2d_tiny),
             "mv2d_current_t0_tiny_runtime_probe": bool(mv2d_tiny_runtime),
             "backend_specific_obs_diagnostic": bool(backend_obs),
+            "next_axis_after_v5": bool(next_axis),
+            "label_noise_mechanism_confirmation_packet": bool(confirmation_packet),
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
         "passed": {
@@ -333,6 +337,30 @@ def main() -> None:
                     else "Backend-specific Obs diagnostic is missing."
                 ),
             },
+            "next_axis_after_v5": {
+                "status": next_axis.get("status", "missing"),
+                "reason": (
+                    f"Next axis selected: {next_axis.get('decision', {}).get('recommended_next_axis')}; "
+                    f"repeated_sampling_ruled_out={next_axis.get('route_closure', {}).get('repeated_sampling_ruled_out')}, "
+                    f"backend_union_relabel_blocked={next_axis.get('route_closure', {}).get('backend_union_relabel_blocked')}, "
+                    f"mv2d_runtime_blocked={next_axis.get('route_closure', {}).get('mv2d_runtime_blocked')}; "
+                    "Gate remains blocked."
+                    if next_axis
+                    else "Next-axis audit after v5 is missing."
+                ),
+            },
+            "label_noise_mechanism_confirmation_packet": {
+                "status": confirmation_packet.get("status", "missing"),
+                "reason": (
+                    f"Offline confirmation packet has {confirmation_packet.get('selection', {}).get('n_rows')} rows, "
+                    f"including {confirmation_packet.get('selection', {}).get('harmful_union_rows_in_packet')} harmful-union rows, "
+                    f"{confirmation_packet.get('selection', {}).get('stable_harmful_rows_in_packet')} stable harmful rows, and "
+                    f"{confirmation_packet.get('selection', {}).get('visual_rows_in_packet')} visual-reviewed rows; "
+                    "it does not change labels or release Gate."
+                    if confirmation_packet
+                    else "Label-noise mechanism confirmation packet is missing."
+                ),
+            },
             "risk_observability": {
                 "status": "weak_not_passed",
                 "reason": (
@@ -375,9 +403,12 @@ def main() -> None:
             "MV2D current-T0 tiny prepare-only package is materialized with forbidden-key audit pass and no inference.",
             "MV2D current-T0 tiny runtime probe is attempted and recorded as blocked because no parseable prediction was produced.",
             "Backend-specific Obs diagnostic is materialized with dev summaries separated from test-audit-only metrics.",
+            "Next-axis audit after v5 is materialized and rules out repeating tight harmful-neighbor sampling or backend-union relabeling.",
+            "Label-noise mechanism confirmation packet is materialized for offline independent confirmation only.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [
+            "Use the label-noise mechanism confirmation packet for independent review; do not turn it into online features or labels.",
             "Do not keep repeating the same tight harmful-neighbor sampling: v5 found only 79 remaining candidates and harmful stayed below 3%.",
             "Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes.",
             "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass.",
