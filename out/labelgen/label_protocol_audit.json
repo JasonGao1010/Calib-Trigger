@@ -120,8 +120,44 @@
     "flip_rate_vs_main": 0.08133333333333333
   },
   "projection_anomaly_check": {
-    "status": "missing_required_artifact",
-    "reason": "raw projection anomaly table is not materialized in this workspace."
+    "schema_version": "calibneed.projection_anomaly_audit.v1",
+    "protocol_version": "v1.8",
+    "status": "complete_direction_not_supported",
+    "n": 3000,
+    "top_fraction": 0.05,
+    "top_n": 150,
+    "global_beneficial_rate": 0.029,
+    "top5_anomaly_beneficial_rate": 0.02666666666666667,
+    "direction_supported": false,
+    "non_blocking_if_not_supported": true,
+    "anomaly_score": "z(oob_ratio) + z(1 - in_image_ratio) + z(border_density)",
+    "by_label_mean": {
+      "+": {
+        "anomaly_score": -0.186746,
+        "oob_ratio": 0.74815,
+        "in_image_ratio": 0.089414,
+        "border_density": 0.153752
+      },
+      "-": {
+        "anomaly_score": -0.328818,
+        "oob_ratio": 0.74353,
+        "in_image_ratio": 0.088254,
+        "border_density": 0.153229
+      },
+      "0": {
+        "anomaly_score": 0.11556,
+        "oob_ratio": 0.748245,
+        "in_image_ratio": 0.086381,
+        "border_density": 0.154948
+      },
+      "U": {
+        "anomaly_score": -0.415151,
+        "oob_ratio": 0.745539,
+        "in_image_ratio": 0.090477,
+        "border_density": 0.153156
+      }
+    },
+    "output_table": "out/labelgen/projection_anomaly_scores.csv"
   },
   "cross_backend_consistency": {
     "status": "missing_required_backend",
@@ -160,7 +196,6 @@
   },
   "manual_review_candidates": "out/labelgen/manual_review_candidates.csv",
   "blocking_items": [
-    "projection anomaly check missing",
     "cross-backend consistency missing"
   ]
 }
