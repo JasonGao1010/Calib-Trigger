@@ -7,6 +7,7 @@
     "det_smoke_current_t0": true,
     "backend_t0_labelgen": true,
     "strict_perbox_labels": true,
+    "evid_b_materialized": true,
     "obs_3000_weak_signal": true
   },
   "passed": {
@@ -32,6 +33,10 @@
       "status": "not_ready",
       "reason": "Obs is weak/not passed and Gate remains blocked by strict label distribution."
     },
+    "evid_b_gate_readiness": {
+      "status": "materialized_artifact_gate_passed_label_distribution_blocked",
+      "reason": "Evid-B artifacts are materialized and leakage-audited, but they cannot release Gate while strict label distribution is blocked."
+    },
     "risk_observability": {
       "status": "weak_not_passed",
       "reason": "Geo+Det risk linear AUC/AP are 0.5139/0.1058."
@@ -49,11 +54,11 @@
     "Per-box labels use class + 3D IoU >= 0.3 + Hungarian matching, bidirectional Wilcoxon, and exact McNemar.",
     "Projection anomaly sanity audit is now materialized from current-T0 projection geometry.",
     "I2PNet same-protocol labels are materialized and cross-backend Cohen kappa is machine-audited.",
+    "Evid-B GT-free feature matrix, registry, split, cost, cross, context, and temporal leak audits are materialized.",
     "Obs uses current-T0 calibration, projection geometry, and detector output features only."
   ],
   "next_required_steps": [
     "Run Evid rescue diagnostics for backend instability, label noise, and alternate detector/backend strategy.",
-    "Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit.",
     "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass."
   ]
 }

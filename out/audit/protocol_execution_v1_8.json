@@ -81,12 +81,20 @@
     },
     {
       "stage": "1 Evid-B online evidence",
-      "verdict": "partial_smoke",
+      "verdict": "materialized_label_blocked",
       "evidence": [
-        "out/obs/smoke_report.json"
+        "out/evid/x.csv",
+        "out/evid/reg.csv",
+        "out/evid/split.csv",
+        "out/evid/c.csv",
+        "out/evid/leak.csv",
+        "out/evid/leak_temporal.csv",
+        "out/evid/rep.json",
+        "out/evid/audit.md"
       ],
       "blockers": [
-        "full feature universe, feature registry, split table, cost table, and temporal leak audit are not materialized in this workspace"
+        "beneficial rate 2.90% is below 3%",
+        "harmful rate 1.50% is below 3%"
       ]
     },
     {
