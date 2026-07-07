@@ -16,6 +16,9 @@
     "strict_enrichment_rescue_v3_result": true,
     "strict_enrichment_rescue_v3_arm_autopsy": true,
     "strict_enrichment_rescue_v3_t0_cache_audit": true,
+    "harmful_specific_rescue_v4_candidates": true,
+    "harmful_specific_rescue_v4_result": true,
+    "harmful_specific_rescue_v4_t0_cache_audit": true,
     "discordant_decisive_visual_review": true,
     "manual_visual_review_findings": true,
     "manual_visual_annotation_template": true,
@@ -82,6 +85,14 @@
       "status": "no_v3_arm_solves_harmful_scarcity",
       "reason": "Best harmful arm is {'group': 'weak_slice_neighbor', 'n': 260, 'counts': {'0': 239, 'U': 10, '+': 7, '-': 4}, 'plus_rate': 0.026923076923076925, 'minus_rate': 0.015384615384615385, 'passes_plus_3pct': False, 'passes_minus_3pct': False}; decision=No v3 arm reaches the 3% harmful line; context arms mainly enriched beneficial labels.."
     },
+    "harmful_specific_rescue_v4": {
+      "status": "harmful_improved_but_still_below_gate",
+      "reason": "v4 labels are {'0': 701, 'U': 59, '+': 22, '-': 18} (+=2.75%, -=2.25%); best arm={'group': 'any_harmful_neighbor_tight', 'n': 247, 'counts': {'0': 212, 'U': 24, '-': 8, '+': 3}, 'rates': {'0': 0.8582995951417004, 'U': 0.09716599190283401, '-': 0.032388663967611336, '+': 0.012145748987854251}, 'beneficial_pass_3pct': False, 'harmful_pass_3pct': True}; main+v4 harmful=1.66%; Gate remains blocked."
+    },
+    "harmful_specific_rescue_v4_t0_cache_audit": {
+      "status": "passed",
+      "reason": "T0 info cache forbidden-key pass=True; removed keys={'gt_boxes': 800, 'gt_boxes_token': 800, 'gt_boxes_velocity': 800, 'gt_names': 800, 'num_lidar_pts': 800, 'num_radar_pts': 800}; residual=[]."
+    },
     "discordant_decisive_visual_review": {
       "status": "diagnostic_only_visual_packet",
       "reason": "Offline visual packet has 40 panels and 0 missing info rows; it still requires human review and is not trigger evidence."
@@ -143,6 +154,8 @@
     "Strict enrichment rescue v3 Det/LabelGen/per-box diagnostics are materialized; beneficial density improves but harmful remains sparse.",
     "Strict enrichment rescue v3 arm autopsy is materialized and shows the same context arms should not be repeated for harmful rescue.",
     "Strict enrichment rescue v3 T0 info cache strips GT/label fields and records a forbidden-key audit.",
+    "Harmful-specific rescue v4 Det/LabelGen/per-box diagnostics are materialized; harmful density improves over v3 but remains below the 3% line.",
+    "Harmful-specific rescue v4 T0 info cache strips GT/label fields and records a forbidden-key audit.",
     "Discordant decisive visual review packet is materialized for offline manual inspection only.",
     "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
     "Manual visual annotation template is materialized as offline review infrastructure.",
@@ -155,7 +168,7 @@
     "Obs uses current-T0 calibration, projection geometry, and detector output features only."
   ],
   "next_required_steps": [
-    "Redesign Evid rescue toward harmful-specific semantics/backend instability; strict enrichment rescue v3 improved beneficial density but did not solve harmful scarcity.",
+    "Use harmful-specific rescue v4 as a diagnostic signal only: any-harmful-neighbor tight is promising locally, but overall v4 and the main table still fail harmful >=3%.",
     "Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes.",
     "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass."
   ]

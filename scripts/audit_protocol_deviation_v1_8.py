@@ -39,6 +39,9 @@ def main() -> None:
     enrichment_v3_result = read_json("out/labelgen/strict_enrichment_rescue_v3_result_audit.json")
     enrichment_v3_arm_autopsy = read_json("out/labelgen/strict_enrichment_rescue_v3_arm_autopsy.json")
     enrichment_v3_info_audit = read_json("out/det/strict_enrichment_rescue_v3_T0_forbidden_key_audit.json")
+    harmful_v4_candidates = read_json("out/labelgen/harmful_specific_rescue_candidates_v4_report.json")
+    harmful_v4_result = read_json("out/labelgen/harmful_specific_rescue_v4_result_audit.json")
+    harmful_v4_info_audit = read_json("out/det/harmful_specific_rescue_v4_T0_forbidden_key_audit.json")
     discordant_visual = read_json("out/labelgen/discordant_decisive_visual_review/report.json")
     manual_visual = read_json("out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json")
     visual_template = read_json("out/labelgen/discordant_decisive_visual_review/manual_annotation_template_report.json")
@@ -77,6 +80,9 @@ def main() -> None:
             "strict_enrichment_rescue_v3_result": bool(enrichment_v3_result),
             "strict_enrichment_rescue_v3_arm_autopsy": bool(enrichment_v3_arm_autopsy),
             "strict_enrichment_rescue_v3_t0_cache_audit": bool(enrichment_v3_info_audit),
+            "harmful_specific_rescue_v4_candidates": bool(harmful_v4_candidates),
+            "harmful_specific_rescue_v4_result": bool(harmful_v4_result),
+            "harmful_specific_rescue_v4_t0_cache_audit": bool(harmful_v4_info_audit),
             "discordant_decisive_visual_review": bool(discordant_visual),
             "manual_visual_review_findings": bool(manual_visual),
             "manual_visual_annotation_template": bool(visual_template),
@@ -197,6 +203,30 @@ def main() -> None:
                     else "Strict enrichment rescue v3 arm autopsy is missing."
                 ),
             },
+            "harmful_specific_rescue_v4": {
+                "status": harmful_v4_result.get("status", harmful_v4_candidates.get("status", "missing")),
+                "reason": (
+                    f"v4 labels are {harmful_v4_result.get('v4_distribution', {}).get('counts')} "
+                    f"(+={harmful_v4_result.get('v4_distribution', {}).get('rates', {}).get('+', 0.0):.2%}, "
+                    f"-={harmful_v4_result.get('v4_distribution', {}).get('rates', {}).get('-', 0.0):.2%}); "
+                    f"best arm={harmful_v4_result.get('arm_summary', [{}])[0] if harmful_v4_result.get('arm_summary') else {}}; "
+                    f"main+v4 harmful={harmful_v4_result.get('combined_main_plus_v4_diagnostic', {}).get('rates', {}).get('-', 0.0):.2%}; Gate remains blocked."
+                    if harmful_v4_result
+                    else f"v4 candidate set has {harmful_v4_candidates.get('n_candidates')} rows with arm counts {harmful_v4_candidates.get('arm_counts')}; no Det/LabelGen result yet."
+                    if harmful_v4_candidates
+                    else "Harmful-specific rescue v4 is missing."
+                ),
+            },
+            "harmful_specific_rescue_v4_t0_cache_audit": {
+                "status": "passed" if harmful_v4_info_audit.get("forbidden_key_pass") else "missing_or_failed",
+                "reason": (
+                    f"T0 info cache forbidden-key pass={harmful_v4_info_audit.get('forbidden_key_pass')}; "
+                    f"removed keys={harmful_v4_info_audit.get('removed_forbidden_key_counts')}; "
+                    f"residual={harmful_v4_info_audit.get('residual_forbidden_keys')}."
+                    if harmful_v4_info_audit
+                    else "Harmful-specific rescue v4 T0 cache forbidden-key audit is missing."
+                ),
+            },
             "discordant_decisive_visual_review": {
                 "status": discordant_visual.get("status", "missing"),
                 "reason": (
@@ -301,6 +331,8 @@ def main() -> None:
             "Strict enrichment rescue v3 Det/LabelGen/per-box diagnostics are materialized; beneficial density improves but harmful remains sparse.",
             "Strict enrichment rescue v3 arm autopsy is materialized and shows the same context arms should not be repeated for harmful rescue.",
             "Strict enrichment rescue v3 T0 info cache strips GT/label fields and records a forbidden-key audit.",
+            "Harmful-specific rescue v4 Det/LabelGen/per-box diagnostics are materialized; harmful density improves over v3 but remains below the 3% line.",
+            "Harmful-specific rescue v4 T0 info cache strips GT/label fields and records a forbidden-key audit.",
             "Discordant decisive visual review packet is materialized for offline manual inspection only.",
             "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
             "Manual visual annotation template is materialized as offline review infrastructure.",
@@ -313,7 +345,7 @@ def main() -> None:
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [
-            "Redesign Evid rescue toward harmful-specific semantics/backend instability; strict enrichment rescue v3 improved beneficial density but did not solve harmful scarcity.",
+            "Use harmful-specific rescue v4 as a diagnostic signal only: any-harmful-neighbor tight is promising locally, but overall v4 and the main table still fail harmful >=3%.",
             "Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes.",
             "Keep Gate, threshold selection, Eval, and benefit-compute Pareto blocked until Evid and Obs pass.",
         ],
