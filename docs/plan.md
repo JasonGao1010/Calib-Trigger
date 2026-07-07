@@ -55,7 +55,7 @@ v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 17. v5 后下一证据轴审计已补：重复 tight harmful-neighbor、backend union 重标和重复 MV2D tiny runtime 都不能释放 Gate；当前最合适的下一轴是 label-noise mechanism / independent confirmation。
 18. Label-noise mechanism confirmation packet 已补：131 行 offline review packet 覆盖 93 个 harmful-union、6 个 stable harmful、14 个 stable beneficial 和 40 个已有视觉复核样本；它只服务独立确认，不能进入在线特征或主标签表。
 19. Independent-confirmation audit 已补：当前 `0/131` 行完成独立复核，状态为 `awaiting_independent_confirmation`；因此不能写成 label-noise mechanism 已确认。
-20. Two-pass independent review kit 已补：40 行视觉盲审表隐藏后端标签，131 行机制判读表不带 prior mechanism hint；它只是复核入口，不能释放 Gate。
+20. Two-pass independent review kit 已补：40 行视觉盲审表隐藏后端标签，131 行机制判读表不带 prior mechanism hint；codebook/manifest 已写明只能填写独立复核字段，其他上下文/证据列不能改。它只是复核入口，不能释放 Gate。
 21. Review kit blinding/coverage audit 已补：视觉盲审表无后端标签、prior hint 或旧人工解释；机制判读表排除 prior mechanism hint 和旧人工解释，覆盖与 131 行 packet 对齐。这只证明复核入口合规，不是真实复核完成。
 22. Independent-review merge gate 已补：当前视觉盲审 `0/40`、机制判读 `0/131` 完成，merge 被拒收；空复核、非法枚举、token 覆盖错误或误改上下文列都不会生成 reviewed packet。
 23. Reviewed-packet confirmation 入口已补：confirmation audit 支持 `--packet` 指向 reviewed packet；当前 reviewed packet 缺失，提前审计只会返回 missing，不会确认机制。
