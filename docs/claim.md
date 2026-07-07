@@ -59,3 +59,5 @@
 - 必须加边界：不能写成 label-noise mechanism 已被独立确认；只有独立字段完整、合法并重跑审计后，才可写成 diagnostic-only 机制解释。
 - 可以写：two-pass independent review kit 已物化，视觉盲审表隐藏后端标签，机制判读表不带 prior mechanism hint。
 - 必须加边界：review kit 是复核入口，不是复核结果；不能据此写成机制解释、标签修复或 Gate-ready。
+- 可以写：independent-review merge gate 已物化，当前因视觉盲审 `0/40`、机制判读 `0/131` 完成而拒收。
+- 必须加边界：没有通过 merge gate 前，不能生成或使用 reviewed packet，也不能重跑确认审计得出机制结论。

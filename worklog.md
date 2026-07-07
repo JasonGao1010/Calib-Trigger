@@ -169,3 +169,5 @@ v3 结果审计为 `beneficial_enriched_harmful_blocked`：`out/labelgen/strict_
 已新增 `audit_label_noise_mechanism_confirmation.py`，输出 `out/labelgen/label_noise_mechanism_confirmation_audit.json` / `.md`。该审计检查 independent projection、object support、mechanism label 和 reviewer confidence 是否完整且使用固定枚举。当前结果为 `awaiting_independent_confirmation`，`0/131` 行完成独立复核，所以不能把 packet 写成机制已确认；它只是防止空 packet 被误用的验收门。
 
 已新增 `build_label_noise_independent_review_kit.py`，输出 `out/labelgen/independent_review_kit/`。该 kit 包含 40 行 `visual_first_pass_blinded.csv` 和 131 行 `mechanism_second_pass_adjudication.csv`：第一遍隐藏后端标签，第二遍不带 prior `mechanism_hint` 和旧人工解释。它只让独立复核更可执行，仍不改变主标签表、不释放 Gate。
+
+已新增 `merge_label_noise_independent_review_kit.py`，输出 `out/labelgen/independent_review_kit/merge_readiness_audit.json` / `.md`。该合并门要求视觉盲审 40 行、机制判读 131 行全部完成且枚举合法，才会生成 `label_noise_mechanism_confirmation_packet_reviewed.csv`。当前视觉 `0/40`、机制 `0/131` 完成，状态为 `merge_blocked_incomplete_or_invalid_review`，不会生成 reviewed packet。
