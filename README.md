@@ -35,6 +35,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - 已生成 label-noise mechanism confirmation packet：131 行 offline review packet 覆盖 93 个 harmful-union、6 个 stable harmful、14 个 stable beneficial 和 40 个已有视觉复核样本；它只用于独立确认，不改标签、不进在线特征
 - 已补 independent-confirmation audit：当前 131 行 packet 中 `0/131` 行完成独立复核，状态为 `awaiting_independent_confirmation`；不能写成机制已确认
 - 已生成 two-pass independent review kit：40 行视觉盲审 + 131 行机制判读，第一遍隐藏后端标签，第二遍不带 prior mechanism hint；仍是 offline-only
+- 已补 review kit blinding/coverage audit：视觉盲审表未暴露后端标签或先验解释，机制判读表排除了 prior mechanism hint 和旧人工解释；这只证明复核入口合规
 - 已补 independent-review merge gate：当前视觉盲审 `0/40`、机制判读 `0/131` 完成，merge 被拒收，不会生成 reviewed packet
 - 已补 reviewed-packet confirmation 入口：confirmation audit 支持 `--packet out/labelgen/label_noise_mechanism_confirmation_packet_reviewed.csv`；当前 reviewed packet 不存在，所以不能得出机制确认
 - 已补 review pipeline self-test：临时样本验证空复核和非法枚举会被拒收，完整复核也只能进入 diagnostic-only confirmation；这不代表真实复核已完成
@@ -92,6 +93,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - `out/labelgen/label_noise_mechanism_confirmation_packet.csv` 和 `_audit.json` 记录 131 行独立确认材料：offline review only，不改变主标签表。
 - `out/labelgen/label_noise_mechanism_confirmation_audit.json` 记录独立确认验收门：当前 `0/131` 行完成，所以只是 awaiting，不是机制结论。
 - `out/labelgen/independent_review_kit/review_kit_manifest.json` 记录两段式独立复核包：视觉盲审 40 行、机制判读 131 行，不能释放 Gate。
+- `out/labelgen/independent_review_kit/review_kit_blinding_audit.json` 记录复核包盲审/覆盖审计：视觉表无后端/先验泄漏，机制表排除 prior hint 和旧人工解释。
 - `out/labelgen/independent_review_kit/merge_readiness_audit.json` 记录复核合并门：当前 review kit 不完整，不能生成 reviewed packet。
 - `out/labelgen/independent_review_kit/reviewed_confirmation_precheck.json` 记录提前审计 reviewed packet 的结果：reviewed packet 缺失，不能确认机制。
 - `out/labelgen/independent_review_kit/review_pipeline_selftest.json` 记录复核管线自测：空复核和非法枚举会被拒收，完整临时复核仍只允许 diagnostic-only confirmation。
