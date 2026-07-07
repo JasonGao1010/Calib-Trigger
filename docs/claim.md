@@ -63,3 +63,5 @@
 - 必须加边界：没有通过 merge gate 前，不能生成或使用 reviewed packet，也不能重跑确认审计得出机制结论。
 - 可以写：confirmation audit 已支持用 `--packet` 审计 reviewed packet；当前 reviewed packet 不存在，提前审计会返回 missing。
 - 必须加边界：支持 reviewed packet 入口不等于 reviewed packet 已存在，也不等于 independent confirmation ready。
+- 可以写：review pipeline self-test 已物化，临时样本证明空复核和非法枚举会被 merge gate 拒收，完整临时复核也只进入 diagnostic-only confirmation。
+- 必须加边界：self-test 只验证复核管线，不是独立 reviewer 结果；不能据此写成真实复核完成、机制已确认、标签分布已修复或 Gate-ready。
