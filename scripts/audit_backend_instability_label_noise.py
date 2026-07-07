@@ -49,10 +49,16 @@ def signal_tests(row: pd.Series, suffix: str) -> dict[str, Any]:
 def corr_pair(df: pd.DataFrame, key: str) -> dict[str, float | None]:
     a = df[f"{key}_bev"].to_numpy(dtype=float)
     b = df[f"{key}_i2p"].to_numpy(dtype=float)
+    valid = np.isfinite(a) & np.isfinite(b)
+    a = a[valid]
+    b = b[valid]
     if len(a) < 2 or np.std(a) == 0 or np.std(b) == 0:
         return {"pearson": None, "sign_agreement": None}
+    pearson = float(np.corrcoef(a, b)[0, 1])
+    if not np.isfinite(pearson):
+        pearson = None
     return {
-        "pearson": float(np.corrcoef(a, b)[0, 1]),
+        "pearson": pearson,
         "sign_agreement": float(np.mean(np.sign(a) == np.sign(b))),
     }
 

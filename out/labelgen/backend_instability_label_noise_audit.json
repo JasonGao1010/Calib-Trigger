@@ -57,16 +57,16 @@
   },
   "effect_consistency": {
     "ate_effect": {
-      "pearson": NaN,
-      "sign_agreement": 0.5273333333333333
+      "pearson": 0.35725218268023606,
+      "sign_agreement": 0.5846267553584626
     },
     "iou_effect": {
-      "pearson": NaN,
-      "sign_agreement": 0.5353333333333333
+      "pearson": 0.29924084113431515,
+      "sign_agreement": 0.5934959349593496
     },
     "miss_delta": {
-      "pearson": NaN,
-      "sign_agreement": 0.708
+      "pearson": 0.46937105968338483,
+      "sign_agreement": 0.7849223946784922
     }
   },
   "reason_matrix": {
