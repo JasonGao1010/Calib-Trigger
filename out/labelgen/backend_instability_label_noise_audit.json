@@ -1,0 +1,112 @@
+{
+  "schema_version": "calibneed.backend_instability_label_noise.v1",
+  "protocol_version": "v1.8",
+  "status": "diagnostic_only",
+  "online_boundary": {
+    "offline_label_audit_only": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_change_main_label_table": true,
+    "does_not_create_online_features": true
+  },
+  "n_common": 3000,
+  "label_matrix_bev_rows_i2p_cols": {
+    "+": {
+      "+": 14,
+      "-": 1,
+      "0": 58,
+      "U": 14
+    },
+    "-": {
+      "+": 1,
+      "-": 6,
+      "0": 36,
+      "U": 2
+    },
+    "0": {
+      "+": 53,
+      "-": 42,
+      "0": 2033,
+      "U": 174
+    },
+    "U": {
+      "+": 7,
+      "-": 5,
+      "0": 155,
+      "U": 399
+    }
+  },
+  "agreement": {
+    "all_label_rate": 0.8173333333333334,
+    "decisive_union_n": 239,
+    "decisive_union_agreement_rate": 0.08368200836820083,
+    "opposite_decisive_n": 2
+  },
+  "decisive_retention": {
+    "bev_decisive_n": 132,
+    "i2p_decisive_n": 129,
+    "stable_decisive_n": 20,
+    "stable_decisive_counts": {
+      "+": 14,
+      "-": 6
+    },
+    "bev_decisive_retained_by_i2p_rate": 0.15151515151515152,
+    "i2p_decisive_retained_by_bev_rate": 0.15503875968992248,
+    "bev_decisive_i2p_not_n": 110,
+    "i2p_decisive_bev_not_n": 107
+  },
+  "effect_consistency": {
+    "ate_effect": {
+      "pearson": NaN,
+      "sign_agreement": 0.5273333333333333
+    },
+    "iou_effect": {
+      "pearson": NaN,
+      "sign_agreement": 0.5353333333333333
+    },
+    "miss_delta": {
+      "pearson": NaN,
+      "sign_agreement": 0.708
+    }
+  },
+  "reason_matrix": {
+    "bev_reason_counts": {
+      "equivalent_effect": 2302,
+      "too_few_paired_gt": 291,
+      "mixed_or_weak_signal": 275,
+      "beneficial_2of3": 87,
+      "harmful_2of3": 45
+    },
+    "i2p_reason_counts": {
+      "equivalent_effect": 2282,
+      "mixed_or_weak_signal": 295,
+      "too_few_paired_gt": 294,
+      "beneficial_2of3": 75,
+      "harmful_2of3": 54
+    },
+    "discordant_reason_pairs_top20": {
+      "beneficial_2of3 -> equivalent_effect": 58,
+      "equivalent_effect -> beneficial_2of3": 53,
+      "equivalent_effect -> harmful_2of3": 42,
+      "harmful_2of3 -> equivalent_effect": 36,
+      "beneficial_2of3 -> mixed_or_weak_signal": 14,
+      "mixed_or_weak_signal -> beneficial_2of3": 7,
+      "mixed_or_weak_signal -> harmful_2of3": 5,
+      "harmful_2of3 -> mixed_or_weak_signal": 2,
+      "beneficial_2of3 -> harmful_2of3": 1,
+      "harmful_2of3 -> beneficial_2of3": 1
+    }
+  },
+  "review_packet": "out/labelgen/backend_instability_discordant_review.csv",
+  "diagnosis": [
+    "All-label backend agreement is dominated by the large 0/U mass, so kappa passing does not mean +/- labels are stable.",
+    "Only a small minority of backend-decisive samples stay decisive with the same sign across BEVCalib and I2P.",
+    "The main blocker is label semantics/backend instability around boundary samples, not missing cross-backend artifacts.",
+    "A single backend-agnostic Gate would be premature; next work should be backend-specific diagnostics, label-noise review, or alternate detector/backend evidence."
+  ],
+  "allowed_next_steps": [
+    "Manually review discordant decisive samples and separate backend instability from statistical-test fragility.",
+    "Run backend-specific Obs diagnostics without training Gate or selecting thresholds.",
+    "Test an alternate detector/backend only as diagnostic evidence until strict distribution and observability pass."
+  ]
+}
