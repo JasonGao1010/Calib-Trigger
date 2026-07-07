@@ -44,6 +44,7 @@ def main() -> None:
     perbox = read_json("out/labelgen/perbox_report.json")
     label_audit = read_json("out/labelgen/label_audit.json")
     label_protocol_audit = read_json("out/labelgen/label_protocol_audit.json")
+    evid_b = read_json("out/evid/rep.json")
     obs = read_json("out/obs/smoke_report.json")
 
     label_dist = perbox.get("dist", {})
@@ -110,9 +111,26 @@ def main() -> None:
         ),
         status(
             "1 Evid-B online evidence",
-            "partial_smoke",
-            ["out/obs/smoke_report.json"],
-            ["full feature universe, feature registry, split table, cost table, and temporal leak audit are not materialized in this workspace"],
+            (
+                "materialized_label_blocked"
+                if evid_b.get("status") == "materialized_artifact_gate_passed_label_distribution_blocked"
+                else ("materialized" if evid_b.get("status") == "passed" else "partial_smoke")
+            ),
+            [
+                "out/evid/x.csv",
+                "out/evid/reg.csv",
+                "out/evid/split.csv",
+                "out/evid/c.csv",
+                "out/evid/leak.csv",
+                "out/evid/leak_temporal.csv",
+                "out/evid/rep.json",
+                "out/evid/audit.md",
+            ]
+            if evid_b
+            else ["out/obs/smoke_report.json"],
+            evid_b.get("blockers", [])
+            if evid_b
+            else ["full feature universe, feature registry, split table, cost table, and temporal leak audit are not materialized in this workspace"],
         ),
         status("3 Obs", obs.get("protocol_status", "missing"), ["out/obs/smoke_report.json"], obs.get("blockers", [])),
         status("4 Base", "blocked", [], ["Base requires Det sensitivity and stronger/full evidence to pass first"]),
