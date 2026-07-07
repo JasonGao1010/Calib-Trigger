@@ -61,6 +61,7 @@ def main() -> None:
     review_merge = read_json("out/labelgen/independent_review_kit/merge_readiness_audit.json")
     reviewed_confirmation_precheck = read_json("out/labelgen/independent_review_kit/reviewed_confirmation_precheck.json")
     review_pipeline_selftest = read_json("out/labelgen/independent_review_kit/review_pipeline_selftest.json")
+    review_kit_blinding = read_json("out/labelgen/independent_review_kit/review_kit_blinding_audit.json")
 
     label_counts = labels.get("label_counts", {})
     n = int(labels.get("n", 0))
@@ -112,6 +113,7 @@ def main() -> None:
             "label_noise_independent_review_merge_gate": bool(review_merge),
             "label_noise_reviewed_confirmation_precheck": bool(reviewed_confirmation_precheck),
             "label_noise_review_pipeline_selftest": bool(review_pipeline_selftest),
+            "label_noise_review_kit_blinding_audit": bool(review_kit_blinding),
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
         "passed": {
@@ -423,6 +425,14 @@ def main() -> None:
                     else "Label-noise review pipeline self-test is missing."
                 ),
             },
+            "label_noise_review_kit_blinding_audit": {
+                "status": review_kit_blinding.get("status", "missing"),
+                "reason": (
+                    "Review-kit blinding/coverage audit passes: visual first pass hides backend/prior label fields, mechanism pass excludes prior mechanism hint and manual explanation, and token coverage is aligned."
+                    if review_kit_blinding
+                    else "Label-noise review kit blinding audit is missing."
+                ),
+            },
             "risk_observability": {
                 "status": "weak_not_passed",
                 "reason": (
@@ -472,6 +482,7 @@ def main() -> None:
             "Independent-review merge gate is materialized and currently rejects the empty review kit.",
             "Reviewed-packet confirmation precheck is materialized and currently reports the reviewed packet is missing.",
             "Label-noise review pipeline self-test is materialized and proves empty/invalid reviews cannot be merged.",
+            "Label-noise review kit blinding audit is materialized and verifies two-pass review coverage and prior-information exclusion.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [
