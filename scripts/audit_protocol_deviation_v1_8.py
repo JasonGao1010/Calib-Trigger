@@ -34,6 +34,7 @@ def main() -> None:
     backend_instability = read_json("out/labelgen/backend_instability_label_noise_audit.json")
     discordant_review = read_json("out/labelgen/discordant_decisive_label_review.json")
     harmful_semantics = read_json("out/labelgen/harmful_scarcity_backend_semantics_audit.json")
+    enrichment_feasibility = read_json("out/labelgen/strict_label_enrichment_feasibility_audit.json")
     discordant_visual = read_json("out/labelgen/discordant_decisive_visual_review/report.json")
     manual_visual = read_json("out/labelgen/discordant_decisive_visual_review/manual_visual_review_findings.json")
     visual_template = read_json("out/labelgen/discordant_decisive_visual_review/manual_annotation_template_report.json")
@@ -67,6 +68,7 @@ def main() -> None:
             "backend_instability_audit": bool(backend_instability),
             "discordant_decisive_review": bool(discordant_review),
             "harmful_scarcity_backend_semantics": bool(harmful_semantics),
+            "strict_label_enrichment_feasibility": bool(enrichment_feasibility),
             "discordant_decisive_visual_review": bool(discordant_visual),
             "manual_visual_review_findings": bool(manual_visual),
             "manual_visual_annotation_template": bool(visual_template),
@@ -140,6 +142,15 @@ def main() -> None:
                     "backend-union relabeling is not allowed."
                     if harmful_semantics
                     else "Harmful scarcity backend-semantics audit is missing."
+                ),
+            },
+            "strict_label_enrichment_feasibility": {
+                "status": enrichment_feasibility.get("status", "missing"),
+                "reason": (
+                    f"Main-3000 enrichment slices with point-estimate +/- >=3%: {enrichment_feasibility.get('main_3000', {}).get('point_candidate_count')}; "
+                    f"robust Wilson-lower-bound candidates: {enrichment_feasibility.get('main_3000', {}).get('robust_candidate_count')}; no sampling solution claim."
+                    if enrichment_feasibility
+                    else "Strict label enrichment feasibility audit is missing."
                 ),
             },
             "discordant_decisive_visual_review": {
@@ -242,6 +253,7 @@ def main() -> None:
             "Backend-instability and label-noise audit is materialized for BEVCalib/I2P decisive labels.",
             "Discordant decisive label review is materialized and confirms the main issue is boundary/statistical fragility, not stable opposite-sign conflict.",
             "Harmful scarcity backend-semantics audit is materialized and shows backend-union harmful would be noisy rather than Gate-ready.",
+            "Strict label enrichment feasibility audit is materialized; observed slices are weak candidates but not a robust sampling solution.",
             "Discordant decisive visual review packet is materialized for offline manual inspection only.",
             "Preliminary manual visual review findings are recorded as diagnostic-only boundary/scene-fragility evidence.",
             "Manual visual annotation template is materialized as offline review infrastructure.",
