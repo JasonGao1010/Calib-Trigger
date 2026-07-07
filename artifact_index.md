@@ -48,6 +48,7 @@
 | LabelGen | `out/labelgen/label_rescue_report.json`, `out/labelgen/label_rescue_report.md` | rescue audit | 1500 + targeted harmful expansion did not pass distribution gate |
 | LabelGen | `out/labelgen/smoke_report.json` | superseded | legacy smoke report, not current evidence |
 | Obs | `out/obs/smoke_report.json` | weak / not passed | 3000-sample NoCalib weak signal, `gate_ready=false` |
+| Obs | `out/obs/backend_specific_obs_diagnostic.json`, `out/obs/backend_specific_obs_diagnostic.md` | diagnostic only | backend-specific observability from Evid-B features; dev summaries separated from test audit |
 | Obs | `out/obs/pipeline_1k_report.json` | archived proxy invalid | not mainline evidence |
 | Audit | `out/audit/protocol_execution_v1_8.json`, `out/audit/protocol_execution_v1_8.md` | current route audit | protocol-order status from Gov through Paper/Bank/D2 |
 
@@ -60,5 +61,5 @@
 
 1. Resolve strict LabelGen distribution after 3000 labels: BEVCalib needs `+3` more beneficial and `+45` more harmful labels to reach 3% on n=3000.
 2. Continue only with diagnostic rescue for backend instability, detector choice, or label-noise analysis; harmful rescue v2 still fails harmful >= 3%.
-3. Review backend-instability discordant decisive samples or test alternate detector/backend as diagnostic evidence; current BEVCalib strict distribution still fails.
+3. Review backend-instability discordant decisive samples or test alternate detector/backend as diagnostic evidence; backend-specific Obs is only diagnostic.
 4. Keep Gate / threshold selection / Eval blocked until Evid-A label distribution and Obs evidence are strong enough.

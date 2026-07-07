@@ -43,7 +43,8 @@ v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 5. Harmful-scarce rescue v2 已跑完 1500 diagnostic samples，结果为 `0=1349, U=63, +=61, -=27`；诊断性合并 4500 后 harmful 仍只有 1.60%，所以 label distribution blocker 不变。
 6. Evid-B 已物化：`out/evid/x.csv` 覆盖 3000 samples / 40 GT-free features，registry、split、cost、cross/context、past-only temporal 和 leakage audit 均已落盘；状态是 artifact gate passed 但 label distribution blocked。
 7. Backend-instability / label-noise audit 已补：BEVCalib/I2P decisive-union 同号稳定率只有 8.37%，稳定 `+/-` 只有 `+14/-6`，所以统一 Gate 训练风险更高。
-8. Obs 有 3000-sample weak signal，但 label distribution 未过，所以不能支持 Gate 训练、threshold selection 或 Eval 主表。
+8. Backend-specific Obs diagnostic 已补：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`；这只能作为诊断信号，不能转成 Gate。
+9. Obs 有 3000-sample weak signal，但 label distribution 未过，所以不能支持 Gate 训练、threshold selection 或 Eval 主表。
 
 ## 本轮顺序审计结论
 

@@ -26,6 +26,7 @@
 9. Harmful-scarce rescue v2 已按 diagnostic-only 路线跑完 1500 samples；beneficial 富集但 harmful 仍只有 1.80%，诊断性合并 4500 后 harmful 仍只有 1.60%，不能放行 Gate。
 10. Evid-B 3000-sample GT-free feature matrix、registry、split、cost、cross/context 和 temporal leak audit 已物化；artifact gate 通过，但仍受 Evid-A label distribution 阻断，不能进入 Gate。
 11. Backend-instability / label-noise audit 已物化：BEVCalib/I2P all-label agreement 高，但 decisive-union agreement 只有 8.37%，同号稳定 decisive 只有 `+14/-6`，说明统一 Gate 训练前必须先处理后端边界不稳定。
+12. Backend-specific Obs diagnostic 已物化：BEVCalib dev benefit/risk AUC 约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`，但 label distribution 和 decisive agreement 仍阻断 Gate。
 7. `pipeline_1k` 和旧 `run_labelgen_smoke.py` 已归档为 proxy，不属于主线证据。
 
 ## 启示
@@ -79,6 +80,10 @@
 ## 2026-07-07 backend instability and label-noise audit
 
 已新增 `out/labelgen/backend_instability_label_noise_audit.json` / `.md` 和 `backend_instability_discordant_review.csv`。3000 个 BEVCalib/I2P 同协议样本中，all-label agreement 为 0.8173，但这是 `0/U` 大量一致带来的；只看任一后端给出 `+/-` 的 239 个 decisive-union 样本，同号稳定率只有 0.0837，同号稳定 decisive 只有 `+14/-6`。这说明当前 `+/-` 标签边界高度 backend-specific，统一 backend-agnostic Gate 不应启动。
+
+## 2026-07-07 backend-specific Obs diagnostic
+
+已新增 `out/obs/backend_specific_obs_diagnostic.json` / `.md`，用 Evid-B 的 GT-free features 分别诊断 BEVCalib 和 I2PNet 标签可观测性。报告只用 dev 摘要选择最优组，test 仅作为 audit-only，不做阈值选择。BEVCalib dev benefit/risk AUC 最高约 `0.663/0.799`，I2PNet dev benefit/risk AUC 约 `0.692/0.588`。这些数字说明有局部可观测信号，但不能覆盖 strict label distribution 和 backend decisive instability 两个 blocker。
 
 ## 2026-07-05 v1.8 顺序复核
 

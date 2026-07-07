@@ -32,6 +32,7 @@ def main() -> None:
     cross_backend = read_json("out/labelgen/cross_backend_readiness_audit.json")
     evid_b = read_json("out/evid/rep.json")
     backend_instability = read_json("out/labelgen/backend_instability_label_noise_audit.json")
+    backend_obs = read_json("out/obs/backend_specific_obs_diagnostic.json")
 
     label_counts = labels.get("label_counts", {})
     n = int(labels.get("n", 0))
@@ -54,6 +55,7 @@ def main() -> None:
                 "passed",
             },
             "backend_instability_audit": bool(backend_instability),
+            "backend_specific_obs_diagnostic": bool(backend_obs),
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
         "passed": {
@@ -99,6 +101,14 @@ def main() -> None:
                     else "Backend-instability audit is missing."
                 ),
             },
+            "backend_specific_obs": {
+                "status": backend_obs.get("status", "missing"),
+                "reason": (
+                    "Backend-specific Obs diagnostics are materialized, but remain diagnostic-only because strict label distribution and backend decisive agreement are blocked."
+                    if backend_obs
+                    else "Backend-specific Obs diagnostic is missing."
+                ),
+            },
             "risk_observability": {
                 "status": "weak_not_passed",
                 "reason": (
@@ -122,6 +132,7 @@ def main() -> None:
             "I2PNet same-protocol labels are materialized and cross-backend Cohen kappa is machine-audited.",
             "Evid-B GT-free feature matrix, registry, split, cost, cross, context, and temporal leak audits are materialized.",
             "Backend-instability and label-noise audit is materialized for BEVCalib/I2P decisive labels.",
+            "Backend-specific Obs diagnostic is materialized with dev summaries separated from test-audit-only metrics.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [
