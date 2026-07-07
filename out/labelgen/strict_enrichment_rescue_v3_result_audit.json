@@ -1,0 +1,107 @@
+{
+  "schema_version": "calibneed.strict_enrichment_rescue_v3_result_audit.v1",
+  "status": "beneficial_enriched_harmful_blocked",
+  "protocol_pass": true,
+  "boundary": {
+    "diagnostic_only": true,
+    "does_not_change_main_label_table": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_release_gate": true,
+    "offline_labels_for_audit_only": true
+  },
+  "inputs": {
+    "candidate_csv": "out/labelgen/strict_enrichment_rescue_candidates_v3.csv",
+    "candidate_report": "out/labelgen/strict_enrichment_rescue_candidates_v3_report.json",
+    "t0_info_forbidden_key_audit": "out/det/strict_enrichment_rescue_v3_T0_forbidden_key_audit.json",
+    "det_pred": "out/det/strict_enrichment_rescue_v3_pred.parquet",
+    "det_report": "out/det/strict_enrichment_rescue_v3_manifest.json",
+    "labelgen": "out/labelgen/strict_enrichment_rescue_v3_calib_results.jsonl",
+    "labelgen_report": "out/labelgen/strict_enrichment_rescue_v3_full_report.json",
+    "perbox_labels": "out/labelgen/strict_enrichment_rescue_v3_perbox_labels.csv",
+    "perbox_report": "out/labelgen/strict_enrichment_rescue_v3_perbox_report.json"
+  },
+  "integrity": {
+    "candidate_rows": 800,
+    "det_rows": 800,
+    "labelgen_lines": 800,
+    "perbox_rows": 800,
+    "candidate_pred_missing": 0,
+    "candidate_pred_extra": 0,
+    "candidate_label_missing": 0,
+    "candidate_label_extra": 0,
+    "overlap_with_main_3000": 0,
+    "duplicate_candidate_tokens": 0,
+    "duplicate_label_tokens": 0,
+    "t0_cache_forbidden_key_pass": true,
+    "t0_cache_residual_forbidden_keys": [],
+    "det_current_t0": true,
+    "det_gtfree": true,
+    "labelgen_v1_8_compliant": true,
+    "perbox_v1_8_compliant": true
+  },
+  "v3_distribution": {
+    "n": 800,
+    "counts": {
+      "0": 722,
+      "U": 36,
+      "+": 36,
+      "-": 6
+    },
+    "rates": {
+      "0": 0.9025,
+      "U": 0.045,
+      "+": 0.045,
+      "-": 0.0075
+    },
+    "beneficial_pass_3pct": true,
+    "harmful_pass_3pct": false
+  },
+  "main_3000_distribution": {
+    "n": 3000,
+    "counts": {
+      "0": 2302,
+      "U": 566,
+      "+": 87,
+      "-": 45
+    },
+    "rates": {
+      "0": 0.7673333333333333,
+      "U": 0.18866666666666668,
+      "+": 0.029,
+      "-": 0.015
+    }
+  },
+  "combined_main_plus_v3_diagnostic": {
+    "n": 3800,
+    "counts": {
+      "0": 3024,
+      "U": 602,
+      "+": 123,
+      "-": 51
+    },
+    "rates": {
+      "0": 0.7957894736842105,
+      "U": 0.15842105263157893,
+      "+": 0.03236842105263158,
+      "-": 0.013421052631578948
+    },
+    "beneficial_pass_3pct": true,
+    "harmful_pass_3pct": false,
+    "valid_gate_release": false,
+    "why": "This merge is diagnostic only; the main v1.8 label table remains unchanged, and harmful is still below 3%."
+  },
+  "candidate_arm_counts": {
+    "weak_slice_neighbor": 260,
+    "parking_context": 180,
+    "intersection_context": 180,
+    "medium_severe_context": 180
+  },
+  "decision": {
+    "can_claim_beneficial_enrichment": true,
+    "can_claim_harmful_enrichment": false,
+    "can_release_gate": false,
+    "can_claim_sampling_success": false,
+    "next_blocker": "harmful labels remain sparse under strict per-box LabelGen."
+  }
+}
