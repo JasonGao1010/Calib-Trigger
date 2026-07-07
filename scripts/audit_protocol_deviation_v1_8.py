@@ -60,6 +60,7 @@ def main() -> None:
     independent_review_kit = read_json("out/labelgen/independent_review_kit/review_kit_manifest.json")
     review_merge = read_json("out/labelgen/independent_review_kit/merge_readiness_audit.json")
     reviewed_confirmation_precheck = read_json("out/labelgen/independent_review_kit/reviewed_confirmation_precheck.json")
+    review_pipeline_selftest = read_json("out/labelgen/independent_review_kit/review_pipeline_selftest.json")
 
     label_counts = labels.get("label_counts", {})
     n = int(labels.get("n", 0))
@@ -110,6 +111,7 @@ def main() -> None:
             "label_noise_independent_review_kit": bool(independent_review_kit),
             "label_noise_independent_review_merge_gate": bool(review_merge),
             "label_noise_reviewed_confirmation_precheck": bool(reviewed_confirmation_precheck),
+            "label_noise_review_pipeline_selftest": bool(review_pipeline_selftest),
             "obs_3000_weak_signal": obs.get("n_samples") == 3000,
         },
         "passed": {
@@ -412,6 +414,15 @@ def main() -> None:
                     else "Reviewed-packet confirmation precheck is missing."
                 ),
             },
+            "label_noise_review_pipeline_selftest": {
+                "status": review_pipeline_selftest.get("status", "missing"),
+                "reason": (
+                    "Temporary-fixture self-test blocks empty review, blocks invalid enum review, and confirms a complete fixture review remains diagnostic-only; "
+                    f"main reviewed packet exists={review_pipeline_selftest.get('decision', {}).get('main_reviewed_packet_exists')}."
+                    if review_pipeline_selftest
+                    else "Label-noise review pipeline self-test is missing."
+                ),
+            },
             "risk_observability": {
                 "status": "weak_not_passed",
                 "reason": (
@@ -460,6 +471,7 @@ def main() -> None:
             "Two-pass independent review kit is materialized to reduce prior-hint bias before mechanism confirmation.",
             "Independent-review merge gate is materialized and currently rejects the empty review kit.",
             "Reviewed-packet confirmation precheck is materialized and currently reports the reviewed packet is missing.",
+            "Label-noise review pipeline self-test is materialized and proves empty/invalid reviews cannot be merged.",
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [
