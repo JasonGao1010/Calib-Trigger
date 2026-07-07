@@ -30,7 +30,7 @@
 
 - Det smoke：500 samples current-T0 cache 已重跑，输出不含扰动真值列。
 - Detector sensitivity：not passed。nominal 到 severe recall 退化为 0.016058，且不单调；缺 LiDAR-only control 和 natural-variation baseline。
-- LabelGen：500 samples backend-on-T0 `Tb` 已生成，leakage audit 通过。
+- LabelGen：两个 1500-sample backend-on-T0 `Tb` batch 已生成并合并为 3000 strict labels，leakage audit 通过。
 - Per-box labels：`0=389, U=89, +=11, -=11`。
 - Obs：3000-label NoCalib benefit Geo+Det linear AUC/AP 为 0.5826/0.0498，ExtraTrees AUC/AP 为 0.4710/0.0370；signal weak/not passed，`gate_ready=false`。
 - Risk：3000-label NoCalib risk Geo+Det linear AUC/AP 为 0.5139/0.1058，只能写成 weak/not passed，不能写成 harm 可控。

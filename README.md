@@ -10,7 +10,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - 当前阶段：v1.8 顺序执行审计完成到 Det sensitivity passed / 3000-label rescue audit，完整路线不能合法越过 Evid-A 标签分布线
 - 已确认：Perturb manifest 基本通过，覆盖 850 scenes / 34,149 samples
 - 已修复：Det smoke 已按 current-T0 重跑 500 samples，detector cache 不含扰动真值列
-- 已修复：BEVCalib backend-on-T0 路径已绕开普通 `forward()` 的 GT 返回路径，生成 500 条 leakage-free `Tb`
+- 已修复：BEVCalib backend-on-T0 路径已绕开普通 `forward()` 的 GT 返回路径，两个 1500 batch 已生成 leakage-free `Tb` 并合并为 3000 strict labels
 - 已扩展：strict per-box LabelGen 已从 500 扩到 1500 samples，仍按 class + 3D IoU >= 0.3 + Hungarian、双向 Wilcoxon、exact McNemar
 - 当前标签分布：combined 3000 labels 为 `0=2302, U=566, +=87, -=45`
 - 当前 Obs 结论：3000-sample NoCalib signal weak/not passed，`gate_ready=false`

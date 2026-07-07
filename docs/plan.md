@@ -37,10 +37,10 @@
 v1.8 smoke 执行链路已修复，但还不能进入 Gate。当前阻断是：
 
 1. Strict LabelGen 的 `+/-` 标签仍太少：3000 samples 中 `+=87` 为 2.90%，`-=45` 为 1.50%，均未达到 v1.8 的 3% 线。
-2. Label protocol audit 仍缺 projection anomaly check 和 cross-backend consistency。
+2. Label protocol audit 已补 projection anomaly sanity check，但该方向性检查未支持 beneficial 富集；cross-backend consistency 仍因 I2P labels 缺失而阻塞。
 3. Evid-B 仍是 smoke/partial：full feature universe、feature registry、split table、cost table、temporal leak audit 还没全量物化。
 4. Obs 有 3000-sample weak signal，但 label distribution 未过，所以不能支持 Gate 训练、threshold selection 或 Eval 主表。
 
 ## 本轮顺序审计结论
 
-`out/audit/protocol_execution_v1_8.json` 和 `.md` 已按协议顺序记录每个阶段的状态。当前能合法完成的是 Gov、Perturb、Det current-T0 cache、LiDAR-only control、reference baseline、paired sensitivity cache、3000 LabelGen rescue、strict per-box labels、部分 label protocol audit 和 Obs weak signal。第一个硬阻断仍是 Evid-A strict label distribution，并且 label audit 还缺 projection anomaly / cross-backend consistency。该条件未过前，后续 Base / Gate / Eval / Abl / Paper 只能列为 blocked，不能写成完成。
+`out/audit/protocol_execution_v1_8.json` 和 `.md` 已按协议顺序记录每个阶段的状态。当前能合法完成的是 Gov、Perturb、Det current-T0 cache、LiDAR-only control、reference baseline、paired sensitivity cache、3000 LabelGen rescue、strict per-box labels、projection anomaly sanity audit 和 Obs weak signal。第一个硬阻断仍是 Evid-A strict label distribution；label protocol audit 还缺 cross-backend consistency。该条件未过前，后续 Base / Gate / Eval / Abl / Paper 只能列为 blocked，不能写成完成。
