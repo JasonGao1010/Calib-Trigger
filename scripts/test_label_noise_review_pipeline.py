@@ -139,6 +139,8 @@ def write_fixture(base: Path, mode: str) -> dict[str, Path]:
         "merge_md": base / f"{mode}_merge.md",
         "confirm_json": base / f"{mode}_confirm.json",
         "confirm_md": base / f"{mode}_confirm.md",
+        "intake_json": base / f"{mode}_intake.json",
+        "intake_md": base / f"{mode}_intake.md",
     }
     fixture.to_csv(paths["packet"], index=False)
     visual.to_csv(paths["visual"], index=False)
@@ -182,6 +184,27 @@ def run_confirmation(paths: dict[str, Path]) -> dict[str, Any]:
     return json.loads(paths["confirm_json"].read_text(encoding="utf-8"))
 
 
+def run_intake(source: dict[str, Path], returned: dict[str, Path]) -> dict[str, Any]:
+    run_command(
+        [
+            "scripts/audit_label_noise_returned_review_intake.py",
+            "--source-visual",
+            str(source["visual"]),
+            "--source-mechanism",
+            str(source["mechanism"]),
+            "--visual",
+            str(returned["visual"]),
+            "--mechanism",
+            str(returned["mechanism"]),
+            "--out-json",
+            str(returned["intake_json"]),
+            "--out-md",
+            str(returned["intake_md"]),
+        ]
+    )
+    return json.loads(returned["intake_json"].read_text(encoding="utf-8"))
+
+
 def main() -> None:
     if MAIN_REVIEWED_PACKET.exists():
         raise AssertionError(f"Main reviewed packet already exists: {MAIN_REVIEWED_PACKET}")
@@ -208,7 +231,29 @@ def main() -> None:
         assert tampered_merge["integrity"]["mechanism_immutable_drift"]["drift_rows"] > 0
         assert not tampered["reviewed"].exists()
 
+        source = write_fixture(tmp_path, "source")
+        missing_returned = write_fixture(tmp_path, "missing_returned")
+        missing_returned["visual"].unlink()
+        missing_returned["mechanism"].unlink()
+        missing_intake = run_intake(source, missing_returned)
+        assert missing_intake["status"] == "awaiting_returned_independent_review"
+        assert missing_intake["decision"]["ready_for_merge_gate"] is False
+
+        invalid_intake = run_intake(source, invalid)
+        assert invalid_intake["status"] == "returned_review_blocked"
+        assert invalid_intake["decision"]["ready_for_merge_gate"] is False
+        assert invalid_intake["checks"]["invalid_values"]["mechanism.independent_mechanism_label"]
+
+        tampered_intake = run_intake(source, tampered)
+        assert tampered_intake["status"] == "returned_review_blocked"
+        assert tampered_intake["decision"]["ready_for_merge_gate"] is False
+        assert tampered_intake["checks"]["mechanism_immutable_drift"]["drift_rows"] > 0
+
         complete = write_fixture(tmp_path, "complete")
+        complete_intake = run_intake(source, complete)
+        assert complete_intake["status"] == "returned_review_ready_for_merge_gate"
+        assert complete_intake["decision"]["ready_for_merge_gate"] is True
+
         complete_merge = run_merge(complete)
         assert complete_merge["status"] == "merge_ready_reviewed_packet_written"
         assert complete_merge["merge_ready"] is True
@@ -239,6 +284,10 @@ def main() -> None:
             "empty_review_blocked": True,
             "invalid_review_blocked": True,
             "tampered_context_blocked": True,
+            "missing_returned_review_intake_waits": True,
+            "invalid_returned_review_intake_blocked": True,
+            "tampered_returned_review_intake_blocked": True,
+            "complete_returned_review_intake_ready": True,
             "complete_review_can_merge": True,
             "complete_review_confirmation_is_diagnostic_only": True,
         },
@@ -259,6 +308,10 @@ def main() -> None:
                 "- empty review blocked: true",
                 "- invalid enum review blocked: true",
                 "- tampered context review blocked: true",
+                "- returned-review intake waits for missing returned files: true",
+                "- returned-review intake blocks invalid enum values: true",
+                "- returned-review intake blocks tampered context columns: true",
+                "- returned-review intake accepts a complete fixture for merge-gate validation: true",
                 "- complete fixture review reaches diagnostic-only confirmation: true",
                 "- main reviewed packet exists after self-test: false",
                 "",
