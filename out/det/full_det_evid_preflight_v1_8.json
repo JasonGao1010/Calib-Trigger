@@ -1,7 +1,7 @@
 {
   "schema_version": "calibneed.full_det_evid_preflight.v1",
   "protocol_version": "v1.8",
-  "status": "full_det_evid_preflight_ready_info_cache_pending",
+  "status": "full_det_evid_preflight_ready_detector_pending",
   "online_boundary": {
     "preflight_only": true,
     "does_not_run_detector": true,
@@ -49,10 +49,10 @@
   },
   "cache_state": {
     "full_info_cache": "/home/jasongao/Data/CalibGuard/nuscenes/calibneed_full_det_T0.pkl",
-    "full_info_cache_exists": false,
-    "full_info_cache_bytes": null,
+    "full_info_cache_exists": true,
+    "full_info_cache_bytes": 335916457,
     "full_info_forbidden_key_audit": "out/det/full_det_T0_forbidden_key_audit.json",
-    "full_info_forbidden_key_audit_exists": false,
+    "full_info_forbidden_key_audit_exists": true,
     "full_detector_pred": "out/det/full_det_pred.parquet",
     "full_detector_pred_exists": false,
     "full_detector_report": "out/det/full_det_manifest.json",
@@ -116,8 +116,8 @@
     ]
   },
   "disk": {
-    "workspace_free_gib": 594.66,
-    "data_free_gib": 594.66
+    "workspace_free_gib": 594.35,
+    "data_free_gib": 594.35
   },
   "current_blocker": {
     "label_distribution_pass": false,
