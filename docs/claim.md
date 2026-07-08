@@ -33,6 +33,8 @@
 - 不能写：risk 已可控。当前 Geo+Det risk linear AUC/AP 为 0.5139/0.1058，只能说明 3000 smoke 下有弱、不稳定信号。
 - 可以写：按 v1.8 的 mean detection score 判据，paired BEVFusion detector sensitivity 已通过；recall 不严格单调，只能作为 audit 边界。
 - 可以写：3000-label rescue 显示严格 per-box 标签下 `+/-` 仍稀疏，NoCalib signal 不足以放行 Gate。
+- 可以写：全量 Det/Evid 非人工预检已物化，34,149-row token index 和 full current-T0 info cache 已准备完成，full info-cache forbidden-key audit 通过。
+- 必须加边界：这不是全量 detector prediction，不是 full Evid-B，不生成标签，不训练 Gate，也不能写成全量路线完成。
 - 可以写：I2P 同协议 3000 labels 已物化，cross-backend all-label Cohen kappa 为 0.517，超过 v1.8 的 0.2 线。
 - 必须加边界：projection anomaly sanity check 已物化，但 top-5% anomaly 的 beneficial rate 未高于全局；cross-backend decisive-union 子集一致性很差，不能把 `+/-` 边界样本写成稳定可靠。
 - 可以写：MV2D current-T0 tiny 包已经完成输入边界检查，并尝试过本机 tiny runtime probe。
