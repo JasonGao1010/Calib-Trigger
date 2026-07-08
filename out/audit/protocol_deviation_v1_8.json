@@ -5,6 +5,8 @@
   "usable": {
     "perturb_manifest": true,
     "det_smoke_current_t0": true,
+    "full_det_evid_preflight": true,
+    "full_det_t0_info_cache_audit": true,
     "backend_t0_labelgen": true,
     "strict_perbox_labels": true,
     "evid_b_materialized": true,
@@ -54,9 +56,17 @@
     "projection_anomaly_check": {
       "status": "complete_direction_not_supported",
       "reason": "Projection-anomaly sanity check has been materialized; direction is non-hard in v1.8."
+    },
+    "full_det_t0_info_cache": {
+      "status": "passed",
+      "reason": "Full current-T0 info cache rows=34149; missing=0; residual forbidden keys=[]; this prepares detector input only and does not run detector inference."
     }
   },
   "not_passed": {
+    "full_det_evid_preflight": {
+      "status": "full_det_evid_preflight_ready_detector_pending",
+      "reason": "Full Det/Evid preflight has token rows=34149, missing info tokens=0, full info cache exists=True, full detector cache exists=False; manual review is skipped and Gate remains blocked by Evid-A."
+    },
     "label_distribution": {
       "status": "not_ready",
       "reason": "Combined 3000 strict labels have +=87/3000 = 2.90% and -=45/3000 = 1.50%; v1.8 requires each to reach 3% before Gate."
@@ -218,6 +228,7 @@
   "fixed_in_workspace": [
     "Shared geometry helper composes T0 as cam2lidar right-multiplied by camera-frame delta.",
     "Det smoke writes no perturbation-truth columns.",
+    "Full Det/Evid preflight is materialized, including a 34,149-row token index and full current-T0 info-cache forbidden-key audit.",
     "LabelGen uses a leakage-free backend-on-T0 path instead of BEVCalib forward's GT return path.",
     "Per-box labels use class + 3D IoU >= 0.3 + Hungarian matching, bidirectional Wilcoxon, and exact McNemar.",
     "Projection anomaly sanity audit is now materialized from current-T0 projection geometry.",
@@ -259,6 +270,8 @@
     "Obs uses current-T0 calibration, projection geometry, and detector output features only."
   ],
   "next_required_steps": [
+    "Manual review branch is paused per user instruction; continue with non-manual full Det/Evid work only.",
+    "Run full detector inference from the prepared 34,149-row current-T0 info cache when GPU/runtime budget is acceptable; do not start Gate from the preflight alone.",
     "Use the two-pass independent review kit, pass the merge readiness gate, then rerun the confirmation audit on the reviewed packet.",
     "Do not keep repeating the same tight harmful-neighbor sampling: v5 found only 79 remaining candidates and harmful stayed below 3%.",
     "Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes.",
