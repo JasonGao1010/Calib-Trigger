@@ -25,6 +25,8 @@ def metric(report: dict[str, Any], task: str, group: str, model: str, key: str) 
 
 def main() -> None:
     det = read_json("out/det/sensitivity_report.json")
+    full_det_preflight = read_json("out/det/full_det_evid_preflight_v1_8.json")
+    full_det_info_audit = read_json("out/det/full_det_T0_forbidden_key_audit.json")
     labels = read_json("out/labelgen/label_audit.json")
     protocol = read_json("out/labelgen/label_protocol_audit.json")
     obs = read_json("out/obs/smoke_report.json")
@@ -82,6 +84,8 @@ def main() -> None:
         "usable": {
             "perturb_manifest": (ROOT / "out/perturb/manifest.csv").exists(),
             "det_smoke_current_t0": (ROOT / "out/det/smoke_pred.parquet").exists(),
+            "full_det_evid_preflight": bool(full_det_preflight),
+            "full_det_t0_info_cache_audit": bool(full_det_info_audit),
             "backend_t0_labelgen": bool(read_json("out/labelgen/full_report.json").get("v1_8_compliant")),
             "strict_perbox_labels": bool(read_json("out/labelgen/perbox_report.json").get("v1_8_compliant")),
             "evid_b_materialized": evid_b.get("status") in {
@@ -135,8 +139,31 @@ def main() -> None:
                 "status": projection.get("status", "missing"),
                 "reason": "Projection-anomaly sanity check has been materialized; direction is non-hard in v1.8.",
             },
+            "full_det_t0_info_cache": {
+                "status": "passed" if full_det_info_audit.get("forbidden_key_pass") else "missing_or_failed",
+                "reason": (
+                    f"Full current-T0 info cache rows={full_det_info_audit.get('n_output_rows')}; "
+                    f"missing={full_det_info_audit.get('n_missing')}; "
+                    f"residual forbidden keys={full_det_info_audit.get('residual_forbidden_keys')}; "
+                    "this prepares detector input only and does not run detector inference."
+                    if full_det_info_audit
+                    else "Full current-T0 info cache audit is missing."
+                ),
+            },
         },
         "not_passed": {
+            "full_det_evid_preflight": {
+                "status": full_det_preflight.get("status", "missing"),
+                "reason": (
+                    f"Full Det/Evid preflight has token rows={full_det_preflight.get('coverage', {}).get('token_index_rows')}, "
+                    f"missing info tokens={full_det_preflight.get('coverage', {}).get('missing_info_token_count')}, "
+                    f"full info cache exists={full_det_preflight.get('cache_state', {}).get('full_info_cache_exists')}, "
+                    f"full detector cache exists={full_det_preflight.get('cache_state', {}).get('full_detector_pred_exists')}; "
+                    "manual review is skipped and Gate remains blocked by Evid-A."
+                    if full_det_preflight
+                    else "Full Det/Evid preflight is missing."
+                ),
+            },
             "label_distribution": {
                 "status": "not_ready" if not labels.get("distribution_pass") else "passed",
                 "reason": f"Combined {n} strict labels have +={plus}/{n} = {plus_rate:.2%} and -={minus}/{n} = {minus_rate:.2%}; v1.8 requires each to reach 3% before Gate.",
@@ -523,6 +550,7 @@ def main() -> None:
         "fixed_in_workspace": [
             "Shared geometry helper composes T0 as cam2lidar right-multiplied by camera-frame delta.",
             "Det smoke writes no perturbation-truth columns.",
+            "Full Det/Evid preflight is materialized, including a 34,149-row token index and full current-T0 info-cache forbidden-key audit.",
             "LabelGen uses a leakage-free backend-on-T0 path instead of BEVCalib forward's GT return path.",
             "Per-box labels use class + 3D IoU >= 0.3 + Hungarian matching, bidirectional Wilcoxon, and exact McNemar.",
             "Projection anomaly sanity audit is now materialized from current-T0 projection geometry.",
@@ -564,6 +592,8 @@ def main() -> None:
             "Obs uses current-T0 calibration, projection geometry, and detector output features only.",
         ],
         "next_required_steps": [
+            "Manual review branch is paused per user instruction; continue with non-manual full Det/Evid work only.",
+            "Run full detector inference from the prepared 34,149-row current-T0 info cache when GPU/runtime budget is acceptable; do not start Gate from the preflight alone.",
             "Use the two-pass independent review kit, pass the merge readiness gate, then rerun the confirmation audit on the reviewed packet.",
             "Do not keep repeating the same tight harmful-neighbor sampling: v5 found only 79 remaining candidates and harmful stayed below 3%.",
             "Do not repeat MV2D tiny runtime unless the local MV2D runtime stack changes.",
