@@ -32,7 +32,7 @@
     "n_disallowed_files": 0,
     "n_panel_files": 40,
     "missing_required_files": [],
-    "archive_written": true,
+    "archive_written": false,
     "archive_conflict": false,
     "archive_content_matches_allowed_files": true,
     "archive_bytes": 31800579,

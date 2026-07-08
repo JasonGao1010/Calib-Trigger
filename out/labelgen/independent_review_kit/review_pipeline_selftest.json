@@ -14,6 +14,10 @@
     "empty_review_blocked": true,
     "invalid_review_blocked": true,
     "tampered_context_blocked": true,
+    "missing_returned_review_intake_waits": true,
+    "invalid_returned_review_intake_blocked": true,
+    "tampered_returned_review_intake_blocked": true,
+    "complete_returned_review_intake_ready": true,
     "complete_review_can_merge": true,
     "complete_review_confirmation_is_diagnostic_only": true
   },

@@ -187,3 +187,5 @@ v3 结果审计为 `beneficial_enriched_harmful_blocked`：`out/labelgen/strict_
 已新增 `build_label_noise_review_handoff_bundle.py`，生成 `out/labelgen/independent_review_kit/external_reviewer_bundle/`。bundle 包含 reviewer codebook、视觉盲审 CSV、机制判读 CSV、contact sheet 和 40 张 panel 图片；`bundle_manifest.json` 记录 44 个源文件的 SHA256。复制策略是不覆盖内容不同的既有目标文件，避免误改交付包。状态为 `bundle_ready_for_external_review`，仍只是离线交付材料，不代表独立复核完成。
 
 已新增 `build_label_noise_review_handoff_archive.py`，生成 `out/labelgen/independent_review_kit/external_reviewer_bundle.tar.gz` 和 `external_reviewer_bundle_archive_manifest.json` / `.md`。archive 只允许 reviewer-facing 白名单材料、bundle manifest、README 和 40 张 panel 图片进入单文件包；若既有 archive 内容不同则不会覆盖。该产物只解决外部复核交付的完整性和防夹带问题，不代表 reviewer 已填写、机制已确认或 Gate 可释放。
+
+已新增 `audit_label_noise_returned_review_intake.py`，输出 `out/labelgen/independent_review_kit/returned_review_intake_precheck.json` / `.md`。该预检只在外部 reviewer 返回两张 CSV 后做 merge 前验收，检查 token 顺序、不可改上下文列、枚举和值完整性；当前状态是等待返回物，不生成 reviewed packet。`test_label_noise_review_pipeline.py` 已扩展 missing/invalid/tampered/complete returned-review intake fixture，自测该预检会阻断缺失、非法枚举和上下文漂移，只让完整临时返回物进入 merge gate 验证。
