@@ -20,6 +20,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - 已诊断：label distribution autopsy 显示 BEVCalib 主表还差 `+3` 个 beneficial 和 `+45` 个 harmful 才到 3%；harmful 稀疏是主要问题，不能靠直接放宽统计检验解除 blocker
 - 已尝试：harmful-scarce rescue v2 已跑完 1500 diagnostic samples，分布为 `0=1349, U=63, +=61, -=27`；诊断性合并 4500 后 `+=148/4500 = 3.29%`，但 `-=72/4500 = 1.60%`，仍不能放行 Gate
 - 已物化：Evid-B 3000-sample GT-free feature matrix / registry / split / cost / temporal leak audit 已落盘，artifact gate 通过，但仍受 Evid-A label distribution 阻断
+- 已推进非人工全量路线：34,149-row full Det token index 已生成，full current-T0 info cache 已准备完成，forbidden-key audit 通过；还没有运行全量 detector 推理
 - 已诊断：backend-instability / label-noise audit 显示两个后端 decisive 样本同号稳定的只有 `20` 个（`+14/-6`），统一 Gate 仍不成立
 - 已复核：discordant decisive review 显示 219 个不稳定 decisive 样本中，`141` 个属于 2-of-3 边界脆弱，`42` 个属于统计阈值脆弱，真正相反方向只有 `2` 个
 - 已补 harmful scarcity backend-semantics audit：两个后端 harmful 并集为 `93/3000`，看似过 3%，但同号稳定 harmful 只有 `6/3000`；不能用后端并集重标放行
@@ -72,6 +73,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - `out/det/ref_pred.parquet` 和 `out/det/paired_sensitivity_pred.parquet` 用于 Det sensitivity 的自然波动和配对扰动审计。
 - `out/det/t0_1500_pred.parquet` 和 `out/det/targeted_harmful_pred.parquet` 用于 LabelGen 扩展与 rescue。
 - `out/det/t0_3000_pred.parquet` 是 combined detector cache，用于 3000 Obs。
+- `out/det/full_det_token_index.csv`、`out/det/full_det_evid_preflight_v1_8.json` 和 `out/det/full_det_T0_forbidden_key_audit.json` 记录全量 Det/Evid 非人工预检和 34,149-row current-T0 info-cache 准备状态；这还不是全量 detector 输出。
 - `out/det/sensitivity_report.json` 记录 paired mean-score sensitivity passed；recall 仅作为 audit，不作为主判据。
 - `out/labelgen/full_report.json` 记录 backend-on-T0 `Tb` cache ready，leakage audit 通过。
 - `out/labelgen/perbox_report.json` 记录 combined 3000 strict labels ready，但 `+/-` 分布仍没过线。

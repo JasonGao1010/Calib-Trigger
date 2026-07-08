@@ -23,6 +23,7 @@
 | Det | `out/det/t0_1500_pred.parquet`, `out/det/t0_1500_manifest.json` | usable expanded cache | 1500 current-T0 BEVFusion predictions for LabelGen expansion |
 | Det | `out/det/targeted_harmful_pred.parquet`, `out/det/targeted_harmful_manifest.json` | usable rescue cache | targeted harmful-evidence expansion detector cache |
 | Det | `out/det/t0_3000_pred.parquet`, `out/det/t0_3000_manifest.json` | combined rescue cache | 3000 combined detector cache for Obs |
+| Det | `out/det/full_det_token_index.csv`, `out/det/full_det_evid_preflight_v1_8.json`, `out/det/full_det_T0_forbidden_key_audit.json` | full Det preflight ready / detector pending | 34,149-row token index and current-T0 info cache are ready; full BEVFusion inference has not been run |
 | Det | `out/det/mv2d_current_t0_tiny/report.json`, `out/det/mv2d_current_t0_tiny/input_contract_audit.csv` | prepare-only diagnostic | 8-row MV2D current-T0 package; no inference; forbidden-key audit passes |
 | Det | `out/det/mv2d_current_t0_tiny/runtime_probe_report.json`, `out/det/mv2d_current_t0_tiny/runtime/mv2d_current_t0_tiny_inference.log` | runtime diagnostic blocked | MV2D tiny runtime was attempted in `calibguard-mv2d`; no prediction was produced before timeout |
 | LabelGen | `out/labelgen/full_report.json`, `out/labelgen/calib_results.jsonl` | backend T0 cache ready | leakage-free `Tb` generated from BEVCalib backend |
@@ -100,6 +101,7 @@
 ## Next Required Artifacts
 
 1. Resolve strict LabelGen distribution after 3000 labels: BEVCalib main table still has `+=87/3000 = 2.90%` and `-=45/3000 = 1.50%`; v3 does not change that main table.
+1a. Manual review is paused for now; the non-manual full Det/Evid branch has advanced to a 34,149-row token index and full current-T0 info cache with forbidden-key audit pass. Full BEVFusion inference is still pending and must not be treated as full detector evidence yet.
 2. v3 diagnostic rescue improved beneficial density but failed harmful density: diagnostic main+v3 gives `+=123/3800 = 3.24%`, `-=51/3800 = 1.34%`.
 3. v4 harmful-specific rescue improved harmful density to `18/800 = 2.25%`, but still fails the 3% line; only the `any_harmful_neighbor_tight` sub-arm is locally promising at `8/247 = 3.24%`.
 4. v5 tighter harmful-neighbor diagnostic found only 79 remaining candidates and did not reproduce the v4 local signal: `-=1/79 = 1.27%`.
