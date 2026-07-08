@@ -57,6 +57,8 @@ VALID_CONFIDENCE = {"low", "medium", "high"}
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--returned-dir", type=Path, default=DEFAULT_RETURNED_DIR)
+    parser.add_argument("--source-visual", type=Path, default=SOURCE_VISUAL)
+    parser.add_argument("--source-mechanism", type=Path, default=SOURCE_MECHANISM)
     parser.add_argument("--visual", type=Path, default=None)
     parser.add_argument("--mechanism", type=Path, default=None)
     parser.add_argument("--out-json", type=Path, default=OUT_JSON)
@@ -195,8 +197,8 @@ def main() -> None:
 
     handoff = read_json(HANDOFF_AUDIT)
     archive = read_json(ARCHIVE_MANIFEST)
-    source_visual = pd.read_csv(SOURCE_VISUAL)
-    source_mechanism = pd.read_csv(SOURCE_MECHANISM)
+    source_visual = pd.read_csv(args.source_visual)
+    source_mechanism = pd.read_csv(args.source_mechanism)
     visual = read_csv_if_exists(returned_visual)
     mechanism = read_csv_if_exists(returned_mechanism)
 
@@ -288,8 +290,8 @@ def main() -> None:
             "does_not_release_gate": True,
         },
         "inputs": {
-            "source_visual": rel(SOURCE_VISUAL),
-            "source_mechanism": rel(SOURCE_MECHANISM),
+            "source_visual": rel(args.source_visual),
+            "source_mechanism": rel(args.source_mechanism),
             "handoff_audit": rel(HANDOFF_AUDIT),
             "archive_manifest": rel(ARCHIVE_MANIFEST),
         },
