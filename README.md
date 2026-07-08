@@ -39,6 +39,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - 已补 review kit handoff audit：记录 codebook、两张复核表、40 张视觉 panel assets 和相关审计文件的哈希，当前状态为可交付等待外部独立复核；这不是复核完成
 - 已生成 external reviewer bundle：包含 codebook、两张复核表、contact sheet 和 40 张 panel assets，状态为可发送给外部 reviewer；这仍不是复核完成
 - 已生成 external reviewer bundle archive：单文件归档只包含 reviewer-facing 白名单材料和 40 张 panel assets，状态为可发送；这仍不是复核完成
+- 已补 external reviewer archive roundtrip audit：归档可解包，成员、哈希、40 张 panel、两张复核 CSV 行数和空白复核字段均通过；这仍不是复核完成
 - 已补 returned-review intake precheck：当前尚未收到外部 reviewer 返回的两张完成表，状态为等待返回；该预检不会生成 reviewed packet
 - 已补 independent-review merge gate：当前视觉盲审 `0/40`、机制判读 `0/131` 完成，merge 被拒收；空复核、非法枚举或误改上下文列都不会生成 reviewed packet
 - 已补 reviewed-packet confirmation 入口：confirmation audit 支持 `--packet out/labelgen/label_noise_mechanism_confirmation_packet_reviewed.csv`；当前 reviewed packet 不存在，所以不能得出机制确认
@@ -101,6 +102,7 @@ CalibNeed 的在线输出只有两种：`trigger_calibration` 或 `defer`。
 - `out/labelgen/independent_review_kit/review_kit_handoff_audit.json` 记录复核包交付审计：文件存在、哈希、40 张视觉 panel assets、空白复核字段、return contract、blinding 和 self-test 均对齐。
 - `out/labelgen/independent_review_kit/external_reviewer_bundle/` 是可发送给外部 reviewer 的离线复核包：codebook、两张 CSV、contact sheet 和 40 张 panel 图片。
 - `out/labelgen/independent_review_kit/external_reviewer_bundle.tar.gz` 和 `external_reviewer_bundle_archive_manifest.json` 是可发送给外部 reviewer 的单文件归档及白名单审计；不代表 reviewer 已填写。
+- `out/labelgen/independent_review_kit/external_reviewer_bundle_archive_roundtrip_audit.json` 记录该归档的解包一致性审计；不代表 reviewer 已填写。
 - `out/labelgen/independent_review_kit/returned_review_intake_precheck.json` 是外部 reviewer 返回物的 merge 前预检；当前缺少返回 CSV，所以不会进入 merge。
 - `out/labelgen/independent_review_kit/merge_readiness_audit.json` 记录复核合并门：当前 review kit 不完整，且会拒收非法枚举或非填写列漂移，不能生成 reviewed packet。
 - `out/labelgen/independent_review_kit/reviewed_confirmation_precheck.json` 记录提前审计 reviewed packet 的结果：reviewed packet 缺失，不能确认机制。

@@ -61,6 +61,7 @@ def main() -> None:
     review_kit_handoff = read_json("out/labelgen/independent_review_kit/review_kit_handoff_audit.json")
     review_bundle = read_json("out/labelgen/independent_review_kit/external_reviewer_bundle/bundle_manifest.json")
     review_archive = read_json("out/labelgen/independent_review_kit/external_reviewer_bundle_archive_manifest.json")
+    review_archive_roundtrip = read_json("out/labelgen/independent_review_kit/external_reviewer_bundle_archive_roundtrip_audit.json")
     returned_review_intake = read_json("out/labelgen/independent_review_kit/returned_review_intake_precheck.json")
     review_merge = read_json("out/labelgen/independent_review_kit/merge_readiness_audit.json")
     reviewed_confirmation_precheck = read_json("out/labelgen/independent_review_kit/reviewed_confirmation_precheck.json")
@@ -117,6 +118,7 @@ def main() -> None:
             "label_noise_review_kit_handoff_audit": bool(review_kit_handoff),
             "label_noise_external_review_bundle": bool(review_bundle),
             "label_noise_external_review_archive": bool(review_archive),
+            "label_noise_external_review_archive_roundtrip": bool(review_archive_roundtrip),
             "label_noise_returned_review_intake_precheck": bool(returned_review_intake),
             "label_noise_independent_review_merge_gate": bool(review_merge),
             "label_noise_reviewed_confirmation_precheck": bool(reviewed_confirmation_precheck),
@@ -438,6 +440,19 @@ def main() -> None:
                     else "External review archive manifest is missing."
                 ),
             },
+            "label_noise_external_review_archive_roundtrip": {
+                "status": review_archive_roundtrip.get("status", "missing"),
+                "reason": (
+                    f"External review archive roundtrip status={review_archive_roundtrip.get('status')}; "
+                    f"files after extraction={review_archive_roundtrip.get('checks', {}).get('extracted_file_count')}, "
+                    f"panel files={review_archive_roundtrip.get('checks', {}).get('panel_count')}, "
+                    f"visual rows={review_archive_roundtrip.get('checks', {}).get('visual_rows')}, "
+                    f"mechanism rows={review_archive_roundtrip.get('checks', {}).get('mechanism_rows')}; "
+                    "this only checks package recoverability and does not complete independent review."
+                    if review_archive_roundtrip
+                    else "External review archive roundtrip audit is missing."
+                ),
+            },
             "label_noise_returned_review_intake_precheck": {
                 "status": returned_review_intake.get("status", "missing"),
                 "reason": (
@@ -540,6 +555,7 @@ def main() -> None:
             "Review-kit handoff audit is materialized with file hashes and visual panel asset checks, and confirms the package is ready to send for external review.",
             "External reviewer bundle is materialized with codebook, review CSVs, contact sheet, and panel assets.",
             "External reviewer bundle archive is materialized as a single-file, whitelist-audited offline handoff package.",
+            "External reviewer bundle archive roundtrip audit is materialized and verifies extraction, hashes, row counts, and blank review fields.",
             "Returned-review intake precheck is materialized and currently waits for completed external reviewer CSVs.",
             "Independent-review merge gate is materialized and currently rejects the empty review kit, invalid enum values, and immutable context drift.",
             "Reviewed-packet confirmation precheck is materialized and currently reports the reviewed packet is missing.",
