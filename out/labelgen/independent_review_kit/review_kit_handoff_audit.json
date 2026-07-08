@@ -49,8 +49,8 @@
     },
     "out/labelgen/independent_review_kit/review_pipeline_selftest.json": {
       "exists": true,
-      "sha256": "2192a05a858f26ac721c7647682970fd8401b5898ad8eac2b53246ee33e0f94f",
-      "bytes": 770
+      "sha256": "2632949fee18f804e09be3cb9e82cb5a46d525fee7ade2a727d6bb2ec9fee557",
+      "bytes": 976
     }
   },
   "checks": {

@@ -38,6 +38,7 @@
     "label_noise_review_kit_handoff_audit": true,
     "label_noise_external_review_bundle": true,
     "label_noise_external_review_archive": true,
+    "label_noise_external_review_archive_roundtrip": true,
     "label_noise_returned_review_intake_precheck": true,
     "label_noise_independent_review_merge_gate": true,
     "label_noise_reviewed_confirmation_precheck": true,
@@ -180,6 +181,10 @@
       "status": "archive_ready_for_external_review",
       "reason": "External review archive ready=True; allowed files=46, panel files=40, disallowed files=0, archive content matches allowed files=True; this is a single-file reviewer handoff package only and does not complete independent review."
     },
+    "label_noise_external_review_archive_roundtrip": {
+      "status": "archive_roundtrip_passed",
+      "reason": "External review archive roundtrip status=archive_roundtrip_passed; files after extraction=46, panel files=40, visual rows=40, mechanism rows=131; this only checks package recoverability and does not complete independent review."
+    },
     "label_noise_returned_review_intake_precheck": {
       "status": "awaiting_returned_independent_review",
       "reason": "Returned-review intake status=awaiting_returned_independent_review; missing returned files=['out/labelgen/independent_review_kit/returned_external_review/visual_first_pass_blinded.csv', 'out/labelgen/independent_review_kit/returned_external_review/mechanism_second_pass_adjudication.csv']; ready for merge gate=False; this precheck does not merge reviews or complete independent confirmation."
@@ -245,6 +250,7 @@
     "Review-kit handoff audit is materialized with file hashes and visual panel asset checks, and confirms the package is ready to send for external review.",
     "External reviewer bundle is materialized with codebook, review CSVs, contact sheet, and panel assets.",
     "External reviewer bundle archive is materialized as a single-file, whitelist-audited offline handoff package.",
+    "External reviewer bundle archive roundtrip audit is materialized and verifies extraction, hashes, row counts, and blank review fields.",
     "Returned-review intake precheck is materialized and currently waits for completed external reviewer CSVs.",
     "Independent-review merge gate is materialized and currently rejects the empty review kit, invalid enum values, and immutable context drift.",
     "Reviewed-packet confirmation precheck is materialized and currently reports the reviewed packet is missing.",
