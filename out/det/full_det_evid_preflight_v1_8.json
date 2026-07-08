@@ -1,0 +1,144 @@
+{
+  "schema_version": "calibneed.full_det_evid_preflight.v1",
+  "protocol_version": "v1.8",
+  "status": "full_det_evid_preflight_ready_info_cache_pending",
+  "online_boundary": {
+    "preflight_only": true,
+    "does_not_run_detector": true,
+    "does_not_generate_labels": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_change_main_label_table": true,
+    "does_not_release_gate": true,
+    "manual_steps_skipped": true
+  },
+  "inputs": {
+    "perturb_manifest": "out/perturb/manifest.csv",
+    "train_info": "/home/jasongao/Data/CalibGuard/nuscenes/nuscenes_infos_10sweeps_train.pkl",
+    "val_info": "/home/jasongao/Data/CalibGuard/nuscenes/nuscenes_infos_10sweeps_val.pkl",
+    "det_3000_report": "out/det/t0_3000_manifest.json",
+    "evid_3000_report": "out/evid/rep.json"
+  },
+  "outputs": {
+    "token_index": "out/det/full_det_token_index.csv",
+    "preflight_json": "out/det/full_det_evid_preflight_v1_8.json",
+    "preflight_md": "out/det/full_det_evid_preflight_v1_8.md"
+  },
+  "coverage": {
+    "perturb_total_scenes": 850,
+    "perturb_total_samples": 34149,
+    "manifest_scene_count": 850,
+    "nusc_sample_rows": 34149,
+    "info_token_count": 34149,
+    "token_index_rows": 34149,
+    "token_index_unique_tokens": 34149,
+    "missing_manifest_scene_count": 0,
+    "missing_info_token_count": 0,
+    "level_counts": {
+      "mild": 8563,
+      "severe": 8553,
+      "medium": 8548,
+      "nominal": 8485
+    },
+    "split_counts": {
+      "tr": 20489,
+      "te": 6838,
+      "dev": 6822
+    },
+    "existing_3000_detector_unique_tokens": 3000
+  },
+  "cache_state": {
+    "full_info_cache": "/home/jasongao/Data/CalibGuard/nuscenes/calibneed_full_det_T0.pkl",
+    "full_info_cache_exists": false,
+    "full_info_cache_bytes": null,
+    "full_info_forbidden_key_audit": "out/det/full_det_T0_forbidden_key_audit.json",
+    "full_info_forbidden_key_audit_exists": false,
+    "full_detector_pred": "out/det/full_det_pred.parquet",
+    "full_detector_pred_exists": false,
+    "full_detector_report": "out/det/full_det_manifest.json",
+    "full_detector_report_exists": false,
+    "source_info_has_forbidden_keys_examples": [
+      {
+        "token": "e93e98b63d3b40209056d129dc53ceee",
+        "keys": [
+          "gt_boxes",
+          "gt_boxes_token",
+          "gt_boxes_velocity",
+          "gt_names",
+          "num_lidar_pts",
+          "num_radar_pts"
+        ]
+      },
+      {
+        "token": "14d5adfe50bb4445bc3aa5fe607691a8",
+        "keys": [
+          "gt_boxes",
+          "gt_boxes_token",
+          "gt_boxes_velocity",
+          "gt_names",
+          "num_lidar_pts",
+          "num_radar_pts"
+        ]
+      },
+      {
+        "token": "ae4e0c3aa3f24c91aab599e8b54e9264",
+        "keys": [
+          "gt_boxes",
+          "gt_boxes_token",
+          "gt_boxes_velocity",
+          "gt_names",
+          "num_lidar_pts",
+          "num_radar_pts"
+        ]
+      },
+      {
+        "token": "8de7ec06e1ac48c689c4d24d6cc64fd7",
+        "keys": [
+          "gt_boxes",
+          "gt_boxes_token",
+          "gt_boxes_velocity",
+          "gt_names",
+          "num_lidar_pts",
+          "num_radar_pts"
+        ]
+      },
+      {
+        "token": "ba94cb79ebc74614bc2442185cb53c26",
+        "keys": [
+          "gt_boxes",
+          "gt_boxes_token",
+          "gt_boxes_velocity",
+          "gt_names",
+          "num_lidar_pts",
+          "num_radar_pts"
+        ]
+      }
+    ]
+  },
+  "disk": {
+    "workspace_free_gib": 594.66,
+    "data_free_gib": 594.66
+  },
+  "current_blocker": {
+    "label_distribution_pass": false,
+    "label_counts": {
+      "0": 2302,
+      "U": 566,
+      "+": 87,
+      "-": 45
+    },
+    "first_hard_blocker_remains_evid_a": true
+  },
+  "blocking_reasons": [],
+  "next_nonmanual_commands": [
+    "CALIBNEED_TOKEN_CSV=out/det/full_det_token_index.csv CALIBNEED_INFO_OUT=/home/jasongao/Data/CalibGuard/nuscenes/calibneed_full_det_T0.pkl CALIBNEED_INFO_AUDIT_OUT=out/det/full_det_T0_forbidden_key_audit.json python scripts/build_t0_info_cache_from_tokens.py",
+    "CALIBNEED_DET_INFO_CACHE=/home/jasongao/Data/CalibGuard/nuscenes/calibneed_full_det_T0.pkl CALIBNEED_DET_INFO_NAME=calibneed_full_det_T0.pkl CALIBNEED_DET_OUT=full_det_pred.parquet CALIBNEED_DET_REPORT=full_det_manifest.json python scripts/run_det_from_info_cache.py"
+  ],
+  "decision": {
+    "can_prepare_full_t0_info_cache": true,
+    "can_start_gate": false,
+    "can_claim_full_det_complete": false,
+    "manual_review_required_for_label_noise_confirmation": true,
+    "manual_review_currently_skipped": true
+  }
+}
