@@ -116,7 +116,12 @@ def main() -> None:
                 unsafe_members = sorted(m.name for m in members if not safe_member_name(m.name))
                 if not unsafe_members:
                     for member in members:
-                        tar.extract(member, tmp_path)
+                        extracted = tar.extractfile(member)
+                        if extracted is None:
+                            continue
+                        target = tmp_path / member.name
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        target.write_bytes(extracted.read())
 
             missing_members = sorted(set(expected_members) - set(archive_members))
             extra_members = sorted(set(archive_members) - set(expected_members))
