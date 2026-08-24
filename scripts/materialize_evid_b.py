@@ -16,13 +16,14 @@ import pandas as pd
 from nuscenes.nuscenes import NuScenes
 
 from calibneed_geometry import cam2lidar_to_lidar2cam, patch_cam_front_with_t0, sensor2lidar_to_cam2lidar
+from calibneed_paths import DATA_ROOT, NUSCENES_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out" / "evid"
 OUT.mkdir(parents=True, exist_ok=True)
 
-DATA = Path("/home/jasongao/Data/CalibGuard")
-NUSCENES = DATA / "nuscenes"
+DATA = DATA_ROOT
+NUSCENES = NUSCENES_ROOT
 TRAIN_INFO = NUSCENES / "nuscenes_infos_10sweeps_train.pkl"
 VAL_INFO = NUSCENES / "nuscenes_infos_10sweeps_val.pkl"
 PERTURB_MANIFEST = ROOT / "out" / "perturb" / "manifest.csv"
@@ -210,7 +211,8 @@ def ego_features(info: dict[str, Any], prev_info: dict[str, Any] | None) -> dict
         yaw_rate = 0.0
     else:
         prev_pose = global_pose(prev_info)
-        dt = max(1e-6, float(info.get("timestamp", 0.0)) - float(prev_info.get("timestamp", 0.0)))
+        # nuScenes timestamps are microseconds; motion features use SI units.
+        dt = max(1e-6, (float(info.get("timestamp", 0.0)) - float(prev_info.get("timestamp", 0.0))) / 1e6)
         dist = float(np.linalg.norm(pose[:3, 3] - prev_pose[:3, 3]))
         prev_yaw = yaw_from_rot(prev_pose[:3, :3])
         speed = dist / dt

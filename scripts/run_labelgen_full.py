@@ -26,15 +26,14 @@ import numpy as np
 import torch
 
 from calibneed_geometry import build_t0_cam2lidar, cam2lidar_to_lidar2cam, lidar2cam_to_cam2lidar
+from calibneed_paths import BEVCALIB_ROOT, DATA_ROOT, NUSCENES_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "labelgen"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-CALIBGUARD = Path("/home/jasongao/Study/CalibGuard")
-DATA = Path("/home/jasongao/Data/CalibGuard")
-NUSCENES = DATA / "nuscenes"
-BEVCALIB_ROOT = CALIBGUARD / "external" / "BEVCalib"
+DATA = DATA_ROOT
+NUSCENES = NUSCENES_ROOT
 BEVCALIB_NUSCENES = BEVCALIB_ROOT / "nuscenes-bev-calib"
 CKPT_PATH = DATA / "BEVCalib" / "ckpts" / "nuscenes.pth"
 PERTURB_MANIFEST = ROOT / "out" / "perturb" / "manifest.csv"
@@ -45,36 +44,33 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 sys.path.insert(0, str(BEVCALIB_ROOT))
 sys.path.insert(0, str(BEVCALIB_NUSCENES))
 
-from transformers import SwinConfig, SwinModel  # noqa: E402
-
-_orig_swin_from_pretrained = SwinModel.from_pretrained
-
-
-def _local_swin_from_pretrained(path_or_repo_id: Any, *args: Any, **kwargs: Any) -> SwinModel:
-    if "swin-tiny-patch4-window7-224" in str(path_or_repo_id):
-        cfg = SwinConfig(
-            image_size=224,
-            patch_size=4,
-            window_size=7,
-            embed_dim=96,
-            depths=[2, 2, 6, 2],
-            num_heads=[3, 6, 12, 24],
-        )
-        return SwinModel(cfg)
-    return _orig_swin_from_pretrained(path_or_repo_id, *args, **kwargs)
-
-
-SwinModel.from_pretrained = _local_swin_from_pretrained
-
-from core.bev_calib import BEVCalib  # noqa: E402
 from nuscenes.nuscenes import NuScenes  # noqa: E402
-from nuscenes_dataset import NuscenesDataset  # noqa: E402
 
 MODEL_LOAD_AUDIT: dict[str, int] = {}
 
 
-def load_model() -> BEVCalib:
+def load_model() -> Any:
     global MODEL_LOAD_AUDIT
+    from transformers import SwinConfig, SwinModel
+
+    original_from_pretrained = SwinModel.from_pretrained
+
+    def local_from_pretrained(path_or_repo_id: Any, *args: Any, **kwargs: Any) -> SwinModel:
+        if "swin-tiny-patch4-window7-224" in str(path_or_repo_id):
+            config = SwinConfig(
+                image_size=224,
+                patch_size=4,
+                window_size=7,
+                embed_dim=96,
+                depths=[2, 2, 6, 2],
+                num_heads=[3, 6, 12, 24],
+            )
+            return SwinModel(config)
+        return original_from_pretrained(path_or_repo_id, *args, **kwargs)
+
+    SwinModel.from_pretrained = local_from_pretrained
+    from core.bev_calib import BEVCalib
+
     cfg_path = DATA / "BEVCalib" / "ckpts" / "nuscenes_hf" / "config.json"
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     model = BEVCalib(deformable=cfg["deformable"], bev_encoder=cfg["bev_encoder"]).to(DEVICE)
@@ -116,7 +112,7 @@ def apply_delta(t_ref_l2c: np.ndarray, delta_deg: tuple[float, float, float], de
 
 
 def predict_backend_tb(
-    model: BEVCalib,
+    model: Any,
     img_tensor: torch.Tensor,
     pc_tensor: torch.Tensor,
     init_t_l2c: torch.Tensor,
@@ -185,6 +181,8 @@ def load_perturb() -> dict[str, dict[str, str]]:
 
 
 def main() -> None:
+    from nuscenes_dataset import NuscenesDataset
+
     nusc = NuScenes(version="v1.0-trainval", dataroot=str(NUSCENES), verbose=False)
     sample_to_scene = sample_to_scene_map(nusc)
     perturb = load_perturb()
@@ -221,8 +219,9 @@ def main() -> None:
         delta_cm = (float(pert["tx_cm"]), float(pert["ty_cm"]), float(pert["tz_cm"]))
         t0_l2c = apply_delta(t_ref_l2c, delta_deg, delta_cm)
 
-        img_cv = cv2.cvtColor(np.array(img_pil), cv2.COLOR_RGB2BGR)
-        img_proc, k_proc = crop_and_resize(img_cv, target_size, k_raw)
+        # crop_and_resize performs the single RGB->BGR conversion expected by
+        # the backend; converting here as well would silently swap back to RGB.
+        img_proc, k_proc = crop_and_resize(np.array(img_pil), target_size, k_raw)
 
         img_tensor = torch.from_numpy(img_proc).float().permute(2, 0, 1).unsqueeze(0).to(DEVICE)
         pc_tensor = torch.from_numpy(pc).float().unsqueeze(0).to(DEVICE)

@@ -13,11 +13,12 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from calibneed_paths import NUSCENES_ROOT
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "det"
-DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
-TRAIN_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_train.pkl"
-VAL_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_val.pkl"
+TRAIN_INFO = NUSCENES_ROOT / "nuscenes_infos_10sweeps_train.pkl"
+VAL_INFO = NUSCENES_ROOT / "nuscenes_infos_10sweeps_val.pkl"
 SMOKE_PRED = OUT_DIR / "smoke_pred.parquet"
 PAIRED_SENSITIVITY_PRED = OUT_DIR / "paired_sensitivity_pred.parquet"
 LIDAR_CONTROL_PRED = OUT_DIR / "lidar_control_pred.parquet"
@@ -106,7 +107,7 @@ def compute_per_sample_quality(
 def main() -> None:
     pred_source = PAIRED_SENSITIVITY_PRED if PAIRED_SENSITIVITY_PRED.exists() else SMOKE_PRED
     pred_df = pd.read_parquet(pred_source)
-    print(f"Loading GT infos...")
+    print("Loading GT infos...")
     gt_infos = load_gt_infos()
     print(f"Loaded {len(gt_infos)} GT infos")
 
@@ -136,11 +137,19 @@ def main() -> None:
 
     # Protocol §5.2.A asks whether detection scores degrade with extrinsic perturbation.
     primary_metric = "mean_score"
-    primary_values = [level_stats[l][primary_metric] for l in ["nominal", "mild", "medium", "severe"] if l in level_stats]
+    primary_values = [
+        level_stats[level][primary_metric]
+        for level in ["nominal", "mild", "medium", "severe"]
+        if level in level_stats
+    ]
     strict_monotonic_degradation = all(primary_values[i] >= primary_values[i + 1] for i in range(len(primary_values) - 1))
     tolerant_monotonic_degradation = all(primary_values[i] >= primary_values[i + 1] - 0.001 for i in range(len(primary_values) - 1))
     monotonic_degradation = strict_monotonic_degradation
-    recalls = [level_stats[l]["recall_mean"] for l in ["nominal", "mild", "medium", "severe"] if l in level_stats]
+    recalls = [
+        level_stats[level]["recall_mean"]
+        for level in ["nominal", "mild", "medium", "severe"]
+        if level in level_stats
+    ]
     recall_monotonic_degradation = all(recalls[i] >= recalls[i + 1] for i in range(len(recalls) - 1))
 
     nominal_recall = level_stats.get("nominal", {}).get("recall_mean", 0)
@@ -208,9 +217,9 @@ def main() -> None:
                 "matched_mean": float(sub["matched"].mean()),
             }
         lidar_recalls = [
-            lidar_level_stats[l]["recall_mean"]
-            for l in ["nominal", "mild", "medium", "severe"]
-            if l in lidar_level_stats
+            lidar_level_stats[level]["recall_mean"]
+            for level in ["nominal", "mild", "medium", "severe"]
+            if level in lidar_level_stats
         ]
         lidar_nominal = lidar_level_stats.get("nominal", {}).get("recall_mean", 0)
         lidar_severe = lidar_level_stats.get("severe", {}).get("recall_mean", 0)
@@ -280,7 +289,7 @@ def main() -> None:
 
     print(f"\nSensitivity check: {'PASSED' if protocol_pass else 'NOT PASSED'} under v1.8 ({primary_metric} degradation: {degradation:.6f})")
     print(f"Monotonic: {monotonic_degradation}")
-    print(f"Report → out/det/sensitivity_report.json")
+    print("Report → out/det/sensitivity_report.json")
 
 
 if __name__ == "__main__":

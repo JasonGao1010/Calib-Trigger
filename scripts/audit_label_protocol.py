@@ -4,18 +4,17 @@
 from __future__ import annotations
 
 import json
-import pickle
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import pandas as pd
 from nuscenes.nuscenes import NuScenes
+
+from calibneed_paths import NUSCENES_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out" / "labelgen"
 LABELS = OUT / "perbox_labels.csv"
-NUSCENES_ROOT = Path("/home/jasongao/Data/CalibGuard/nuscenes")
 PROJECTION_AUDIT = OUT / "projection_anomaly_audit.json"
 CROSS_BACKEND_READINESS = OUT / "cross_backend_readiness_audit.json"
 

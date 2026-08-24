@@ -15,21 +15,19 @@ import pandas as pd
 import torch
 
 from calibneed_geometry import patch_cam_front_with_t0, sha256_file
+from calibneed_paths import DATA_ROOT, NUSCENES_ROOT, OPENPCDET_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "det"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-CALIBGUARD_ROOT = Path("/home/jasongao/Study/CalibGuard")
-DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
-OPENPCDET_ROOT = CALIBGUARD_ROOT / "external" / "OpenPCDet"
 OPENPCDET_TOOLS = OPENPCDET_ROOT / "tools"
 
 CFG_FILE = OPENPCDET_TOOLS / "cfgs" / "nuscenes_models" / "bevfusion.yaml"
 CKPT = DATA_ROOT / "checkpoints" / "openpcdet_bevfusion" / "openpcdet-bevfusion.pth"
 SWINT = DATA_ROOT / "checkpoints" / "openpcdet_bevfusion" / "swint-nuimages-pretrained.pth"
-VAL_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_val.pkl"
-TRAIN_INFO = DATA_ROOT / "nuscenes" / "nuscenes_infos_10sweeps_train.pkl"
+VAL_INFO = NUSCENES_ROOT / "nuscenes_infos_10sweeps_val.pkl"
+TRAIN_INFO = NUSCENES_ROOT / "nuscenes_infos_10sweeps_train.pkl"
 SMOKE_PRED = OUT_DIR / "smoke_pred.parquet"
 PAIRED_INFO_NAME = "calibneed_det_paired_sensitivity.pkl"
 

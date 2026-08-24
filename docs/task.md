@@ -33,5 +33,5 @@ y_i^b ∈ {+, -, 0, U}：通过 per-box 多指标统计检验生成（协议 §5
 ## 基本信息
 
 - 数据集：nuScenes trainval，34,149 samples，850 scenes
-- 标定后端：BEV calib, I2P calib（复现自已有项目）
-- 检测器：待 LabelGen 阶段选定（DET_A），保留 DET_B 做泛化验证
+- 标定后端：BEVCalib、I2PNet
+- 主检测器：BEVFusion；TransFusion-LiDAR 作为外参不敏感对照，MV2D 作为备选跨检测器验证

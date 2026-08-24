@@ -12,14 +12,15 @@ import os
 import random
 from pathlib import Path
 
-import numpy as np
 from nuscenes.nuscenes import NuScenes
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "perturb"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-NUSCENES_ROOT = "/home/jasongao/Data/CalibGuard/nuscenes"
+NUSCENES_ROOT = Path(
+    os.environ.get("CALIBNEED_NUSCENES_ROOT", "data/nuscenes")
+).expanduser()
 RANDOM_SEED = 42
 
 # Perturbation level definitions (per protocol §3.4)
@@ -41,19 +42,28 @@ def sample_delta(rng: random.Random, level: str) -> dict:
     spec = LEVELS[level]
     rot_lo, rot_hi = spec["rot_deg"]
     trans_lo, trans_hi = spec["trans_cm"]
+
+    # The protocol bounds component magnitudes, not directions. Sampling a
+    # fresh sign prevents every synthetic offset from sharing the same octant.
+    def signed(lo: float, hi: float) -> float:
+        magnitude = rng.uniform(lo, hi)
+        return magnitude if rng.random() < 0.5 else -magnitude
+
     return {
-        "roll_deg": round(rng.uniform(rot_lo, rot_hi), 6),
-        "pitch_deg": round(rng.uniform(rot_lo, rot_hi), 6),
-        "yaw_deg": round(rng.uniform(rot_lo, rot_hi), 6),
-        "tx_cm": round(rng.uniform(trans_lo, trans_hi), 6),
-        "ty_cm": round(rng.uniform(trans_lo, trans_hi), 6),
-        "tz_cm": round(rng.uniform(trans_lo, trans_hi), 6),
+        "roll_deg": round(signed(rot_lo, rot_hi), 6),
+        "pitch_deg": round(signed(rot_lo, rot_hi), 6),
+        "yaw_deg": round(signed(rot_lo, rot_hi), 6),
+        "tx_cm": round(signed(trans_lo, trans_hi), 6),
+        "ty_cm": round(signed(trans_lo, trans_hi), 6),
+        "tz_cm": round(signed(trans_lo, trans_hi), 6),
     }
 
 
 def main() -> None:
     rng = random.Random(RANDOM_SEED)
-    nusc = NuScenes(version="v1.0-trainval", dataroot=NUSCENES_ROOT, verbose=False)
+    nusc = NuScenes(
+        version="v1.0-trainval", dataroot=str(NUSCENES_ROOT), verbose=False
+    )
 
     # Collect scenes and samples
     scenes = []

@@ -17,20 +17,20 @@ from scipy.stats import binomtest, wilcoxon
 from shapely.geometry import Polygon
 
 from calibneed_geometry import patch_cam_front_from_lidar2cam
+from calibneed_paths import DATA_ROOT, NUSCENES_ROOT, OPENPCDET_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "labelgen"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-CALIBGUARD = Path("/home/jasongao/Study/CalibGuard")
-DATA = Path("/home/jasongao/Data/CalibGuard")
-OPENPCDET = CALIBGUARD / "external" / "OpenPCDet"
+DATA = DATA_ROOT
+OPENPCDET = OPENPCDET_ROOT
 OPENPCDET_TOOLS = OPENPCDET / "tools"
 CFG = OPENPCDET_TOOLS / "cfgs" / "nuscenes_models" / "bevfusion.yaml"
 CKPT = DATA / "checkpoints" / "openpcdet_bevfusion" / "openpcdet-bevfusion.pth"
 SWINT = DATA / "checkpoints" / "openpcdet_bevfusion" / "swint-nuimages-pretrained.pth"
-TRAIN_PKL = DATA / "nuscenes/nuscenes_infos_10sweeps_train.pkl"
-VAL_PKL = DATA / "nuscenes/nuscenes_infos_10sweeps_val.pkl"
+TRAIN_PKL = NUSCENES_ROOT / "nuscenes_infos_10sweeps_train.pkl"
+VAL_PKL = NUSCENES_ROOT / "nuscenes_infos_10sweeps_val.pkl"
 LABELGEN_OUT = Path(os.environ.get("CALIBNEED_LABELGEN_OUT", str(ROOT / "out" / "labelgen" / "calib_results.jsonl")))
 SMOKE_PRED = Path(os.environ.get("CALIBNEED_DET_PRED", str(ROOT / "out" / "det" / "smoke_pred.parquet")))
 N_SAMPLES = int(os.environ.get("CALIBNEED_PERBOX_N", "500"))
@@ -298,8 +298,6 @@ def main() -> None:
     print("Loading data...")
     infos = load_infos()
     smoke_df = pd.read_parquet(SMOKE_PRED)
-    smoke_tokens = set(smoke_df["sample_token"])
-
     tb_preds: dict[str, dict[str, Any]] = {}
     with LABELGEN_OUT.open(encoding="utf-8") as f:
         for line in f:

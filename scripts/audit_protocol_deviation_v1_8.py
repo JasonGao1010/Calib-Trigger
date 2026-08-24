@@ -28,7 +28,6 @@ def main() -> None:
     full_det_preflight = read_json("out/det/full_det_evid_preflight_v1_8.json")
     full_det_info_audit = read_json("out/det/full_det_T0_forbidden_key_audit.json")
     labels = read_json("out/labelgen/label_audit.json")
-    protocol = read_json("out/labelgen/label_protocol_audit.json")
     obs = read_json("out/obs/smoke_report.json")
     projection = read_json("out/labelgen/projection_anomaly_audit.json")
     cross_backend = read_json("out/labelgen/cross_backend_readiness_audit.json")
@@ -545,7 +544,7 @@ def main() -> None:
         "invalidated_or_archived": {
             "legacy_labelgen_smoke": True,
             "legacy_pipeline_1k": True,
-            "proxy_scripts": "archive/proxy/",
+            "proxy_scripts_removed": True,
         },
         "fixed_in_workspace": [
             "Shared geometry helper composes T0 as cam2lidar right-multiplied by camera-frame delta.",

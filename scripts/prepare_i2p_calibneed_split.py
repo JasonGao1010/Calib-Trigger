@@ -31,11 +31,10 @@ import numpy as np
 import pandas as pd
 
 from calibneed_geometry import cam2lidar_to_lidar2cam, sensor2lidar_to_cam2lidar
+from calibneed_paths import DATA_ROOT, I2PNET_ROOT, NUSCENES_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
-NUSCENES = DATA_ROOT / "nuscenes"
-I2PNET_ROOT = Path("/home/jasongao/Study/CalibGuard/external/I2PNet")
+NUSCENES = NUSCENES_ROOT
 I2PNET_SPLIT = I2PNET_ROOT / "nuScenes_datasplit" / "test_dataset_randominfo_proj_day.list"
 I2PNET_DATA_ROOT = DATA_ROOT / "I2PNet" / "nuscenes_root"
 OUT_DIR = ROOT / "out" / "i2p"
@@ -211,11 +210,11 @@ def main() -> None:
         "i2pnet_data_root": str(I2PNET_DATA_ROOT),
         "link_state": link_state,
         "next_command": (
-            "cd /home/jasongao/Study/CalibGuard/external/I2PNet && "
+            "cd $CALIBNEED_I2PNET_ROOT && "
             "PYTHONPATH=src/projectPN/fused_conv_select:$PYTHONPATH "
             "python evaluation_proj.py --batch_size 4 --num_workers 0 --gpu 0 "
             "--dataset nus_corr_nolidar "
-            "--log_dir /home/jasongao/Data/CalibGuard/checkpoints/i2pnet/nus_large/log_nus_corr_proj_raw_xyzcenter "
+            "--log_dir $CALIBNEED_DATA_ROOT/checkpoints/i2pnet/nus_large/log_nus_corr_proj_raw_xyzcenter "
             "--checkpoint_path model_rotation_best.pt --network modellearn_proj_center "
             "--modelcfg config_proj_lidarcenter_nus --rot_test 10 --eval_seed "
             f"{args.eval_seed}"

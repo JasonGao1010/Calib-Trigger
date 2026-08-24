@@ -18,10 +18,11 @@ from typing import Any
 import pandas as pd
 from nuscenes.nuscenes import NuScenes
 
+from calibneed_paths import NUSCENES_ROOT
+
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = Path("/home/jasongao/Data/CalibGuard")
-NUSCENES = DATA / "nuscenes"
+NUSCENES = NUSCENES_ROOT
 TRAIN_INFO = NUSCENES / "nuscenes_infos_10sweeps_train.pkl"
 VAL_INFO = NUSCENES / "nuscenes_infos_10sweeps_val.pkl"
 PERTURB_MANIFEST = ROOT / "out" / "perturb" / "manifest.csv"
@@ -300,8 +301,8 @@ def main() -> None:
             "why": "This is only a changed diagnostic candidate set based on weak enrichment slices; it must be validated by BEVFusion/BEVCalib strict labels before any claim.",
         },
         "next_commands": [
-            "CALIBNEED_TOKEN_CSV=out/labelgen/strict_enrichment_rescue_candidates_v3.csv CALIBNEED_INFO_OUT=/home/jasongao/Data/CalibGuard/nuscenes/calibneed_strict_enrichment_rescue_v3_T0.pkl python scripts/build_t0_info_cache_from_tokens.py",
-            "CALIBNEED_DET_INFO_CACHE=/home/jasongao/Data/CalibGuard/nuscenes/calibneed_strict_enrichment_rescue_v3_T0.pkl CALIBNEED_DET_INFO_NAME=calibneed_strict_enrichment_rescue_v3_T0.pkl CALIBNEED_DET_OUT=strict_enrichment_rescue_v3_pred.parquet CALIBNEED_DET_REPORT=strict_enrichment_rescue_v3_manifest.json python scripts/run_det_from_info_cache.py",
+            "CALIBNEED_TOKEN_CSV=out/labelgen/strict_enrichment_rescue_candidates_v3.csv CALIBNEED_INFO_OUT=$CALIBNEED_DATA_ROOT/nuscenes/calibneed_strict_enrichment_rescue_v3_T0.pkl python scripts/build_t0_info_cache_from_tokens.py",
+            "CALIBNEED_DET_INFO_CACHE=$CALIBNEED_DATA_ROOT/nuscenes/calibneed_strict_enrichment_rescue_v3_T0.pkl CALIBNEED_DET_INFO_NAME=calibneed_strict_enrichment_rescue_v3_T0.pkl CALIBNEED_DET_OUT=strict_enrichment_rescue_v3_pred.parquet CALIBNEED_DET_REPORT=strict_enrichment_rescue_v3_manifest.json python scripts/run_det_from_info_cache.py",
             "CALIBNEED_DET_PRED=out/det/strict_enrichment_rescue_v3_pred.parquet CALIBNEED_LABELGEN_OUT=out/labelgen/strict_enrichment_rescue_v3_calib_results.jsonl CALIBNEED_LABELGEN_REPORT=out/labelgen/strict_enrichment_rescue_v3_full_report.json CALIBNEED_LABELGEN_N=800 python scripts/run_labelgen_full.py",
             "CALIBNEED_LABELGEN_OUT=out/labelgen/strict_enrichment_rescue_v3_calib_results.jsonl CALIBNEED_DET_PRED=out/det/strict_enrichment_rescue_v3_pred.parquet CALIBNEED_PERBOX_LABELS_OUT=out/labelgen/strict_enrichment_rescue_v3_perbox_labels.csv CALIBNEED_PERBOX_REPORT=out/labelgen/strict_enrichment_rescue_v3_perbox_report.json CALIBNEED_PERBOX_N=800 python scripts/run_perbox_labels.py",
         ],

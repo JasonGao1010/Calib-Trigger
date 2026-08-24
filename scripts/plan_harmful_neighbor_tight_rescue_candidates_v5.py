@@ -20,9 +20,10 @@ from typing import Any
 import pandas as pd
 from nuscenes.nuscenes import NuScenes
 
+from calibneed_paths import NUSCENES_ROOT
+
 ROOT = Path(__file__).resolve().parents[1]
-DATA = Path("/home/jasongao/Data/CalibGuard")
-NUSCENES = DATA / "nuscenes"
+NUSCENES = NUSCENES_ROOT
 TRAIN_INFO = NUSCENES / "nuscenes_infos_10sweeps_train.pkl"
 VAL_INFO = NUSCENES / "nuscenes_infos_10sweeps_val.pkl"
 PERTURB_MANIFEST = ROOT / "out" / "perturb" / "manifest.csv"
@@ -338,8 +339,8 @@ def main() -> None:
             "can_claim_sampling_success": False,
             "why": "This is only a tighter harmful-neighbor diagnostic candidate set to test whether v4's local any-harmful-neighbor signal expands. The pool is exhausted if n_candidates is below target_n.",
             "next_commands": [
-                "CALIBNEED_TOKEN_CSV=out/labelgen/harmful_neighbor_tight_rescue_candidates_v5.csv CALIBNEED_INFO_OUT=/home/jasongao/Data/CalibGuard/nuscenes/calibneed_harmful_neighbor_tight_rescue_v5_T0.pkl CALIBNEED_INFO_AUDIT_OUT=out/det/harmful_neighbor_tight_rescue_v5_T0_forbidden_key_audit.json python scripts/build_t0_info_cache_from_tokens.py",
-                "CALIBNEED_DET_INFO_CACHE=/home/jasongao/Data/CalibGuard/nuscenes/calibneed_harmful_neighbor_tight_rescue_v5_T0.pkl CALIBNEED_DET_INFO_NAME=calibneed_harmful_neighbor_tight_rescue_v5_T0.pkl CALIBNEED_DET_OUT=harmful_neighbor_tight_rescue_v5_pred.parquet CALIBNEED_DET_REPORT=harmful_neighbor_tight_rescue_v5_manifest.json python scripts/run_det_from_info_cache.py",
+                "CALIBNEED_TOKEN_CSV=out/labelgen/harmful_neighbor_tight_rescue_candidates_v5.csv CALIBNEED_INFO_OUT=$CALIBNEED_DATA_ROOT/nuscenes/calibneed_harmful_neighbor_tight_rescue_v5_T0.pkl CALIBNEED_INFO_AUDIT_OUT=out/det/harmful_neighbor_tight_rescue_v5_T0_forbidden_key_audit.json python scripts/build_t0_info_cache_from_tokens.py",
+                "CALIBNEED_DET_INFO_CACHE=$CALIBNEED_DATA_ROOT/nuscenes/calibneed_harmful_neighbor_tight_rescue_v5_T0.pkl CALIBNEED_DET_INFO_NAME=calibneed_harmful_neighbor_tight_rescue_v5_T0.pkl CALIBNEED_DET_OUT=harmful_neighbor_tight_rescue_v5_pred.parquet CALIBNEED_DET_REPORT=harmful_neighbor_tight_rescue_v5_manifest.json python scripts/run_det_from_info_cache.py",
                 f"CALIBNEED_DET_PRED=out/det/harmful_neighbor_tight_rescue_v5_pred.parquet CALIBNEED_LABELGEN_OUT=out/labelgen/harmful_neighbor_tight_rescue_v5_calib_results.jsonl CALIBNEED_LABELGEN_REPORT=out/labelgen/harmful_neighbor_tight_rescue_v5_full_report.json CALIBNEED_LABELGEN_N={actual_n} python scripts/run_labelgen_full.py",
                 f"CALIBNEED_LABELGEN_OUT=out/labelgen/harmful_neighbor_tight_rescue_v5_calib_results.jsonl CALIBNEED_DET_PRED=out/det/harmful_neighbor_tight_rescue_v5_pred.parquet CALIBNEED_PERBOX_LABELS_OUT=out/labelgen/harmful_neighbor_tight_rescue_v5_perbox_labels.csv CALIBNEED_PERBOX_REPORT=out/labelgen/harmful_neighbor_tight_rescue_v5_perbox_report.json CALIBNEED_PERBOX_N={actual_n} python scripts/run_perbox_labels.py",
             ],

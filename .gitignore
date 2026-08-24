@@ -32,3 +32,6 @@ Thumbs.db
 
 # GitHub rejects regular Git blobs over 100 MB.
 outputs/raw_calib.csv
+
+# Generated experiment artifacts
+out/

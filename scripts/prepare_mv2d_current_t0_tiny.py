@@ -13,14 +13,14 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from calibneed_paths import DATA_ROOT, MV2D_ROOT, NUSCENES_ROOT
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out" / "det" / "mv2d_current_t0_tiny"
 OUT.mkdir(parents=True, exist_ok=True)
 
-DATA = Path("/home/jasongao/Data/CalibGuard")
-NUSCENES = DATA / "nuscenes"
-CALIBGUARD = Path("/home/jasongao/Study/CalibGuard")
-MV2D_ROOT = CALIBGUARD / "external" / "MV2D"
+DATA = DATA_ROOT
+NUSCENES = NUSCENES_ROOT
 MV2D_CONFIG = MV2D_ROOT / "configs" / "mv2d" / "exp" / "mv2d_r50_frcnn_two_frames_1408x512_ep72.py"
 MV2D_CKPT = DATA / "checkpoints" / "mv2d" / "mv2d_t_r50_two_frames_ep72.pth"
 

@@ -9,12 +9,22 @@ import json
 from pathlib import Path
 from typing import Any
 
+from calibneed_paths import DATA_ROOT
+
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "labelgen"
 I2P_DIR = ROOT / "out" / "i2p"
-DEFAULT_PREDICTION = Path("/home/jasongao/Data/CalibGuard/checkpoints/i2pnet/nus_large/log_nus_corr_proj_raw_xyzcenter/info_test/prediction.txt")
+DEFAULT_PREDICTION = (
+    DATA_ROOT
+    / "checkpoints"
+    / "i2pnet"
+    / "nus_large"
+    / "log_nus_corr_proj_raw_xyzcenter"
+    / "info_test"
+    / "prediction.txt"
+)
 DEFAULT_MANIFEST = I2P_DIR / "calibneed_i2p_split_manifest.csv"
 DEFAULT_OUT = OUT_DIR / "i2p_calib_results.jsonl"
 DEFAULT_REPORT = OUT_DIR / "i2p_calib_results_report.json"

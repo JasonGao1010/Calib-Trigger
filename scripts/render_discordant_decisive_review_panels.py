@@ -13,10 +13,10 @@ import numpy as np
 import pandas as pd
 
 from calibneed_geometry import cam2lidar_to_lidar2cam, sensor2lidar_to_cam2lidar
+from calibneed_paths import NUSCENES_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = Path("/home/jasongao/Data/CalibGuard")
-NUSCENES = DATA / "nuscenes"
+NUSCENES = NUSCENES_ROOT
 INPUT = ROOT / "out" / "labelgen" / "discordant_decisive_label_review_packet.csv"
 OUT = ROOT / "out" / "labelgen" / "discordant_decisive_visual_review"
 PANELS = OUT / "panels"

@@ -13,9 +13,9 @@ from typing import Any
 import pandas as pd
 from nuscenes.nuscenes import NuScenes
 
+from calibneed_paths import DATA_ROOT, NUSCENES_ROOT
+
 ROOT = Path(__file__).resolve().parents[1]
-DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
-NUSCENES_ROOT = DATA_ROOT / "nuscenes"
 TRAIN_INFO = NUSCENES_ROOT / "nuscenes_infos_10sweeps_train.pkl"
 VAL_INFO = NUSCENES_ROOT / "nuscenes_infos_10sweeps_val.pkl"
 PERTURB_MANIFEST = ROOT / "out" / "perturb" / "manifest.csv"
@@ -231,8 +231,8 @@ def main() -> None:
         },
         "blocking_reasons": blocking_reasons,
         "next_nonmanual_commands": [
-            "CALIBNEED_TOKEN_CSV=out/det/full_det_token_index.csv CALIBNEED_INFO_OUT=/home/jasongao/Data/CalibGuard/nuscenes/calibneed_full_det_T0.pkl CALIBNEED_INFO_AUDIT_OUT=out/det/full_det_T0_forbidden_key_audit.json python scripts/build_t0_info_cache_from_tokens.py",
-            "CALIBNEED_DET_INFO_CACHE=/home/jasongao/Data/CalibGuard/nuscenes/calibneed_full_det_T0.pkl CALIBNEED_DET_INFO_NAME=calibneed_full_det_T0.pkl CALIBNEED_DET_OUT=full_det_pred.parquet CALIBNEED_DET_REPORT=full_det_manifest.json python scripts/run_det_from_info_cache.py",
+            "CALIBNEED_TOKEN_CSV=out/det/full_det_token_index.csv CALIBNEED_INFO_OUT=$CALIBNEED_DATA_ROOT/nuscenes/calibneed_full_det_T0.pkl CALIBNEED_INFO_AUDIT_OUT=out/det/full_det_T0_forbidden_key_audit.json python scripts/build_t0_info_cache_from_tokens.py",
+            "CALIBNEED_DET_INFO_CACHE=$CALIBNEED_DATA_ROOT/nuscenes/calibneed_full_det_T0.pkl CALIBNEED_DET_INFO_NAME=calibneed_full_det_T0.pkl CALIBNEED_DET_OUT=full_det_pred.parquet CALIBNEED_DET_REPORT=full_det_manifest.json python scripts/run_det_from_info_cache.py",
         ],
         "decision": {
             "can_prepare_full_t0_info_cache": not blocking_reasons,

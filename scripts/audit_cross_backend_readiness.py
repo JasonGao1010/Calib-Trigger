@@ -8,9 +8,11 @@ from pathlib import Path
 
 import pandas as pd
 
+from calibneed_paths import LEGACY_ROOT
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out" / "labelgen"
-CALIBGUARD_OUT = Path("/home/jasongao/Study/CalibGuard/outputs")
+CALIBGUARD_OUT = LEGACY_ROOT / "outputs"
 BEV_LABELS = OUT / "perbox_labels.csv"
 I2P_LABELS = OUT / "i2p_perbox_labels.csv"
 BEV_REPORT = OUT / "perbox_report.json"

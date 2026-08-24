@@ -13,11 +13,12 @@ import json
 import os
 import pickle
 import subprocess
-import sys
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+from calibneed_paths import DATA_ROOT, MV2D_ROOT
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,8 +34,7 @@ WRAPPER = RUNTIME / "mv2d_test_wrapper.py"
 REPORT_JSON = OUT / "runtime_probe_report.json"
 AUDIT_MD = OUT / "runtime_probe_audit.md"
 
-MV2D_ROOT = Path("/home/jasongao/Study/CalibGuard/external/MV2D")
-MV2D_CKPT = Path("/home/jasongao/Data/CalibGuard/checkpoints/mv2d/mv2d_t_r50_two_frames_ep72.pth")
+MV2D_CKPT = DATA_ROOT / "checkpoints" / "mv2d" / "mv2d_t_r50_two_frames_ep72.pth"
 
 REQUIRED_PACKAGES = (
     "torch",

@@ -11,10 +11,10 @@ from pathlib import Path
 from typing import Any
 
 from calibneed_geometry import patch_cam_front_with_t0
+from calibneed_paths import NUSCENES_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
-NUSCENES = DATA_ROOT / "nuscenes"
+NUSCENES = NUSCENES_ROOT
 TRAIN_INFO = NUSCENES / "nuscenes_infos_10sweeps_train.pkl"
 VAL_INFO = NUSCENES / "nuscenes_infos_10sweeps_val.pkl"
 PERTURB_MANIFEST = ROOT / "out" / "perturb" / "manifest.csv"

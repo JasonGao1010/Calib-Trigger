@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import pickle
+import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -17,14 +18,15 @@ from sklearn.ensemble import ExtraTreesClassifier
 from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
+from calibneed_paths import NUSCENES_ROOT
+
 from calibneed_geometry import cam2lidar_to_lidar2cam, sensor2lidar_to_cam2lidar
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "obs"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
-NUSCENES = DATA_ROOT / "nuscenes"
+NUSCENES = NUSCENES_ROOT
 TRAIN_INFO = NUSCENES / "nuscenes_infos_10sweeps_train.pkl"
 VAL_INFO = NUSCENES / "nuscenes_infos_10sweeps_val.pkl"
 LABEL_FILE = Path(os.environ.get("CALIBNEED_LABEL_FILE", str(ROOT / "out" / "labelgen" / "perbox_labels.csv")))
@@ -158,32 +160,18 @@ def compute_det_features(det_row: pd.Series) -> dict[str, float]:
     }
 
 
-def choose_scene_split(df: pd.DataFrame, targets: dict[str, pd.Series]) -> tuple[set[str], set[str], int]:
-    scenes = np.array(sorted(df["scene_id"].astype(str).unique()))
-    for seed in range(100):
-        rng = np.random.default_rng(seed)
-        shuffled = scenes.copy()
-        rng.shuffle(shuffled)
-        n_train = max(1, int(len(shuffled) * 0.7))
-        train_scenes = set(shuffled[:n_train])
-        test_scenes = set(shuffled[n_train:])
-        ok = True
-        train_mask = df["scene_id"].astype(str).isin(train_scenes).to_numpy()
-        test_mask = df["scene_id"].astype(str).isin(test_scenes).to_numpy()
-        for target in targets.values():
-            y = target.to_numpy()
-            if (
-                len(np.unique(y[train_mask])) < 2
-                or len(np.unique(y[test_mask])) < 2
-                or int(y[train_mask].sum()) < 3
-                or int(y[test_mask].sum()) < 3
-            ):
-                ok = False
-                break
-        if ok:
-            return train_scenes, test_scenes, seed
-    n_train = max(1, int(len(scenes) * 0.7))
-    return set(scenes[:n_train]), set(scenes[n_train:]), -1
+def choose_scene_split(df: pd.DataFrame, seed: int = 42) -> tuple[set[str], set[str], int]:
+    """Create a label-independent 70/30 split from stable scene identities."""
+    scenes = sorted(df["scene_id"].astype(str).unique())
+    train_scenes: set[str] = set()
+    test_scenes: set[str] = set()
+    for scene_id in scenes:
+        digest = hashlib.sha256(f"{seed}:{scene_id}".encode()).digest()
+        bucket = int.from_bytes(digest[:8], "big") / 2**64
+        (train_scenes if bucket < 0.7 else test_scenes).add(scene_id)
+    if not train_scenes or not test_scenes:
+        raise ValueError("scene split requires at least one scene in each partition")
+    return train_scenes, test_scenes, seed
 
 
 def eval_one_model(model: Any, df: pd.DataFrame, train_mask: np.ndarray, test_mask: np.ndarray, cols: list[str], y: np.ndarray) -> dict[str, Any]:
@@ -283,7 +271,7 @@ def main() -> None:
         "waste": ((fdf["label"] == "0") & eval_labels).astype(int),
         "unknown": (fdf["label"] == "U").astype(int),
     }
-    train_scenes, test_scenes, split_seed = choose_scene_split(fdf, targets)
+    train_scenes, test_scenes, split_seed = choose_scene_split(fdf)
     train_mask_all = fdf["scene_id"].isin(train_scenes).to_numpy()
     test_mask_all = fdf["scene_id"].isin(test_scenes).to_numpy()
 
@@ -358,7 +346,7 @@ def main() -> None:
         "label_distribution_pass": label_distribution_pass,
         "label_distribution": label_counts,
         "split": {
-            "type": "scene_disjoint",
+            "type": "scene_disjoint_label_independent_hash",
             "seed": split_seed,
             "n_train_scenes": len(train_scenes),
             "n_test_scenes": len(test_scenes),

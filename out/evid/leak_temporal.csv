@@ -1,9 +1,0 @@
-feature,window_k,window_past_only,window_end_relation,uses_future,passes
-tmp_geo_in_image_ratio_drift,5,True,<= current sample,False,True
-tmp_geo_in_image_ratio_trend,5,True,<= current sample,False,True
-tmp_geo_in_image_ratio_spike,5,True,<= current sample,False,True
-tmp_geo_in_image_ratio_window_std,5,True,<= current sample,False,True
-tmp_det_score_mean_drift,5,True,<= current sample,False,True
-tmp_det_score_mean_trend,5,True,<= current sample,False,True
-tmp_det_score_mean_spike,5,True,<= current sample,False,True
-tmp_det_score_mean_window_std,5,True,<= current sample,False,True

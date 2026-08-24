@@ -15,20 +15,18 @@ import pandas as pd
 import torch
 
 from calibneed_geometry import sha256_file
+from calibneed_paths import DATA_ROOT, NUSCENES_ROOT, OPENPCDET_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "det"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-CALIBGUARD_ROOT = Path("/home/jasongao/Study/CalibGuard")
-DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
-OPENPCDET_ROOT = CALIBGUARD_ROOT / "external" / "OpenPCDet"
 OPENPCDET_TOOLS = OPENPCDET_ROOT / "tools"
 
 CFG_FILE = OPENPCDET_TOOLS / "cfgs" / "nuscenes_models" / "transfusion_lidar.yaml"
 CKPT = DATA_ROOT / "checkpoints" / "openpcdet_transfusion" / "transfusion_lidar.pth"
 SMOKE_INFO_NAME = "calibneed_det_smoke.pkl"
-SMOKE_INFO = DATA_ROOT / "nuscenes" / SMOKE_INFO_NAME
+SMOKE_INFO = NUSCENES_ROOT / SMOKE_INFO_NAME
 SMOKE_MANIFEST = OUT_DIR / "smoke_manifest.json"
 
 

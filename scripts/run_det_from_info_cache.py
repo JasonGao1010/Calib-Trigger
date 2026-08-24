@@ -17,20 +17,17 @@ import torch
 from nuscenes.nuscenes import NuScenes
 
 from calibneed_geometry import sha256_file
+from calibneed_paths import DATA_ROOT, NUSCENES_ROOT, OPENPCDET_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "det"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-CALIBGUARD_ROOT = Path("/home/jasongao/Study/CalibGuard")
-DATA_ROOT = Path("/home/jasongao/Data/CalibGuard")
-OPENPCDET_ROOT = CALIBGUARD_ROOT / "external" / "OpenPCDet"
 OPENPCDET_TOOLS = OPENPCDET_ROOT / "tools"
 
 CFG_FILE = OPENPCDET_TOOLS / "cfgs" / "nuscenes_models" / "bevfusion.yaml"
 CKPT = DATA_ROOT / "checkpoints" / "openpcdet_bevfusion" / "openpcdet-bevfusion.pth"
 SWINT = DATA_ROOT / "checkpoints" / "openpcdet_bevfusion" / "swint-nuimages-pretrained.pth"
-NUSCENES_ROOT = DATA_ROOT / "nuscenes"
 PERTURB_MANIFEST = ROOT / "out" / "perturb" / "manifest.csv"
 
 INFO_CACHE = Path(
