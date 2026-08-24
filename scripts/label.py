@@ -357,11 +357,22 @@ def main() -> None:
     ldf.to_csv(labels_out, index=False)
 
     dist = ldf["label"].value_counts().to_dict() if len(ldf) else {}
+    rates = {str(key): int(value) / len(ldf) for key, value in dist.items()} if len(ldf) else {}
+    distribution_pass = rates.get("+", 0.0) >= 0.03 and rates.get("-", 0.0) >= 0.03
+    blockers = []
+    if rates.get("+", 0.0) < 0.03:
+        blockers.append("beneficial label rate is below 3%")
+    if rates.get("-", 0.0) < 0.03:
+        blockers.append("harmful label rate is below 3%")
     report = {
         "schema_version": "calibneed.perbox.v2",
         "protocol_status": "labelgen_ready" if len(ldf) else "failed",
         "n": int(len(ldf)),
         "dist": {str(k): int(v) for k, v in dist.items()},
+        "rates": rates,
+        "distribution_pass": distribution_pass,
+        "distribution_requirement": "beneficial and harmful labels each >= 3%",
+        "blockers": blockers,
         "matching": "class + 3D IoU >= 0.3 + Hungarian",
         "tests": "bidirectional Wilcoxon + exact binomial test on discordant misses",
         "det_prediction_file": str(DETECTIONS),

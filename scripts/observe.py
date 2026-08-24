@@ -21,7 +21,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 FEATURES = Path(os.environ.get("CALIBNEED_FEATURES", ROOT / "out" / "evidence" / "features.csv"))
 LABELS = Path(os.environ.get("CALIBNEED_LABEL_FILE", ROOT / "out" / "labels" / "labels.csv"))
-LABEL_REPORT = ROOT / "out" / "labels" / "distribution.json"
+LABEL_REPORT = ROOT / "out" / "labels" / "report.json"
 
 
 def evaluate_model(

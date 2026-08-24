@@ -443,7 +443,7 @@ def main() -> None:
         and bool(leak["passes"].all())
         and bool(leak_temporal["passes"].all())
     )
-    label_distribution_report = json.loads((ROOT / "out" / "labels" / "distribution.json").read_text(encoding="utf-8"))
+    label_distribution_report = json.loads((ROOT / "out" / "labels" / "report.json").read_text(encoding="utf-8"))
     report = {
         "schema_version": "calibneed.evid_b.v1",
         "status": "materialized_artifact_gate_passed_label_distribution_blocked"

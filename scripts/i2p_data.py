@@ -204,7 +204,7 @@ def main() -> None:
             "--modelcfg config_proj_lidarcenter_nus --rot_test 10 --eval_seed "
             f"{args.eval_seed}"
         ),
-        "prediction_parser": "python scripts/parse_i2p.py",
+        "prediction_parser": "python scripts/i2p_result.py",
         "failures": failures,
     }
     args.report_out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

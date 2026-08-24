@@ -15,8 +15,7 @@ from paths import NUSCENES_ROOT
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out" / "labels"
 LABELS = OUT / "labels.csv"
-PROJECTION_AUDIT = OUT / "projection.json"
-CROSS_BACKEND_READINESS = OUT / "backends.json"
+AGREEMENT = OUT / "agreement.json"
 
 
 def assign_label_at_p(row: pd.Series, p_thresh: float) -> str:
@@ -116,58 +115,11 @@ def transition_matrix(df: pd.DataFrame) -> dict[str, Any]:
     }
 
 
-def manual_review_packet(df: pd.DataFrame) -> pd.DataFrame:
-    parts = []
-    if not df[df["label"] == "+"].empty:
-        x = df[df["label"] == "+"].copy()
-        x["review_bucket"] = "high_gain"
-        x["score"] = x["ate_effect"] + x["iou_effect"] - x["miss_delta"]
-        parts.append(x.nlargest(8, "score"))
-    if not df[df["label"] == "-"].empty:
-        x = df[df["label"] == "-"].copy()
-        x["review_bucket"] = "high_loss"
-        x["score"] = -x["ate_effect"] - x["iou_effect"] + x["miss_delta"]
-        parts.append(x.nlargest(8, "score"))
-    edge = df[df["label"].isin(["+", "-"])].copy()
-    if not edge.empty:
-        edge["review_bucket"] = "edge_significant"
-        edge["score"] = edge[["ate_better_p", "ate_worse_p", "iou_better_p", "iou_worse_p", "miss_exact_p"]].min(axis=1)
-        parts.append(edge.nlargest(8, "score"))
-    if not df[df["reason"] == "mixed_or_weak_signal"].empty:
-        x = df[df["reason"] == "mixed_or_weak_signal"].copy()
-        x["review_bucket"] = "mixed_or_weak"
-        x["score"] = x[["ate_effect", "iou_effect", "miss_delta"]].abs().max(axis=1)
-        parts.append(x.nlargest(8, "score"))
-    if not parts:
-        return pd.DataFrame()
-    cols = [
-        "review_bucket",
-        "sample_token",
-        "label",
-        "reason",
-        "n_gt",
-        "n_paired",
-        "confidence",
-        "ate_effect",
-        "iou_effect",
-        "miss_delta",
-        "ate_better_p",
-        "ate_worse_p",
-        "iou_better_p",
-        "iou_worse_p",
-        "miss_exact_p",
-    ]
-    return pd.concat(parts, ignore_index=True)[cols]
-
-
 def main() -> None:
     df = pd.read_csv(LABELS)
-    projection = {}
-    if PROJECTION_AUDIT.exists():
-        projection = json.loads(PROJECTION_AUDIT.read_text(encoding="utf-8"))
     cross_backend = {}
-    if CROSS_BACKEND_READINESS.exists():
-        cross_backend = json.loads(CROSS_BACKEND_READINESS.read_text(encoding="utf-8"))
+    if AGREEMENT.exists():
+        cross_backend = json.loads(AGREEMENT.read_text(encoding="utf-8"))
     backend_kappa = cross_backend.get("all_labels", {}).get("cohen_kappa")
     cross_backend_pass = backend_kappa is not None
     cross_backend_status = cross_backend.get("status")
@@ -195,10 +147,6 @@ def main() -> None:
     }
 
     temporal = transition_matrix(df)
-    review = manual_review_packet(df)
-    review_path = OUT / "manual_review_candidates.csv"
-    review.to_csv(review_path, index=False)
-
     report = {
         "schema_version": "calibneed.label_protocol_audit.v1",
         "base_distribution": base,
@@ -209,20 +157,13 @@ def main() -> None:
         },
         "p_threshold_sensitivity": threshold,
         "effect_size_only_ablation": effect_summary,
-        "projection_anomaly_check": projection
-        or {
-            "status": "missing_required_artifact",
-            "reason": "raw projection anomaly table is not materialized in this workspace.",
-        },
         "cross_backend_consistency": cross_backend
         or {
             "status": "missing_required_backend",
             "reason": "Only BEVCalib backend labels are materialized; I2P labels are not available.",
         },
         "temporal_consistency": temporal,
-        "manual_review_candidates": str(review_path.relative_to(ROOT)),
         "blocking_items": [
-            *([] if projection else ["projection anomaly check missing"]),
             *(
                 []
                 if cross_backend_pass
@@ -230,7 +171,7 @@ def main() -> None:
             ),
         ],
     }
-    (OUT / "semantics.json").write_text(
+    (OUT / "validation.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )

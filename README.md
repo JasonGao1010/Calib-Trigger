@@ -8,7 +8,7 @@ The implementation separates deployment-visible evidence from offline supervisio
 
 1. `perturb.py` applies a signed, scene-level six-degree-of-freedom offset in the camera frame. With column vectors, the current camera-to-LiDAR transform is `T0 = Tref @ delta`.
 2. `detect.py` runs BEVFusion at `T0`. It removes annotation fields before inference, samples deterministic scene-disjoint split/condition strata, and associates outputs by sample token rather than loader order.
-3. `calibrate.py` runs the BEVCalib prediction heads from the current image, point cloud, intrinsics, and `T0`. `prepare_i2p.py` and `parse_i2p.py` provide the corresponding I2PNet adapter.
+3. `calibrate.py` runs the BEVCalib prediction heads from the current image, point cloud, intrinsics, and `T0`. `i2p_data.py` and `i2p_result.py` provide the corresponding I2PNet adapter.
 4. `label.py` reruns BEVFusion at the candidate transform, matches same-class 3D boxes with Hungarian assignment, and constructs offline outcome labels from paired localization, overlap, and miss changes.
 5. `evidence.py` extracts pre-calibration geometric, detection, and past-only temporal evidence. `observe.py` measures signal on train/development scenes while reserving test scenes.
 
@@ -24,16 +24,18 @@ scripts/
   detection.py         Online-field and sample-identity safeguards
   perturb.py           Controlled perturbation manifest
   detect.py            Current-extrinsic BEVFusion inference
-  detect_reference.py  Reference-extrinsic control
-  detect_paired.py     Paired perturbation-sensitivity control
-  detect_lidar.py      LiDAR-only control
+  reference.py         Reference-extrinsic control
+  paired.py            Paired perturbation-sensitivity control
+  lidar.py             LiDAR-only control
   calibrate.py         BEVCalib candidate-extrinsic inference
-  prepare_i2p.py       I2PNet input preparation
-  parse_i2p.py         I2PNet output conversion
+  i2p_data.py          I2PNet input preparation
+  i2p_result.py        I2PNet output conversion
   label.py             Offline outcome-label construction
   evidence.py          Pre-calibration evidence extraction
   observe.py           Development-set observability analysis
-  check_*.py           Focused semantic and scientific checks
+  agreement.py         Cross-backend label agreement
+  sensitivity.py       Detector sensitivity analysis
+  validate.py          Label semantics validation
 tests/test_protocol.py  Local invariants and repaired regressions
 docs/                   Task, information, plan, and claim boundaries
 ```
@@ -59,15 +61,15 @@ Required model files are referenced from `CALIBNEED_DATA_ROOT/checkpoints`. They
 ```bash
 python scripts/perturb.py
 python scripts/detect.py
-python scripts/detect_reference.py
-python scripts/detect_paired.py
-python scripts/detect_lidar.py
-python scripts/check_sensitivity.py
+python scripts/reference.py
+python scripts/paired.py
+python scripts/lidar.py
+python scripts/sensitivity.py
 python scripts/calibrate.py
 python scripts/label.py
+python scripts/validate.py
 python scripts/evidence.py
 python scripts/observe.py
-python scripts/check_protocol.py
 ```
 
 Run the local checks with:

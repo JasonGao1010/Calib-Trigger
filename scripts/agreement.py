@@ -60,7 +60,7 @@ def main() -> None:
         "decisive_union": decisive_result,
         "claim_boundary": "Agreement is a reliability diagnostic and cannot merge or replace backend-specific labels.",
     }
-    (OUT / "backends.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (OUT / "agreement.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({"status": report["status"], "n_common": all_labels["n_common"]}, indent=2))
 
 
