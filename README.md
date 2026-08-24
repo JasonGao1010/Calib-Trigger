@@ -1,128 +1,84 @@
 # Camera–LiDAR Calib v1
 
-Camera–LiDAR Calib v1 is a research implementation of **CalibNeed**, a
-compute-aware decision framework that asks a question before running an
-extrinsic calibration method:
+This repository defines a pre-calibration decision problem: given only the current camera–LiDAR extrinsic and observations available before calibration, decide whether running a calibration backend is worthwhile. The decision is `trigger_calibration` or `defer`; it does not select among candidate extrinsics.
 
-> Can an autonomous system determine whether recalibration is likely to help,
-> using only information available before calibration?
+The implementation separates deployment-visible evidence from offline supervision. Reference extrinsics, synthetic perturbation parameters, annotations, candidate calibration outputs, and post-calibration detections are excluded from detector inputs and evidence features. They are used only to construct controlled experiments and offline outcome labels.
 
-The framework produces one of two actions for each observation:
+## Method
 
-- `trigger_calibration`
-- `defer`
+1. `perturb.py` applies a signed, scene-level six-degree-of-freedom offset in the camera frame. With column vectors, the current camera-to-LiDAR transform is `T0 = Tref @ delta`.
+2. `detect.py` runs BEVFusion at `T0`. It removes annotation fields before inference, samples deterministic scene-disjoint split/condition strata, and associates outputs by sample token rather than loader order.
+3. `calibrate.py` runs the BEVCalib prediction heads from the current image, point cloud, intrinsics, and `T0`. `prepare_i2p.py` and `parse_i2p.py` provide the corresponding I2PNet adapter.
+4. `label.py` reruns BEVFusion at the candidate transform, matches same-class 3D boxes with Hungarian assignment, and constructs offline outcome labels from paired localization, overlap, and miss changes.
+5. `evidence.py` extracts pre-calibration geometric, detection, and past-only temporal evidence. `observe.py` measures signal on train/development scenes while reserving test scenes.
 
-It does not estimate the calibration itself. Instead, it models whether calling
-an existing calibration backend is justified by the expected downstream benefit,
-risk, and computational cost.
-
-## Method overview
-
-The implementation separates offline supervision from online decision evidence.
-
-1. **Controlled perturbation** constructs scene-level current extrinsics
-   \(T^0 = T^{ref}\delta\) with signed six-degree-of-freedom offsets.
-2. **Current-extrinsic perception** runs the detector using \(T^0\), producing
-   the same information that would be available before recalibration.
-3. **Calibration backends** independently predict candidate updated extrinsics
-   \(T^b\) from the current image, point cloud, and \(T^0\).
-4. **Downstream label generation** compares detections under \(T^0\) and
-   \(T^b\). Class-aware Hungarian matching with 3D IoU, localization error,
-   overlap, and missed-object statistics assigns offline labels for beneficial,
-   harmful, neutral, or uncertain outcomes.
-5. **GT-free evidence construction** extracts image, LiDAR, projection geometry,
-   detector-confidence, ego-motion, cross-source, and past-only temporal
-   features available before calibration.
-6. **Observability analysis** evaluates whether calibration need is predictable
-   under deterministic scene-disjoint splits before any trigger policy is
-   trained.
-
-Ground truth, perturbation parameters, candidate calibration outputs, and
-post-calibration detector outcomes are restricted to offline label construction
-and never enter the online feature vector.
+The current repository contains the corrected method implementation, not validated performance claims. End-to-end results require the licensed nuScenes data, backend source trees, and model checkpoints listed below.
 
 ## Repository layout
 
 ```text
 scripts/
-  calibneed_geometry.py       Coordinate transforms and perturbation composition
-  calibneed_paths.py          Portable dataset, checkpoint, and backend paths
-  generate_perturb_manifest.py
-                              Scene-disjoint signed perturbation generation
-  run_det_*.py                Current-extrinsic detector inference and controls
-  run_labelgen_full.py        Leakage-free calibration-backend inference
-  run_perbox_labels.py        Per-object matching and offline outcome labels
-  materialize_evid_b.py       GT-free online evidence construction
-  run_obs_smoke.py            Scene-disjoint observability analysis
-  prepare_i2p_*.py            I2PNet backend preparation and parsing
-  prepare_mv2d_*.py           Alternate-detector input preparation
-  audit_*.py                  Scientific boundary and consistency checks
-docs/
-  task.md                     Research question and action space
-  bound.md                    Online-information boundary
-  claim.md                    Permitted interpretation of future evidence
-  plan.md                     Experimental workflow
-tests/
-  test_protocol.py            Core semantic regression tests
+  paths.py             External path configuration
+  splits.py            Shared label-independent scene partition
+  geometry.py          Coordinate transforms and perturbation composition
+  detection.py         Online-field and sample-identity safeguards
+  perturb.py           Controlled perturbation manifest
+  detect.py            Current-extrinsic BEVFusion inference
+  detect_reference.py  Reference-extrinsic control
+  detect_paired.py     Paired perturbation-sensitivity control
+  detect_lidar.py      LiDAR-only control
+  calibrate.py         BEVCalib candidate-extrinsic inference
+  prepare_i2p.py       I2PNet input preparation
+  parse_i2p.py         I2PNet output conversion
+  label.py             Offline outcome-label construction
+  evidence.py          Pre-calibration evidence extraction
+  observe.py           Development-set observability analysis
+  check_*.py           Focused semantic and scientific checks
+tests/test_protocol.py  Local invariants and repaired regressions
+docs/                   Task, information, plan, and claim boundaries
 ```
 
-Generated datasets, predictions, labels, figures, and experiment reports belong
-under `out/` and are intentionally excluded from version control. This repository
-currently presents the corrected method implementation rather than unpublished
-or superseded experimental results.
+Generated artifacts are written below `out/` and are intentionally ignored by Git.
 
-## Configuration
+## External paths
 
-The code uses environment variables instead of machine-specific paths:
+Defaults are resolved relative to the repository, not the shell launch directory. Override them when needed:
 
 ```bash
-export CALIBNEED_DATA_ROOT=/path/to/project-data
+export CALIBNEED_DATA_ROOT=/path/to/data
 export CALIBNEED_NUSCENES_ROOT=/path/to/nuscenes
-export CALIBNEED_BACKEND_ROOT=/path/to/external-repositories
 export CALIBNEED_OPENPCDET_ROOT=/path/to/OpenPCDet
 export CALIBNEED_BEVCALIB_ROOT=/path/to/BEVCalib
 export CALIBNEED_I2PNET_ROOT=/path/to/I2PNet
-export CALIBNEED_MV2D_ROOT=/path/to/MV2D
 ```
 
-Only variables needed by the selected backend must be set. See
-`scripts/calibneed_paths.py` for defaults and precedence.
+Required model files are referenced from `CALIBNEED_DATA_ROOT/checkpoints`. They are not distributed here.
 
-## Core workflow
-
-Run commands from the repository root:
+## Main workflow
 
 ```bash
-python scripts/generate_perturb_manifest.py
-python scripts/run_det_smoke.py
-python scripts/run_labelgen_full.py
-python scripts/run_perbox_labels.py
-python scripts/materialize_evid_b.py
-python scripts/run_obs_smoke.py
+python scripts/perturb.py
+python scripts/detect.py
+python scripts/detect_reference.py
+python scripts/detect_paired.py
+python scripts/detect_lidar.py
+python scripts/check_sensitivity.py
+python scripts/calibrate.py
+python scripts/label.py
+python scripts/evidence.py
+python scripts/observe.py
+python scripts/check_protocol.py
 ```
 
-Detector and calibration stages require their corresponding external repository,
-checkpoint, and nuScenes assets. Output paths and sample counts can be overridden
-with the `CALIBNEED_*` variables defined in each entry point.
-
-## Validation
-
-The lightweight checks exercise scientific invariants that do not require the
-full dataset or model checkpoints:
+Run the local checks with:
 
 ```bash
+pytest -q
 ruff check scripts tests
-python -m pytest -q tests
-python -m compileall -q scripts tests
 ```
 
-They currently cover label-independent scene splitting, bidirectional
-perturbation sampling, perturbation bounds, and nuScenes timestamp conversion for
-ego-motion features.
+Passing these checks establishes only the covered implementation invariants. It does not establish backend correctness, data validity, observability, generalization, or a successful calibration-trigger policy without real end-to-end execution and independent result review.
 
-## Status
+## Scientific boundary
 
-This is an active research codebase. The implementation supports the complete
-method-building pipeline, while corrected full-scale experiments and validated
-results remain to be regenerated. No performance claim should be inferred from
-the repository in its present state.
+Online evidence may use the current image, point cloud, extrinsic, current detector output, projection geometry, confidence statistics, ego motion, and current-or-past temporal context. It may not use annotations, offline labels, the reference extrinsic, perturbation truth, calibration output, post-calibration detections, or any feature selected from held-out outcomes. See [docs/bound.md](docs/bound.md) and [docs/claim.md](docs/claim.md).

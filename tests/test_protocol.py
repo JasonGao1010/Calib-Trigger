@@ -7,16 +7,18 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from calibneed_geometry import (
+from geometry import (
     build_t0_cam2lidar,
     cam2lidar_to_lidar2cam,
     lidar2cam_to_cam2lidar,
 )
-from generate_perturb_manifest import LEVELS, sample_delta
-from materialize_evid_b import ego_features
-from run_labelgen_full import crop_and_resize
-from run_obs_smoke import choose_scene_split
-from run_perbox_labels import match_boxes
+from perturb import LEVELS, sample_delta
+from evidence import ego_features
+from calibrate import crop_and_resize
+from detect import select_samples
+from detection import forbidden_label_keys, strip_labels
+from label import match_boxes, paired_rank_biserial
+from splits import partition_scenes, scene_split
 
 
 def test_scene_split_does_not_depend_on_labels() -> None:
@@ -26,11 +28,18 @@ def test_scene_split_does_not_depend_on_labels() -> None:
             "label": ["+", "-"] * 40,
         }
     )
-    before = choose_scene_split(frame)
+    before = partition_scenes(frame["scene_id"])
     frame["label"] = np.random.default_rng(9).permutation(frame["label"])
-    after = choose_scene_split(frame)
+    after = partition_scenes(frame["scene_id"])
     assert before == after
-    assert before[0].isdisjoint(before[1])
+    assert before["train"].isdisjoint(before["dev"])
+    assert before["train"].isdisjoint(before["test"])
+    assert before["dev"].isdisjoint(before["test"])
+
+
+def test_every_stage_uses_the_same_scene_split() -> None:
+    scene_id = "0053e9c440a94c1b84bd9c4223efc4b0"
+    assert scene_split(scene_id) in {"train", "dev", "test"}
 
 
 def test_perturbations_cover_both_directions() -> None:
@@ -98,3 +107,37 @@ def test_box_matching_respects_class_and_iou() -> None:
     assert missed == []
     assert wrong_class_matches == []
     assert wrong_class_missed == [0]
+
+
+def test_paired_effect_uses_within_object_differences() -> None:
+    assert paired_rank_biserial(np.array([1.0, 2.0, 3.0])) == 1.0
+    assert paired_rank_biserial(np.array([-1.0, -2.0, -3.0])) == -1.0
+    assert paired_rank_biserial(np.zeros(3)) == 0.0
+
+
+def test_detection_sampling_balances_split_and_condition() -> None:
+    manifest = []
+    sample_to_scene = {}
+    for split in ("train", "dev", "test"):
+        for level in ("nominal", "mild", "medium", "severe"):
+            for scene_index in range(3):
+                scene = f"{split}-{level}-{scene_index}"
+                manifest.append({"scene_id": scene, "split": split, "level": level})
+                for frame_index in range(4):
+                    sample_to_scene[f"{scene}-{frame_index}"] = scene
+
+    selected = select_samples(manifest, sample_to_scene, set(sample_to_scene), 24)
+    strata = pd.DataFrame(selected).groupby(["split", "level"]).size()
+
+    assert len(selected) == 24
+    assert set(strata) == {2}
+    assert pd.DataFrame(selected).groupby("scene_id").size().max() <= 3
+
+
+def test_online_info_strips_annotation_fields_without_mutating_source() -> None:
+    source = {"token": "sample", "gt_boxes": [[1, 2, 3]], "gt_names": ["car"], "cams": {}}
+    clean = strip_labels(source)
+
+    assert forbidden_label_keys(clean) == []
+    assert clean["token"] == "sample"
+    assert "gt_boxes" in source

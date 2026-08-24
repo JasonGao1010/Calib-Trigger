@@ -20,7 +20,7 @@ CalibNeed 不回答"哪个候选外参更好"，只判断要不要触发标定�
 
 ## 离线标签
 
-y_i^b ∈ {+, -, 0, U}：通过 per-box 多指标统计检验生成（协议 §5.2）。
+y_i^b ∈ {+, -, 0, U}：通过逐目标配对的多指标统计检验生成。
 
 只能用于训练、dev 调参、test 审计、论文评价。禁止进入在线特征或在线 score。
 
@@ -34,4 +34,4 @@ y_i^b ∈ {+, -, 0, U}：通过 per-box 多指标统计检验生成（协议 §5
 
 - 数据集：nuScenes trainval，34,149 samples，850 scenes
 - 标定后端：BEVCalib、I2PNet
-- 主检测器：BEVFusion；TransFusion-LiDAR 作为外参不敏感对照，MV2D 作为备选跨检测器验证
+- 主检测器：BEVFusion；TransFusion-LiDAR 作为外参不敏感对照
