@@ -1,0 +1,14 @@
+{
+  "schema_version": "calibneed.i2p_labelgen_report.v1",
+  "protocol_version": "v1.8",
+  "ready": true,
+  "backend": "I2PNet",
+  "prediction": "/home/jasongao/Data/CalibGuard/checkpoints/i2pnet/nus_large/log_nus_corr_proj_raw_xyzcenter/info_test/prediction.txt",
+  "manifest": "out/i2p/calibneed_i2p_split_manifest.csv",
+  "output": "out/labelgen/i2p_calib_results.jsonl",
+  "n_rows": 3000,
+  "expected_rows": 3000,
+  "max_init_abs_error": 1.7539999999996447e-06,
+  "failures": [],
+  "next_command": "CALIBNEED_LABELGEN_OUT=out/labelgen/i2p_calib_results.jsonl CALIBNEED_DET_PRED=out/det/t0_3000_pred.parquet CALIBNEED_PERBOX_LABELS_OUT=out/labelgen/i2p_perbox_labels.csv CALIBNEED_PERBOX_REPORT=out/labelgen/i2p_perbox_report.json CALIBNEED_PERBOX_N=3000 python scripts/run_perbox_labels.py"
+}

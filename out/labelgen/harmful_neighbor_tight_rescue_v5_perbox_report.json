@@ -1,0 +1,17 @@
+{
+  "schema_version": "calibneed.perbox.v2",
+  "protocol_status": "labelgen_ready",
+  "v1_8_compliant": true,
+  "n": 79,
+  "dist": {
+    "0": 74,
+    "+": 3,
+    "U": 1,
+    "-": 1
+  },
+  "matching": "class + 3D IoU >= 0.3 + Hungarian",
+  "tests": "bidirectional Wilcoxon + exact McNemar",
+  "det_prediction_file": "out/det/harmful_neighbor_tight_rescue_v5_pred.parquet",
+  "labelgen_file": "out/labelgen/harmful_neighbor_tight_rescue_v5_calib_results.jsonl",
+  "output": "out/labelgen/harmful_neighbor_tight_rescue_v5_perbox_labels.csv"
+}

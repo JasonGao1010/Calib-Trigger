@@ -1,0 +1,88 @@
+{
+  "schema_version": "calibneed.discordant_decisive_manual_visual_review.v1",
+  "protocol_version": "v1.8",
+  "status": "diagnostic_only_preliminary_visual_review",
+  "online_boundary": {
+    "offline_visual_review_only": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_change_main_label_table": true,
+    "does_not_create_online_features": true,
+    "does_not_release_gate": true
+  },
+  "review_scope": {
+    "contact_sheet_panels_seen": 40,
+    "high_detail_panels_seen": [
+      1,
+      5,
+      6,
+      7,
+      15,
+      23,
+      24,
+      25,
+      29,
+      33,
+      40
+    ],
+    "source_contact_sheet": "out/labelgen/discordant_decisive_visual_review/contact_sheet.png",
+    "source_index": "out/labelgen/discordant_decisive_visual_review/index.csv"
+  },
+  "preliminary_findings": [
+    {
+      "finding": "No obvious global projection failure was visible in the inspected panels.",
+      "meaning": "The current evidence does not point to a simple T0 projection implementation bug as the dominant cause of discordant decisive labels.",
+      "strength": "visual_preliminary",
+      "example_panels": [
+        1,
+        23,
+        25,
+        33,
+        40
+      ]
+    },
+    {
+      "finding": "Many inspected panels show weak object support, empty road areas, far or small objects, or few visually strong per-box cues.",
+      "meaning": "This is consistent with statistical and 2-of-3 boundary fragility, because small detector or matching changes can flip a sample between 0/U and +/-.",
+      "strength": "visual_preliminary",
+      "example_panels": [
+        5,
+        6,
+        7,
+        15,
+        23,
+        33
+      ]
+    },
+    {
+      "finding": "Tree shadow, roadside vegetation, parked vehicles, construction barriers, curved roads, and partial occlusion recur in representative panels.",
+      "meaning": "These scene conditions plausibly make detector/backend-specific outcomes less stable, but the visual packet alone cannot quantify causality.",
+      "strength": "visual_preliminary",
+      "example_panels": [
+        1,
+        7,
+        15,
+        23,
+        24,
+        29,
+        40
+      ]
+    },
+    {
+      "finding": "The two opposite-direction examples do not visually look like clean, high-confidence opposite effects.",
+      "meaning": "They remain better treated as hard boundary review cases than as evidence for a stable beneficial-vs-harmful semantic contradiction.",
+      "strength": "visual_preliminary",
+      "example_panels": [
+        23,
+        24
+      ]
+    }
+  ],
+  "decision": {
+    "gate_status": "blocked",
+    "label_distribution_status": "not_passed",
+    "backend_stability_status": "not_passed",
+    "visual_review_role": "supports diagnostic interpretation only",
+    "next_step": "Use the visual packet to guide either a structured manual annotation pass or an alternate detector/backend diagnostic; do not start Gate or threshold selection."
+  }
+}

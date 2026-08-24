@@ -1,0 +1,21 @@
+{
+  "schema_version": "calibneed.perbox.v2",
+  "protocol_status": "labelgen_ready",
+  "v1_8_compliant": true,
+  "n": 3000,
+  "dist": {
+    "0": 2302,
+    "U": 566,
+    "+": 87,
+    "-": 45
+  },
+  "matching": "class + 3D IoU >= 0.3 + Hungarian",
+  "tests": "bidirectional Wilcoxon + exact McNemar",
+  "det_prediction_file": "out/det/t0_1500_pred.parquet",
+  "labelgen_file": "/home/jasongao/Study/CalibNeed/out/labelgen/calib_results.jsonl",
+  "output": "out/labelgen/perbox_labels.csv",
+  "source_label_files": [
+    "previous 1500 main labels",
+    "out/labelgen/targeted_harmful_perbox_labels.csv"
+  ]
+}

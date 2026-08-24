@@ -1,0 +1,26 @@
+{
+  "schema_version": "calibneed.perturb.v1",
+  "total_scenes": 850,
+  "total_samples": 34149,
+  "composition_rule": "Tref * delta (right-multiply, column-vector convention)",
+  "regime": "static-offset",
+  "camera": "CAM_FRONT",
+  "split_scene_counts": {
+    "tr": 510,
+    "dev": 170,
+    "te": 170
+  },
+  "level_scene_counts": {
+    "medium": 213,
+    "mild": 213,
+    "severe": 213,
+    "nominal": 211
+  },
+  "level_sample_counts": {
+    "medium": 8548,
+    "mild": 8563,
+    "severe": 8553,
+    "nominal": 8485
+  },
+  "random_seed": 42
+}

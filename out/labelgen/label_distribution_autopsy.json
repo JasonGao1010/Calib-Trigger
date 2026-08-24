@@ -1,0 +1,388 @@
+{
+  "schema_version": "calibneed.label_distribution_autopsy.v1",
+  "protocol_version": "v1.8",
+  "status": "diagnostic_only",
+  "online_boundary": {
+    "uses_only_for_offline_label_audit": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_change_labels": true
+  },
+  "bevcalib_main_distribution": {
+    "n": 3000,
+    "counts": {
+      "0": 2302,
+      "U": 566,
+      "+": 87,
+      "-": 45
+    },
+    "rates": {
+      "0": 0.7673333333333333,
+      "U": 0.18866666666666668,
+      "+": 0.029,
+      "-": 0.015
+    },
+    "needed_to_3pct": {
+      "+": 3,
+      "-": 45
+    }
+  },
+  "i2p_distribution": {
+    "n": 3000,
+    "counts": {
+      "0": 2282,
+      "U": 589,
+      "+": 75,
+      "-": 54
+    },
+    "rates": {
+      "0": 0.7606666666666667,
+      "U": 0.19633333333333333,
+      "+": 0.025,
+      "-": 0.018
+    },
+    "needed_to_3pct": {
+      "+": 15,
+      "-": 36
+    }
+  },
+  "bev_by_level": {
+    "medium": {
+      "n": 489,
+      "counts": {
+        "0": 298,
+        "U": 166,
+        "+": 19,
+        "-": 6
+      },
+      "rates": {
+        "0": 0.6094069529652352,
+        "U": 0.3394683026584867,
+        "+": 0.03885480572597137,
+        "-": 0.012269938650306749
+      },
+      "passes_3pct_plus": true,
+      "passes_3pct_minus": false
+    },
+    "mild": {
+      "n": 1119,
+      "counts": {
+        "0": 908,
+        "U": 166,
+        "+": 27,
+        "-": 18
+      },
+      "rates": {
+        "0": 0.8114387846291331,
+        "U": 0.1483467381590706,
+        "+": 0.024128686327077747,
+        "-": 0.0160857908847185
+      },
+      "passes_3pct_plus": false,
+      "passes_3pct_minus": false
+    },
+    "nominal": {
+      "n": 836,
+      "counts": {
+        "0": 671,
+        "U": 136,
+        "+": 16,
+        "-": 13
+      },
+      "rates": {
+        "0": 0.8026315789473685,
+        "U": 0.16267942583732056,
+        "+": 0.019138755980861243,
+        "-": 0.01555023923444976
+      },
+      "passes_3pct_plus": false,
+      "passes_3pct_minus": false
+    },
+    "severe": {
+      "n": 556,
+      "counts": {
+        "0": 425,
+        "U": 98,
+        "+": 25,
+        "-": 8
+      },
+      "rates": {
+        "0": 0.7643884892086331,
+        "U": 0.17625899280575538,
+        "+": 0.044964028776978415,
+        "-": 0.014388489208633094
+      },
+      "passes_3pct_plus": true,
+      "passes_3pct_minus": false
+    }
+  },
+  "i2p_by_level": {
+    "medium": {
+      "n": 489,
+      "counts": {
+        "0": 298,
+        "U": 168,
+        "+": 14,
+        "-": 9
+      },
+      "rates": {
+        "0": 0.6094069529652352,
+        "U": 0.34355828220858897,
+        "+": 0.028629856850715747,
+        "-": 0.018404907975460124
+      },
+      "passes_3pct_plus": false,
+      "passes_3pct_minus": false
+    },
+    "mild": {
+      "n": 1119,
+      "counts": {
+        "0": 907,
+        "U": 166,
+        "+": 27,
+        "-": 19
+      },
+      "rates": {
+        "0": 0.8105451295799821,
+        "U": 0.1483467381590706,
+        "+": 0.024128686327077747,
+        "-": 0.016979445933869526
+      },
+      "passes_3pct_plus": false,
+      "passes_3pct_minus": false
+    },
+    "nominal": {
+      "n": 836,
+      "counts": {
+        "0": 640,
+        "U": 160,
+        "-": 21,
+        "+": 15
+      },
+      "rates": {
+        "0": 0.7655502392344498,
+        "U": 0.19138755980861244,
+        "-": 0.025119617224880382,
+        "+": 0.017942583732057416
+      },
+      "passes_3pct_plus": false,
+      "passes_3pct_minus": false
+    },
+    "severe": {
+      "n": 556,
+      "counts": {
+        "0": 437,
+        "U": 95,
+        "+": 19,
+        "-": 5
+      },
+      "rates": {
+        "0": 0.7859712230215827,
+        "U": 0.17086330935251798,
+        "+": 0.0341726618705036,
+        "-": 0.008992805755395683
+      },
+      "passes_3pct_plus": true,
+      "passes_3pct_minus": false
+    }
+  },
+  "paired_gt_power": {
+    "<5": {
+      "n": 291,
+      "counts": {
+        "U": 291
+      },
+      "rates": {
+        "U": 1.0
+      }
+    },
+    "5-9": {
+      "n": 304,
+      "counts": {
+        "0": 168,
+        "U": 126,
+        "+": 9,
+        "-": 1
+      },
+      "rates": {
+        "0": 0.5526315789473685,
+        "U": 0.4144736842105263,
+        "+": 0.029605263157894735,
+        "-": 0.003289473684210526
+      }
+    },
+    "10-19": {
+      "n": 493,
+      "counts": {
+        "0": 416,
+        "U": 58,
+        "+": 16,
+        "-": 3
+      },
+      "rates": {
+        "0": 0.8438133874239351,
+        "U": 0.11764705882352941,
+        "+": 0.032454361054766734,
+        "-": 0.006085192697768763
+      }
+    },
+    "20-39": {
+      "n": 478,
+      "counts": {
+        "0": 416,
+        "U": 23,
+        "+": 21,
+        "-": 18
+      },
+      "rates": {
+        "0": 0.8702928870292888,
+        "U": 0.04811715481171548,
+        "+": 0.043933054393305436,
+        "-": 0.03765690376569038
+      }
+    },
+    "40+": {
+      "n": 1434,
+      "counts": {
+        "0": 1302,
+        "U": 68,
+        "+": 41,
+        "-": 23
+      },
+      "rates": {
+        "0": 0.9079497907949791,
+        "U": 0.04741980474198047,
+        "+": 0.028591352859135284,
+        "-": 0.01603905160390516
+      }
+    }
+  },
+  "low_information_summary": {
+    "too_few_paired_gt": 291,
+    "mixed_or_weak_signal": 275
+  },
+  "threshold_sensitivity": {
+    "0.03": {
+      "counts": {
+        "0": 2357,
+        "U": 498,
+        "+": 101,
+        "-": 44
+      },
+      "rates": {
+        "0": 0.7856666666666666,
+        "U": 0.166,
+        "+": 0.033666666666666664,
+        "-": 0.014666666666666666
+      },
+      "flip_rate_vs_main": 0.04033333333333333
+    },
+    "0.05": {
+      "counts": {
+        "0": 2302,
+        "U": 492,
+        "+": 146,
+        "-": 60
+      },
+      "rates": {
+        "0": 0.7673333333333333,
+        "U": 0.164,
+        "+": 0.048666666666666664,
+        "-": 0.02
+      },
+      "flip_rate_vs_main": 0.026
+    },
+    "0.07": {
+      "counts": {
+        "0": 2217,
+        "U": 501,
+        "+": 198,
+        "-": 84
+      },
+      "rates": {
+        "0": 0.739,
+        "U": 0.167,
+        "+": 0.066,
+        "-": 0.028
+      },
+      "flip_rate_vs_main": 0.05633333333333333
+    }
+  },
+  "effect_size_only_ablation": {
+    "counts": {
+      "0": 2501,
+      "U": 453,
+      "+": 32,
+      "-": 14
+    },
+    "rates": {
+      "0": 0.8336666666666667,
+      "U": 0.151,
+      "+": 0.010666666666666666,
+      "-": 0.004666666666666667
+    },
+    "flip_rate_vs_main": 0.08133333333333333
+  },
+  "projection_anomaly_summary": {
+    "status": "complete_direction_not_supported",
+    "global_beneficial_rate": 0.029,
+    "top5_anomaly_beneficial_rate": 0.02666666666666667,
+    "direction_supported": false
+  },
+  "cross_backend_summary": {
+    "all_label_kappa": 0.5171107006095156,
+    "all_label_agreement_rate": 0.8173333333333334,
+    "decisive_union_kappa": -0.34056449134310013,
+    "decisive_union_n": 239,
+    "bev_to_i2p": {
+      "n_common": 3000,
+      "matrix": {
+        "+": {
+          "+": 14,
+          "-": 1,
+          "0": 58,
+          "U": 14
+        },
+        "-": {
+          "+": 1,
+          "-": 6,
+          "0": 36,
+          "U": 2
+        },
+        "0": {
+          "+": 53,
+          "-": 42,
+          "0": 2033,
+          "U": 174
+        },
+        "U": {
+          "+": 7,
+          "-": 5,
+          "0": 155,
+          "U": 399
+        }
+      },
+      "bev_decisive_kept_by_i2p": {
+        "+": 14,
+        "-": 6
+      },
+      "bev_decisive_total": {
+        "+": 87,
+        "-": 45
+      }
+    }
+  },
+  "diagnosis": [
+    "The current first hard blocker is distribution, not missing I2P evidence: all-label cross-backend kappa passes v1.8.",
+    "The harmful class is the main shortage: BEVCalib needs 45 more harmful labels to reach 3% on n=3000.",
+    "More paired GT alone is unlikely to solve the blocker: +, -, and 0 labels already have high mean n_paired, while U is dominated by low information.",
+    "Relaxing or removing statistical tests is not a clean rescue: p-threshold sensitivity still leaves harmful below 3%, and effect-size-only produces fewer decisive labels.",
+    "Projection anomaly does not explain beneficial enrichment in the current table.",
+    "Decisive labels are not stable across backend even though all-label kappa passes; treat +/- boundary samples as fragile."
+  ],
+  "allowed_next_steps": [
+    "Run condition-specific Evid rescue focused on harmful-scarce slices; keep it diagnostic-only until a new strict label table passes.",
+    "Materialize full Evid-B feature registry, split table, cost table, and temporal leak audit in parallel only as evidence construction, not Gate training.",
+    "Do not start Base/Gate/Eval/threshold selection until strict label distribution and Obs readiness pass."
+  ]
+}

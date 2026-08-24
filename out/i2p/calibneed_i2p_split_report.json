@@ -1,0 +1,25 @@
+{
+  "schema_version": "calibneed.i2p_split.v1",
+  "protocol_version": "v1.8",
+  "ready": true,
+  "n_rows": 3000,
+  "det_prediction_file": "out/det/t0_3000_pred.parquet",
+  "split_out": "out/i2p/calibneed_i2p_test_dataset_randominfo_proj_day.list",
+  "manifest_out": "out/i2p/calibneed_i2p_split_manifest.csv",
+  "eval_seed": 0,
+  "requires_i2pnet_num_workers": 0,
+  "requires_i2pnet_shuffle": false,
+  "compensation_rule": "Tr_for_loader = inv(Pr) @ T0_lidar_to_camera, so I2PNet init_extrinsic = T0",
+  "max_init_abs_error": 5.329070518200751e-15,
+  "contains_gt_or_label_features": false,
+  "contains_delta_truth": false,
+  "installed_to": "/home/jasongao/Study/CalibGuard/external/I2PNet/nuScenes_datasplit/test_dataset_randominfo_proj_day.list",
+  "i2pnet_data_root": "/home/jasongao/Data/CalibGuard/I2PNet/nuscenes_root",
+  "link_state": {
+    "trainval": "ok",
+    "test": "ok"
+  },
+  "next_command": "cd /home/jasongao/Study/CalibGuard/external/I2PNet && PYTHONPATH=src/projectPN/fused_conv_select:$PYTHONPATH python evaluation_proj.py --batch_size 4 --num_workers 0 --gpu 0 --dataset nus_corr_nolidar --log_dir /home/jasongao/Data/CalibGuard/checkpoints/i2pnet/nus_large/log_nus_corr_proj_raw_xyzcenter --checkpoint_path model_rotation_best.pt --network modellearn_proj_center --modelcfg config_proj_lidarcenter_nus --rot_test 10 --eval_seed 0",
+  "prediction_parser": "python scripts/parse_i2p_prediction_for_calibneed.py",
+  "failures": []
+}

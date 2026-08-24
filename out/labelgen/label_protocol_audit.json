@@ -1,0 +1,389 @@
+{
+  "schema_version": "calibneed.label_protocol_audit.v1",
+  "protocol_version": "v1.8",
+  "base_distribution": {
+    "counts": {
+      "0": 2302,
+      "U": 566,
+      "+": 87,
+      "-": 45
+    },
+    "rates": {
+      "0": 0.7673333333333333,
+      "U": 0.18866666666666668,
+      "+": 0.029,
+      "-": 0.015
+    }
+  },
+  "statistical_power_by_paired_gt": {
+    "counts": {
+      "<5": {
+        "+": 0,
+        "-": 0,
+        "0": 0,
+        "U": 291
+      },
+      "5-9": {
+        "+": 9,
+        "-": 1,
+        "0": 168,
+        "U": 126
+      },
+      "10-19": {
+        "+": 16,
+        "-": 3,
+        "0": 416,
+        "U": 58
+      },
+      "20-39": {
+        "+": 21,
+        "-": 18,
+        "0": 416,
+        "U": 23
+      },
+      "40+": {
+        "+": 41,
+        "-": 23,
+        "0": 1302,
+        "U": 68
+      }
+    },
+    "u_rate_by_bin": {
+      "<5": 1.0,
+      "5-9": 0.4144736842105263,
+      "10-19": 0.11764705882352941,
+      "20-39": 0.04811715481171548,
+      "40+": 0.04741980474198047
+    },
+    "passes_expected_direction": true
+  },
+  "p_threshold_sensitivity": {
+    "0.03": {
+      "counts": {
+        "0": 2357,
+        "U": 498,
+        "+": 101,
+        "-": 44
+      },
+      "rates": {
+        "0": 0.7856666666666666,
+        "U": 0.166,
+        "+": 0.033666666666666664,
+        "-": 0.014666666666666666
+      },
+      "flip_rate_vs_main": 0.04033333333333333
+    },
+    "0.05": {
+      "counts": {
+        "0": 2302,
+        "U": 492,
+        "+": 146,
+        "-": 60
+      },
+      "rates": {
+        "0": 0.7673333333333333,
+        "U": 0.164,
+        "+": 0.048666666666666664,
+        "-": 0.02
+      },
+      "flip_rate_vs_main": 0.026
+    },
+    "0.07": {
+      "counts": {
+        "0": 2217,
+        "U": 501,
+        "+": 198,
+        "-": 84
+      },
+      "rates": {
+        "0": 0.739,
+        "U": 0.167,
+        "+": 0.066,
+        "-": 0.028
+      },
+      "flip_rate_vs_main": 0.05633333333333333
+    }
+  },
+  "effect_size_only_ablation": {
+    "counts": {
+      "0": 2501,
+      "U": 453,
+      "+": 32,
+      "-": 14
+    },
+    "rates": {
+      "0": 0.8336666666666667,
+      "U": 0.151,
+      "+": 0.010666666666666666,
+      "-": 0.004666666666666667
+    },
+    "flip_rate_vs_main": 0.08133333333333333
+  },
+  "projection_anomaly_check": {
+    "schema_version": "calibneed.projection_anomaly_audit.v1",
+    "protocol_version": "v1.8",
+    "status": "complete_direction_not_supported",
+    "n": 3000,
+    "top_fraction": 0.05,
+    "top_n": 150,
+    "global_beneficial_rate": 0.029,
+    "top5_anomaly_beneficial_rate": 0.02666666666666667,
+    "direction_supported": false,
+    "non_blocking_if_not_supported": true,
+    "anomaly_score": "z(oob_ratio) + z(1 - in_image_ratio) + z(border_density)",
+    "by_label_mean": {
+      "+": {
+        "anomaly_score": -0.186746,
+        "oob_ratio": 0.74815,
+        "in_image_ratio": 0.089414,
+        "border_density": 0.153752
+      },
+      "-": {
+        "anomaly_score": -0.328818,
+        "oob_ratio": 0.74353,
+        "in_image_ratio": 0.088254,
+        "border_density": 0.153229
+      },
+      "0": {
+        "anomaly_score": 0.11556,
+        "oob_ratio": 0.748245,
+        "in_image_ratio": 0.086381,
+        "border_density": 0.154948
+      },
+      "U": {
+        "anomaly_score": -0.415151,
+        "oob_ratio": 0.745539,
+        "in_image_ratio": 0.090477,
+        "border_density": 0.153156
+      }
+    },
+    "output_table": "out/labelgen/projection_anomaly_scores.csv"
+  },
+  "cross_backend_consistency": {
+    "schema_version": "calibneed.cross_backend_readiness.v1",
+    "protocol_version": "v1.8",
+    "status": "ready",
+    "split_ready": true,
+    "consistency_status": "passed",
+    "passes_consistency_gate": true,
+    "expected_local_artifacts": [
+      "out/i2p/calibneed_i2p_split_report.json",
+      "out/i2p/calibneed_i2p_split_manifest.csv",
+      "out/labelgen/i2p_calib_results.jsonl",
+      "out/labelgen/i2p_calib_results_report.json",
+      "out/labelgen/i2p_perbox_labels.csv",
+      "out/labelgen/i2p_perbox_report.json"
+    ],
+    "local_existing": [
+      "out/i2p/calibneed_i2p_split_report.json",
+      "out/i2p/calibneed_i2p_split_manifest.csv",
+      "out/labelgen/i2p_calib_results.jsonl",
+      "out/labelgen/i2p_calib_results_report.json",
+      "out/labelgen/i2p_perbox_labels.csv",
+      "out/labelgen/i2p_perbox_report.json"
+    ],
+    "external_i2p_assets_found": 40,
+    "external_i2p_assets_sample": [
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep.jsonl",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_0_511.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_0_511.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_1024_1535.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_1024_1535.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_1536_2047.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_1536_2047.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_2048_2559.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_2048_2559.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_2560_3071.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_2560_3071.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_3072_3583.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_3072_3583.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_3584_4095.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_3584_4095.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_4096_4607.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_4096_4607.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_4608_5119.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_4608_5119.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_5120_5631.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_5120_5631.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_512_1023.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_512_1023.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_5632_6018.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_5632_6018.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist.jsonl",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_0_511.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_0_511.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_1024_1535.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_1024_1535.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_1536_2047.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_1536_2047.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_2048_2559.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_2048_2559.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_2560_3071.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_2560_3071.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_3072_3583.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_3072_3583.log",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_3584_4095.json",
+      "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_3584_4095.log"
+    ],
+    "consistency": {
+      "status": "passed",
+      "passes": true,
+      "threshold": 0.2,
+      "bev_label_file": "out/labelgen/perbox_labels.csv",
+      "i2p_label_file": "out/labelgen/i2p_perbox_labels.csv",
+      "bev_report": {
+        "schema_version": "calibneed.perbox.v2",
+        "protocol_status": "labelgen_ready",
+        "v1_8_compliant": true,
+        "n": 3000,
+        "dist": {
+          "0": 2302,
+          "U": 566,
+          "+": 87,
+          "-": 45
+        },
+        "matching": "class + 3D IoU >= 0.3 + Hungarian",
+        "tests": "bidirectional Wilcoxon + exact McNemar",
+        "det_prediction_file": "out/det/t0_1500_pred.parquet",
+        "labelgen_file": "/home/jasongao/Study/CalibNeed/out/labelgen/calib_results.jsonl",
+        "output": "out/labelgen/perbox_labels.csv",
+        "source_label_files": [
+          "previous 1500 main labels",
+          "out/labelgen/targeted_harmful_perbox_labels.csv"
+        ]
+      },
+      "i2p_report": {
+        "schema_version": "calibneed.perbox.v2",
+        "protocol_status": "labelgen_ready",
+        "v1_8_compliant": true,
+        "n": 3000,
+        "dist": {
+          "0": 2282,
+          "U": 589,
+          "+": 75,
+          "-": 54
+        },
+        "matching": "class + 3D IoU >= 0.3 + Hungarian",
+        "tests": "bidirectional Wilcoxon + exact McNemar",
+        "det_prediction_file": "out/det/t0_3000_pred.parquet",
+        "labelgen_file": "out/labelgen/i2p_calib_results.jsonl",
+        "output": "out/labelgen/i2p_perbox_labels.csv"
+      },
+      "bev_distribution": {
+        "0": 2302,
+        "U": 566,
+        "+": 87,
+        "-": 45
+      },
+      "i2p_distribution": {
+        "0": 2282,
+        "U": 589,
+        "+": 75,
+        "-": 54
+      },
+      "n_bev": 3000,
+      "n_i2p": 3000,
+      "n_common": 3000,
+      "all_label": {
+        "n_common": 3000,
+        "agreement_rate": 0.8173333333333334,
+        "expected_agreement": 0.6217214444444444,
+        "cohen_kappa": 0.5171107006095156,
+        "confusion_matrix": {
+          "+": {
+            "+": 14,
+            "-": 1,
+            "0": 58,
+            "U": 14
+          },
+          "-": {
+            "+": 1,
+            "-": 6,
+            "0": 36,
+            "U": 2
+          },
+          "0": {
+            "+": 53,
+            "-": 42,
+            "0": 2033,
+            "U": 174
+          },
+          "U": {
+            "+": 7,
+            "-": 5,
+            "0": 155,
+            "U": 399
+          }
+        }
+      },
+      "decisive_union": {
+        "n_common": 239,
+        "agreement_rate": 0.08368200836820083,
+        "expected_agreement": 0.31646854922007667,
+        "cohen_kappa": -0.34056449134310013,
+        "confusion_matrix": {
+          "+": {
+            "+": 14,
+            "-": 1,
+            "0": 58,
+            "U": 14
+          },
+          "-": {
+            "+": 1,
+            "-": 6,
+            "0": 36,
+            "U": 2
+          },
+          "0": {
+            "+": 53,
+            "-": 42,
+            "0": 0,
+            "U": 0
+          },
+          "U": {
+            "+": 7,
+            "-": 5,
+            "0": 0,
+            "U": 0
+          }
+        }
+      },
+      "interpretation": "Cohen kappa is computed over the shared sample_token set using labels {+, -, 0, U}; v1.8 passes cross-backend consistency only when all-label kappa > 0.2."
+    },
+    "reuse_decision": "Do not reuse CalibGuard I2PNet stage outputs for CalibNeed v1.8 cross-backend consistency unless they are regenerated as sample-level labels with the same T0, detector, per-box matching, and label schema.",
+    "next_required_step": "Cross-backend consistency passes; continue only as supplemental evidence while the main Evid-A label distribution remains the first hard blocker."
+  },
+  "temporal_consistency": {
+    "n_transitions": 2641,
+    "label_agreement_rate": 0.7856872396819387,
+    "plus_minus_flip_rate": 0.0007572889057175312,
+    "matrix": {
+      "+": {
+        "+": 6,
+        "-": 2,
+        "0": 54,
+        "U": 17
+      },
+      "-": {
+        "+": 0,
+        "-": 3,
+        "0": 34,
+        "U": 2
+      },
+      "0": {
+        "+": 60,
+        "-": 37,
+        "0": 1769,
+        "U": 171
+      },
+      "U": {
+        "+": 14,
+        "-": 1,
+        "0": 174,
+        "U": 297
+      }
+    }
+  },
+  "manual_review_candidates": "out/labelgen/manual_review_candidates.csv",
+  "blocking_items": []
+}

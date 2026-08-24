@@ -1,0 +1,23 @@
+{
+  "schema_version": "calibneed.t0_info_cache_forbidden_key_audit.v1",
+  "token_csv": "out/labelgen/harmful_neighbor_tight_rescue_candidates_v5.csv",
+  "output_info": "/home/jasongao/Data/CalibGuard/nuscenes/calibneed_harmful_neighbor_tight_rescue_v5_T0.pkl",
+  "n_input_rows": 79,
+  "n_output_rows": 79,
+  "n_missing": 0,
+  "removed_forbidden_key_counts": {
+    "gt_boxes": 79,
+    "gt_boxes_token": 79,
+    "gt_boxes_velocity": 79,
+    "gt_names": 79,
+    "num_lidar_pts": 79,
+    "num_radar_pts": 79
+  },
+  "residual_forbidden_keys": [],
+  "forbidden_key_pass": true,
+  "current_t0": true,
+  "gtfree_online_cache": true,
+  "does_not_run_detector": true,
+  "does_not_create_labels": true,
+  "does_not_release_gate": true
+}

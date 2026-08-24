@@ -1,0 +1,146 @@
+{
+  "schema_version": "calibneed.harmful_neighbor_tight_rescue_v5_result_audit.v1",
+  "status": "tight_harmful_neighbor_exhausted_not_reproduced",
+  "protocol_pass": true,
+  "boundary": {
+    "diagnostic_only": true,
+    "candidate_pool_exhausted": true,
+    "does_not_change_main_label_table": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_release_gate": true,
+    "offline_labels_for_audit_only": true
+  },
+  "integrity": {
+    "candidate_rows": 79,
+    "det_rows": 79,
+    "labelgen_lines": 79,
+    "perbox_rows": 79,
+    "candidate_pred_missing": 0,
+    "candidate_pred_extra": 0,
+    "candidate_label_missing": 0,
+    "candidate_label_extra": 0,
+    "overlap_with_prior_labeled": 0,
+    "duplicate_candidate_tokens": 0,
+    "duplicate_label_tokens": 0,
+    "t0_cache_forbidden_key_pass": true,
+    "t0_cache_residual_forbidden_keys": [],
+    "det_current_t0": true,
+    "det_gtfree": true,
+    "labelgen_v1_8_compliant": true,
+    "perbox_v1_8_compliant": true
+  },
+  "candidate_design": {
+    "n_candidates": 79,
+    "target_n": 800,
+    "arm_counts": {
+      "any_harmful_neighbor_d5_8": 38,
+      "v4_success_scene_tail": 22,
+      "any_harmful_neighbor_d0_4": 19
+    },
+    "quota_shortfall": {
+      "any_harmful_neighbor_d0_4": 341,
+      "any_harmful_neighbor_d5_8": 142,
+      "backend_boundary_harmful_d0_6": 160,
+      "v4_success_scene_tail": 78
+    },
+    "anchor_metadata": {
+      "any_harmful_anchor_count": 144,
+      "boundary_harmful_anchor_count": 87,
+      "stable_harmful_anchor_count": 6,
+      "any_harmful_scene_count": 83,
+      "boundary_harmful_scene_count": 49,
+      "stable_harmful_scene_count": 6,
+      "v4_harmful_anchor_count": 18,
+      "v4_harmful_scene_count": 13
+    }
+  },
+  "v5_distribution": {
+    "n": 79,
+    "counts": {
+      "0": 74,
+      "+": 3,
+      "U": 1,
+      "-": 1
+    },
+    "rates": {
+      "0": 0.9367088607594937,
+      "+": 0.0379746835443038,
+      "U": 0.012658227848101266,
+      "-": 0.012658227848101266
+    },
+    "beneficial_pass_3pct": true,
+    "harmful_pass_3pct": false
+  },
+  "all_rescue_diagnostic_merge": {
+    "n": 6179,
+    "counts": {
+      "0": 5148,
+      "U": 725,
+      "+": 209,
+      "-": 97
+    },
+    "rates": {
+      "0": 0.8331445217672763,
+      "U": 0.11733290176403949,
+      "+": 0.03382424340508173,
+      "-": 0.015698333063602524
+    },
+    "beneficial_pass_3pct": true,
+    "harmful_pass_3pct": false,
+    "valid_gate_release": false,
+    "why": "This aggregate mixes diagnostic rescue batches and does not modify the main table; harmful remains below 3%."
+  },
+  "arm_summary": [
+    {
+      "group": "any_harmful_neighbor_d5_8",
+      "n": 38,
+      "counts": {
+        "0": 35,
+        "+": 2,
+        "-": 1
+      },
+      "rates": {
+        "0": 0.9210526315789473,
+        "+": 0.05263157894736842,
+        "-": 0.02631578947368421
+      },
+      "beneficial_pass_3pct": true,
+      "harmful_pass_3pct": false
+    },
+    {
+      "group": "v4_success_scene_tail",
+      "n": 22,
+      "counts": {
+        "0": 21,
+        "+": 1
+      },
+      "rates": {
+        "0": 0.9545454545454546,
+        "+": 0.045454545454545456
+      },
+      "beneficial_pass_3pct": true,
+      "harmful_pass_3pct": false
+    },
+    {
+      "group": "any_harmful_neighbor_d0_4",
+      "n": 19,
+      "counts": {
+        "0": 18,
+        "U": 1
+      },
+      "rates": {
+        "0": 0.9473684210526315,
+        "U": 0.05263157894736842
+      },
+      "beneficial_pass_3pct": false,
+      "harmful_pass_3pct": false
+    }
+  ],
+  "decision": {
+    "can_claim_v4_local_signal_reproduced": false,
+    "can_release_gate": false,
+    "can_claim_sampling_success": false,
+    "next_blocker": "Tight any-harmful-neighbor pool is nearly exhausted and does not reproduce v4's local 3% harmful signal."
+  }
+}

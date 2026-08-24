@@ -1,0 +1,194 @@
+{
+  "schema_version": "calibneed.cross_backend_readiness.v1",
+  "protocol_version": "v1.8",
+  "status": "ready",
+  "split_ready": true,
+  "consistency_status": "passed",
+  "passes_consistency_gate": true,
+  "expected_local_artifacts": [
+    "out/i2p/calibneed_i2p_split_report.json",
+    "out/i2p/calibneed_i2p_split_manifest.csv",
+    "out/labelgen/i2p_calib_results.jsonl",
+    "out/labelgen/i2p_calib_results_report.json",
+    "out/labelgen/i2p_perbox_labels.csv",
+    "out/labelgen/i2p_perbox_report.json"
+  ],
+  "local_existing": [
+    "out/i2p/calibneed_i2p_split_report.json",
+    "out/i2p/calibneed_i2p_split_manifest.csv",
+    "out/labelgen/i2p_calib_results.jsonl",
+    "out/labelgen/i2p_calib_results_report.json",
+    "out/labelgen/i2p_perbox_labels.csv",
+    "out/labelgen/i2p_perbox_report.json"
+  ],
+  "external_i2p_assets_found": 40,
+  "external_i2p_assets_sample": [
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep.jsonl",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_0_511.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_0_511.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_1024_1535.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_1024_1535.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_1536_2047.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_1536_2047.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_2048_2559.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_2048_2559.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_2560_3071.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_2560_3071.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_3072_3583.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_3072_3583.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_3584_4095.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_3584_4095.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_4096_4607.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_4096_4607.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_4608_5119.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_4608_5119.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_5120_5631.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_5120_5631.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_512_1023.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_512_1023.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_5632_6018.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_report_5632_6018.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist.jsonl",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_0_511.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_0_511.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_1024_1535.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_1024_1535.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_1536_2047.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_1536_2047.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_2048_2559.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_2048_2559.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_2560_3071.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_2560_3071.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_3072_3583.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_3072_3583.log",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_3584_4095.json",
+    "/home/jasongao/Study/CalibGuard/outputs/i2pnet_bevfusion_metric_harm_10sweep_stage5dist_report_3584_4095.log"
+  ],
+  "consistency": {
+    "status": "passed",
+    "passes": true,
+    "threshold": 0.2,
+    "bev_label_file": "out/labelgen/perbox_labels.csv",
+    "i2p_label_file": "out/labelgen/i2p_perbox_labels.csv",
+    "bev_report": {
+      "schema_version": "calibneed.perbox.v2",
+      "protocol_status": "labelgen_ready",
+      "v1_8_compliant": true,
+      "n": 3000,
+      "dist": {
+        "0": 2302,
+        "U": 566,
+        "+": 87,
+        "-": 45
+      },
+      "matching": "class + 3D IoU >= 0.3 + Hungarian",
+      "tests": "bidirectional Wilcoxon + exact McNemar",
+      "det_prediction_file": "out/det/t0_1500_pred.parquet",
+      "labelgen_file": "/home/jasongao/Study/CalibNeed/out/labelgen/calib_results.jsonl",
+      "output": "out/labelgen/perbox_labels.csv",
+      "source_label_files": [
+        "previous 1500 main labels",
+        "out/labelgen/targeted_harmful_perbox_labels.csv"
+      ]
+    },
+    "i2p_report": {
+      "schema_version": "calibneed.perbox.v2",
+      "protocol_status": "labelgen_ready",
+      "v1_8_compliant": true,
+      "n": 3000,
+      "dist": {
+        "0": 2282,
+        "U": 589,
+        "+": 75,
+        "-": 54
+      },
+      "matching": "class + 3D IoU >= 0.3 + Hungarian",
+      "tests": "bidirectional Wilcoxon + exact McNemar",
+      "det_prediction_file": "out/det/t0_3000_pred.parquet",
+      "labelgen_file": "out/labelgen/i2p_calib_results.jsonl",
+      "output": "out/labelgen/i2p_perbox_labels.csv"
+    },
+    "bev_distribution": {
+      "0": 2302,
+      "U": 566,
+      "+": 87,
+      "-": 45
+    },
+    "i2p_distribution": {
+      "0": 2282,
+      "U": 589,
+      "+": 75,
+      "-": 54
+    },
+    "n_bev": 3000,
+    "n_i2p": 3000,
+    "n_common": 3000,
+    "all_label": {
+      "n_common": 3000,
+      "agreement_rate": 0.8173333333333334,
+      "expected_agreement": 0.6217214444444444,
+      "cohen_kappa": 0.5171107006095156,
+      "confusion_matrix": {
+        "+": {
+          "+": 14,
+          "-": 1,
+          "0": 58,
+          "U": 14
+        },
+        "-": {
+          "+": 1,
+          "-": 6,
+          "0": 36,
+          "U": 2
+        },
+        "0": {
+          "+": 53,
+          "-": 42,
+          "0": 2033,
+          "U": 174
+        },
+        "U": {
+          "+": 7,
+          "-": 5,
+          "0": 155,
+          "U": 399
+        }
+      }
+    },
+    "decisive_union": {
+      "n_common": 239,
+      "agreement_rate": 0.08368200836820083,
+      "expected_agreement": 0.31646854922007667,
+      "cohen_kappa": -0.34056449134310013,
+      "confusion_matrix": {
+        "+": {
+          "+": 14,
+          "-": 1,
+          "0": 58,
+          "U": 14
+        },
+        "-": {
+          "+": 1,
+          "-": 6,
+          "0": 36,
+          "U": 2
+        },
+        "0": {
+          "+": 53,
+          "-": 42,
+          "0": 0,
+          "U": 0
+        },
+        "U": {
+          "+": 7,
+          "-": 5,
+          "0": 0,
+          "U": 0
+        }
+      }
+    },
+    "interpretation": "Cohen kappa is computed over the shared sample_token set using labels {+, -, 0, U}; v1.8 passes cross-backend consistency only when all-label kappa > 0.2."
+  },
+  "reuse_decision": "Do not reuse CalibGuard I2PNet stage outputs for CalibNeed v1.8 cross-backend consistency unless they are regenerated as sample-level labels with the same T0, detector, per-box matching, and label schema.",
+  "next_required_step": "Cross-backend consistency passes; continue only as supplemental evidence while the main Evid-A label distribution remains the first hard blocker."
+}

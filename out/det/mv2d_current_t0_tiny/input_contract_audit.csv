@@ -1,0 +1,9 @@
+sample_token,condition,has_forbidden_keys,forbidden_keys,six_camera_payload,coco_annotations_empty,cam_front_lidar2img_shape_ok,cam_front_intrinsics_shape_ok,cam_front_extrinsics_shape_ok,sweep_camera_payload_available
+be71c94f123e4583878a8ff57618507c,current_t0,False,,True,True,True,True,True,True
+568df10a9f1b48ca8f79b4b534e28b54,current_t0,False,,True,True,True,True,True,True
+511a16b47c1e476db2e7d222b8859e45,current_t0,False,,True,True,True,True,True,True
+35eb563d061a4703a23306c6e6728e61,current_t0,False,,True,True,True,True,True,True
+020154f4d8cd4e8582c4a02f10d70d7a,current_t0,False,,True,True,True,True,True,True
+247c70b9424341c2a1dc5555adce09d6,current_t0,False,,True,True,True,True,True,True
+24684b9c5ad44496ad6214dae1c19581,current_t0,False,,True,True,True,True,True,True
+9c8f2def94e140fab2fd7ad731fd02a7,current_t0,False,,True,True,True,True,True,True

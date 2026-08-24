@@ -1,0 +1,29 @@
+{
+  "schema_version": "calibneed.label_noise_review_pipeline_selftest.v1",
+  "protocol_version": "v1.8",
+  "status": "passed",
+  "online_boundary": {
+    "uses_temporary_fixture_only": true,
+    "does_not_write_main_reviewed_packet": true,
+    "does_not_change_main_label_table": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_release_gate": true
+  },
+  "scenarios": {
+    "empty_review_blocked": true,
+    "invalid_review_blocked": true,
+    "tampered_context_blocked": true,
+    "missing_returned_review_intake_waits": true,
+    "invalid_returned_review_intake_blocked": true,
+    "tampered_returned_review_intake_blocked": true,
+    "complete_returned_review_intake_ready": true,
+    "complete_review_can_merge": true,
+    "complete_review_confirmation_is_diagnostic_only": true
+  },
+  "decision": {
+    "can_start_gate": false,
+    "can_claim_label_distribution_fixed": false,
+    "main_reviewed_packet_exists": false
+  }
+}

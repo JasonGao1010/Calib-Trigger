@@ -1,0 +1,108 @@
+{
+  "schema_version": "calibneed.label_noise_mechanism_confirmation_audit.v1",
+  "protocol_version": "v1.8",
+  "status": "missing_packet_for_independent_confirmation",
+  "online_boundary": {
+    "offline_independent_review_only": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_change_main_label_table": true,
+    "does_not_create_online_features": true,
+    "does_not_release_gate": true,
+    "cannot_override_evid_a_distribution_blocker": true
+  },
+  "inputs": {
+    "packet": "out/labelgen/label_noise_mechanism_confirmation_packet_reviewed.csv",
+    "packet_audit": "out/labelgen/label_noise_mechanism_confirmation_packet_audit.json"
+  },
+  "review_requirements": {
+    "required_complete_rows": 0,
+    "required_columns": [],
+    "valid_projection_values": [
+      "no",
+      "uncertain",
+      "yes"
+    ],
+    "valid_object_support_values": [
+      "medium",
+      "none",
+      "strong",
+      "uncertain",
+      "weak"
+    ],
+    "valid_mechanism_values": [
+      "backend_effect_suppression",
+      "backend_specific_harmful_call",
+      "context_control_or_beneficial_anchor",
+      "other_uncertain",
+      "possible_true_backend_conflict",
+      "stable_harmful_anchor",
+      "strict_statistical_boundary",
+      "weak_object_support_boundary"
+    ],
+    "valid_confidence_values": [
+      "high",
+      "low",
+      "medium"
+    ]
+  },
+  "review_progress": {
+    "n_rows": 0,
+    "filled_any_independent_field_rows": 0,
+    "complete_independent_review_rows": 0,
+    "missing_columns": [],
+    "invalid_values": {}
+  },
+  "packet_selection": {
+    "n_rows": 131,
+    "selection_reason_counts": {
+      "harmful_union": 71,
+      "stable_beneficial": 14,
+      "harmful_union;stable_harmful": 6,
+      "visual_reviewed;low_power_boundary": 6,
+      "visual_reviewed;statistical_threshold_fragility": 5,
+      "visual_reviewed;two_of_three_fragility": 5,
+      "harmful_union;visual_reviewed;mixed_or_weak_boundary": 4,
+      "visual_reviewed;mixed_or_weak_boundary": 4,
+      "harmful_union;visual_reviewed;statistical_threshold_fragility": 3,
+      "harmful_union;visual_reviewed;two_of_three_fragility": 3,
+      "harmful_union;opposite_decisive;visual_reviewed": 2,
+      "harmful_union;visual_reviewed;backend_effect_suppression": 2,
+      "harmful_union;visual_reviewed;low_power_boundary": 2,
+      "visual_reviewed;backend_effect_suppression": 2,
+      "visual_reviewed": 2
+    },
+    "backend_relation_counts": {
+      "i2p_only_-": 47,
+      "bev_only_-": 38,
+      "bev_only_+": 15,
+      "stable_+": 14,
+      "i2p_only_+": 9,
+      "stable_-": 6,
+      "opposite_decisive": 2
+    },
+    "mechanism_hint_counts": {
+      "backend_specific_harmful_call": 71,
+      "weak_object_support_boundary": 24,
+      "context_control_or_beneficial_anchor": 16,
+      "strict_statistical_boundary": 10,
+      "stable_harmful_anchor": 6,
+      "possible_true_backend_conflict": 2,
+      "backend_effect_suppression": 2
+    },
+    "visual_rows_in_packet": 40,
+    "harmful_union_rows_in_packet": 93,
+    "stable_harmful_rows_in_packet": 6,
+    "stable_beneficial_rows_in_packet": 14,
+    "opposite_decisive_rows_in_packet": 2
+  },
+  "mechanism_agreement": {
+    "available": false
+  },
+  "decision": {
+    "independent_confirmation_ready": false,
+    "can_start_gate": false,
+    "can_claim_label_distribution_fixed": false,
+    "next_step": "Run the merge readiness gate first; no reviewed packet exists yet."
+  }
+}

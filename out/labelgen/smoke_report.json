@@ -1,0 +1,19 @@
+{
+  "schema_version": "calibneed.labelgen_smoke.v1",
+  "protocol_status": "invalidated",
+  "v1_8_compliant": false,
+  "n_samples": 100,
+  "detector": "BEVFusion (OpenPCDet)",
+  "backend": "BEVCalib",
+  "invalid_reasons": [
+    "Archived proxy route used pre-computed BEVCalib candidates instead of g_b(I,P,T0)->Tb.",
+    "Matching was score-greedy center distance, not class + 3D IoU >= 0.3 + Hungarian.",
+    "Harmful-direction statistical tests were not implemented separately.",
+    "No-observed-effect rule did not check IoU effect, miss-rate delta, or equivalence strength."
+  ],
+  "label_distribution": {
+    "0": 76,
+    "U": 23,
+    "+": 1
+  }
+}

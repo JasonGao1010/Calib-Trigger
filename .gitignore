@@ -1,8 +1,11 @@
+# Local Python/runtime caches
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Local environments and editor state
 .venv/
 venv/
 env/
@@ -10,21 +13,22 @@ env/
 .env.*
 .idea/
 .vscode/
+
+# OS/runtime noise
 .DS_Store
 Thumbs.db
 *.tmp
 *.temp
 *.log
+*.aux
+*.out
+*.toc
+
+# Secrets and local credentials
 *.pem
 *.key
 *.token
 *.secret
 
-# Data, checkpoints, and generated experiments are intentionally excluded.
-data/
-checkpoints/
-outputs/
-*.bin
-*.pkl
-*.parquet
-*.pth
+# GitHub rejects regular Git blobs over 100 MB.
+outputs/raw_calib.csv

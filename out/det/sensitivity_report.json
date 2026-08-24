@@ -1,0 +1,124 @@
+{
+  "schema_version": "calibneed.det_sensitivity.v1",
+  "detector": "BEVFusion (OpenPCDet)",
+  "prediction_file": "out/det/paired_sensitivity_pred.parquet",
+  "paired_design": true,
+  "n_samples": 500,
+  "protocol_status": "passed",
+  "primary_metric": "mean_score",
+  "monotonic_degradation": true,
+  "strict_monotonic_degradation": true,
+  "tolerant_monotonic_degradation_0_001": true,
+  "recall_monotonic_degradation_audit": false,
+  "nominal_to_severe_degradation": 0.00042,
+  "nominal_to_severe_recall_degradation_audit": 0.000721,
+  "natural_variation_baseline": {
+    "prediction_file": "out/det/ref_pred.parquet",
+    "metric": "mean_score",
+    "definition": "absolute score difference between reference calibration and nominal/no-perturb paired rows on the same nominal subset",
+    "n_nominal": 125,
+    "reference_nominal_value": 0.058286653306027156,
+    "t0_nominal_value": 0.05828845817960447,
+    "natural_delta": 1.8048735773157354e-06,
+    "two_x_natural_delta": 3.6097471546314708e-06
+  },
+  "reference_to_severe_degradation": {
+    "metric": "mean_score",
+    "definition": "reference calibration score minus severe-perturbation score on the same severe subset",
+    "n_severe": 125,
+    "reference_severe_subset_value": 0.058286653306027156,
+    "t0_severe_value": 0.05786818124803651,
+    "degradation": 0.00041847205799064313
+  },
+  "two_x_natural_variation_pass": true,
+  "level_stats": {
+    "nominal": {
+      "n": 125,
+      "recall_mean": 0.8562382469410622,
+      "recall_std": 0.15949976843857186,
+      "mean_score": 0.058288458179604465,
+      "n_gt_mean": 22.808,
+      "n_pred_mean": 199.968,
+      "matched_mean": 20.072
+    },
+    "mild": {
+      "n": 125,
+      "recall_mean": 0.8564619565418616,
+      "recall_std": 0.15927837933769418,
+      "mean_score": 0.0582509361133665,
+      "n_gt_mean": 22.808,
+      "n_pred_mean": 199.968,
+      "matched_mean": 20.08
+    },
+    "medium": {
+      "n": 125,
+      "recall_mean": 0.8564386963102768,
+      "recall_std": 0.15937401409134133,
+      "mean_score": 0.0580989637053754,
+      "n_gt_mean": 22.808,
+      "n_pred_mean": 199.96,
+      "matched_mean": 20.072
+    },
+    "severe": {
+      "n": 125,
+      "recall_mean": 0.8555176108949786,
+      "recall_std": 0.16123009706609442,
+      "mean_score": 0.05786818124803652,
+      "n_gt_mean": 22.808,
+      "n_pred_mean": 199.976,
+      "matched_mean": 20.08
+    }
+  },
+  "lidar_only_control": {
+    "detector": "TransFusion-LiDAR (OpenPCDet)",
+    "prediction_file": "out/det/lidar_control_pred.parquet",
+    "level_stats": {
+      "nominal": {
+        "n": 138,
+        "recall_mean": 0.8585533480293182,
+        "recall_std": 0.15519436556376434,
+        "mean_score": 0.0702023481152407,
+        "n_gt_mean": 27.63768115942029,
+        "n_pred_mean": 200.0,
+        "matched_mean": 24.681159420289855
+      },
+      "mild": {
+        "n": 113,
+        "recall_mean": 0.8966392388637706,
+        "recall_std": 0.09104009156539385,
+        "mean_score": 0.07788348220222538,
+        "n_gt_mean": 31.24778761061947,
+        "n_pred_mean": 199.99115044247787,
+        "matched_mean": 27.884955752212388
+      },
+      "medium": {
+        "n": 135,
+        "recall_mean": 0.8652069518708247,
+        "recall_std": 0.10305546732860288,
+        "mean_score": 0.0712081909745561,
+        "n_gt_mean": 29.355555555555554,
+        "n_pred_mean": 200.0,
+        "matched_mean": 25.68148148148148
+      },
+      "severe": {
+        "n": 114,
+        "recall_mean": 0.8463390119618558,
+        "recall_std": 0.16886746324117513,
+        "mean_score": 0.07512200964392741,
+        "n_gt_mean": 31.07017543859649,
+        "n_pred_mean": 199.99122807017545,
+        "matched_mean": 26.82456140350877
+      }
+    },
+    "primary_metric": "mean_score",
+    "nominal_to_severe_primary_degradation": -0.00492,
+    "nominal_to_severe_recall_degradation": 0.012214,
+    "monotonic_degradation": false,
+    "passes_control": true,
+    "criterion": "LiDAR-only mean detection score should not degrade materially; nominal-to-severe degradation <= 0.001"
+  },
+  "sensitive": true,
+  "protocol_pass": true,
+  "v1_8_compliant": true,
+  "blockers": []
+}

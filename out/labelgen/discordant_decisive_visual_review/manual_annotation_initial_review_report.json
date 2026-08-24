@@ -1,0 +1,39 @@
+{
+  "schema_version": "calibneed.discordant_visual_annotation_initial_review.v1",
+  "protocol_version": "v1.8",
+  "status": "diagnostic_only_initial_visual_annotation",
+  "online_boundary": {
+    "offline_manual_review_only": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_change_main_label_table": true,
+    "does_not_create_online_features": true,
+    "does_not_release_gate": true
+  },
+  "input_template": "out/labelgen/discordant_decisive_visual_review/manual_annotation_template.csv",
+  "output_csv": "out/labelgen/discordant_decisive_visual_review/manual_annotation_initial_review.csv",
+  "n_rows": 40,
+  "projection_plausible_counts": {
+    "yes": 40
+  },
+  "dominant_visual_condition_counts": {
+    "empty_road": 19,
+    "parked_or_construction": 12,
+    "curve_or_intersection": 5,
+    "occlusion_or_shadow": 2,
+    "small_or_far_objects": 2
+  },
+  "object_support_strength_counts": {
+    "weak": 25,
+    "medium": 15
+  },
+  "reviewer_confidence_counts": {
+    "medium": 40
+  },
+  "interpretation": [
+    "All reviewed panels had plausible current-T0 projection at this coarse visual level.",
+    "Weak object support dominates the initial review, with parked/construction and curve/intersection scenes also recurring.",
+    "This supports boundary/scene-fragility diagnosis only; it is not evidence that labels are fixed or that Gate can start."
+  ],
+  "next_step": "Independent human confirmation or an alternate detector/backend diagnostic is needed before making a stronger visual-cause claim."
+}

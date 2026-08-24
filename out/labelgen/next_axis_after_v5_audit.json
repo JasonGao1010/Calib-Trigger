@@ -1,0 +1,119 @@
+{
+  "schema_version": "calibneed.next_axis_after_v5.v1",
+  "protocol_version": "v1.8",
+  "status": "next_axis_selected_label_noise_mechanism",
+  "online_boundary": {
+    "diagnostic_only": true,
+    "does_not_train_trigger": true,
+    "does_not_select_threshold": true,
+    "does_not_change_main_label_table": true,
+    "does_not_create_online_features": true,
+    "does_not_release_gate": true,
+    "keeps_protocol_v1_8_sequence": true
+  },
+  "current_first_hard_blocker": {
+    "stage": "1 Evid-A strict per-box labels",
+    "verdict": "usable_sparse",
+    "evidence": [
+      "out/labelgen/perbox_report.json",
+      "out/labelgen/perbox_labels.csv",
+      "out/labelgen/label_audit.json",
+      "out/labelgen/label_protocol_audit.json"
+    ],
+    "blockers": [
+      "beneficial rate 2.90% is below 3%",
+      "harmful rate 1.50% is below 3%"
+    ]
+  },
+  "main_label_distribution": {
+    "n": 3000,
+    "counts": {
+      "0": 2302,
+      "U": 566,
+      "+": 87,
+      "-": 45
+    },
+    "plus_rate": 0.029,
+    "minus_rate": 0.015,
+    "plus_needed_for_3pct": 3,
+    "minus_needed_for_3pct": 45
+  },
+  "route_closure": {
+    "repeated_sampling_ruled_out": true,
+    "tight_harmful_neighbor_pool_exhausted": true,
+    "backend_union_relabel_blocked": true,
+    "mv2d_runtime_blocked": true,
+    "backend_specific_obs_diagnostic_only": true
+  },
+  "axis_rank": [
+    {
+      "axis": "label_noise_mechanism_and_independent_confirmation",
+      "recommendation": "next",
+      "why": [
+        "The main blocker is no longer a missing artifact; it is strict +/- label semantics around backend-specific boundary samples.",
+        "Stable same-sign decisive labels are only {'+': 14, '-': 6}, while harmful union is 93 but stable harmful is 6.",
+        "Discordant decisive rows are mostly boundary/statistical fragility: 141 two-of-three and 42 statistical-threshold cases.",
+        "Visual initial review found coarse projection plausible in 40/40 and weak object support in 25/40."
+      ],
+      "next_executable_action": "Build an independent-confirmation packet over harmful-union and decisive-discordant rows, then audit whether the issue is weak-object support, low-power statistics, or backend effect suppression.",
+      "allowed_under_v1_8": true,
+      "changes_main_label_table": false,
+      "releases_gate": false
+    },
+    {
+      "axis": "new_gt_free_evidence_source_design",
+      "recommendation": "secondary",
+      "why": [
+        "Existing Evid-B features are materialized but weak; a new online evidence source may be needed after the label-noise mechanism is understood.",
+        "This should stay design/audit-only until Evid-A and Obs are both strong enough."
+      ],
+      "next_executable_action": "Design a GT-free feature feasibility audit from current detector uncertainty, multi-camera consistency, or temporal stability without using labels as online inputs.",
+      "allowed_under_v1_8": true,
+      "changes_main_label_table": false,
+      "releases_gate": false
+    },
+    {
+      "axis": "alternate_detector_or_backend",
+      "recommendation": "blocked_until_runtime_changes",
+      "why": [
+        "MV2D is the only current camera-LiDAR detector candidate, but tiny runtime timed out without prediction.",
+        "Repeating the same runtime probe is not justified unless the local runtime stack changes."
+      ],
+      "next_executable_action": "Do not rerun MV2D tiny; first change/repair the runtime stack or choose a different available detector.",
+      "allowed_under_v1_8": true,
+      "changes_main_label_table": false,
+      "releases_gate": false
+    },
+    {
+      "axis": "repeat_tight_harmful_neighbor_sampling",
+      "recommendation": "do_not_repeat",
+      "why": [
+        "v4's local best arm reached harmful 3.24%, but v5 found only 79/800 remaining candidates.",
+        "v5 harmful rate was 1.27%, so the local signal did not reproduce."
+      ],
+      "next_executable_action": "No further same-axis sampling unless the candidate universe or hypothesis changes.",
+      "allowed_under_v1_8": false,
+      "changes_main_label_table": false,
+      "releases_gate": false
+    },
+    {
+      "axis": "backend_union_relabel",
+      "recommendation": "forbidden",
+      "why": [
+        "Backend union would make harmful numerically sufficient, but stable same-sign harmful remains too sparse.",
+        "Using the union as labels would encode backend-specific label noise and violate the strict LabelGen boundary."
+      ],
+      "next_executable_action": "Keep it as diagnostic evidence only.",
+      "allowed_under_v1_8": false,
+      "changes_main_label_table": false,
+      "releases_gate": false
+    }
+  ],
+  "decision": {
+    "recommended_next_axis": "label_noise_mechanism_and_independent_confirmation",
+    "why": "v3-v5 rule out more same-family sampling; the strongest remaining live evidence points to backend-specific strict-label semantics and weak-object/scene-boundary fragility.",
+    "next_required_artifact": "out/labelgen/label_noise_mechanism_confirmation_packet.csv plus a companion audit",
+    "can_start_gate": false,
+    "can_claim_protocol_complete": false
+  }
+}

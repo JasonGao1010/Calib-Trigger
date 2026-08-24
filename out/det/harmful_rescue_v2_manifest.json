@@ -1,0 +1,18 @@
+{
+  "schema_version": "calibneed.det_cache.v1",
+  "detector": "BEVFusion (OpenPCDet)",
+  "checkpoint_path": "/home/jasongao/Data/CalibGuard/checkpoints/openpcdet_bevfusion/openpcdet-bevfusion.pth",
+  "checkpoint_sha256": "3030d7a9f46b0cef0a1d0cddf26472dc32ba8d85826b0c752c713c95185486e9",
+  "info_cache": "/home/jasongao/Data/CalibGuard/nuscenes/calibneed_harmful_rescue_v2_T0.pkl",
+  "n_samples": 1500,
+  "current_t0": true,
+  "gtfree": true,
+  "post": false,
+  "output": "out/det/harmful_rescue_v2_pred.parquet",
+  "level_counts": {
+    "mild": 445,
+    "nominal": 420,
+    "medium": 331,
+    "severe": 304
+  }
+}
