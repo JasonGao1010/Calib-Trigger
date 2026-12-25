@@ -24,9 +24,9 @@ from typing import Any
 import cv2
 import numpy as np
 import torch
-
 from geometry import build_t0_cam2lidar, cam2lidar_to_lidar2cam, lidar2cam_to_cam2lidar
-from paths import BEVCALIB_ROOT, DATA_ROOT, NUSCENES_ROOT
+from paths import BEVCALIB_ROOT, DATA_ROOT, NUSCENES_ROOT, resolve_path
+from scenes import SceneIndex
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "calibration"
@@ -37,14 +37,13 @@ NUSCENES = NUSCENES_ROOT
 BEVCALIB_NUSCENES = BEVCALIB_ROOT / "nuscenes-bev-calib"
 CKPT_PATH = DATA / "BEVCalib" / "ckpts" / "nuscenes.pth"
 PERTURB_MANIFEST = ROOT / "out" / "perturb" / "manifest.csv"
-DETECTIONS = Path(os.environ.get("CALIBNEED_DET_PRED", str(ROOT / "out" / "detection" / "predictions.parquet")))
+DETECTIONS = resolve_path(os.environ.get("CALIBNEED_DET_PRED", str(ROOT / "out" / "detection" / "predictions.parquet")))
 N_SAMPLES = int(os.environ.get("CALIBNEED_SAMPLE_COUNT", "500"))
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 sys.path.insert(0, str(BEVCALIB_ROOT))
 sys.path.insert(0, str(BEVCALIB_NUSCENES))
 
-from nuscenes.nuscenes import NuScenes  # noqa: E402
 
 MODEL_LOAD_AUDIT: dict[str, int] = {}
 
@@ -164,17 +163,6 @@ def predict_backend_tb(
     return torch.linalg.inv(correction) @ init_t_l2c
 
 
-def sample_to_scene_map(nusc: NuScenes) -> dict[str, str]:
-    out: dict[str, str] = {}
-    for scene in nusc.scene:
-        token = scene["first_sample_token"]
-        while token:
-            out[token] = scene["token"]
-            sample = nusc.get("sample", token)
-            token = sample["next"]
-    return out
-
-
 def load_perturb() -> dict[str, dict[str, str]]:
     with PERTURB_MANIFEST.open(newline="", encoding="utf-8") as f:
         return {row["scene_id"]: row for row in csv.DictReader(f)}
@@ -183,8 +171,8 @@ def load_perturb() -> dict[str, dict[str, str]]:
 def main() -> None:
     from nuscenes_dataset import NuscenesDataset
 
-    nusc = NuScenes(version="v1.0-trainval", dataroot=str(NUSCENES), verbose=False)
-    sample_to_scene = sample_to_scene_map(nusc)
+    index = SceneIndex(NUSCENES)
+    sample_to_scene = index.sample_scenes()
     perturb = load_perturb()
 
     print("Loading BEVCalib model...")
@@ -192,7 +180,7 @@ def main() -> None:
 
     dataset = NuscenesDataset(str(NUSCENES))
     target_size = (704, 256)
-    sample_to_idx = {sample["token"]: idx for idx, sample in enumerate(nusc.sample)}
+    sample_to_idx = index.sample_index
 
     if not DETECTIONS.exists():
         raise FileNotFoundError(f"missing authoritative detection sample set: {DETECTIONS}")
@@ -245,7 +233,7 @@ def main() -> None:
         if len(results) % 50 == 0:
             print(f"  Progress: {len(results)}/{N_SAMPLES}")
 
-    out_path = Path(os.environ.get("CALIBNEED_CALIBRATION_OUT", str(OUT_DIR / "predictions.jsonl")))
+    out_path = resolve_path(os.environ.get("CALIBNEED_CALIBRATION_OUT", str(OUT_DIR / "predictions.jsonl")))
     with out_path.open("w", encoding="utf-8") as f:
         for row in results:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -268,7 +256,7 @@ def main() -> None:
     }
     report["det_prediction_file"] = str(DETECTIONS)
     report["output"] = str(out_path)
-    report_path = Path(os.environ.get("CALIBNEED_CALIBRATION_REPORT", str(OUT_DIR / "report.json")))
+    report_path = resolve_path(os.environ.get("CALIBNEED_CALIBRATION_REPORT", str(OUT_DIR / "report.json")))
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Done. {len(results)} T^b predictions -> {out_path}")
 

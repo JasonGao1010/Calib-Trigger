@@ -30,8 +30,14 @@ Thumbs.db
 *.token
 *.secret
 
-# GitHub rejects regular Git blobs over 100 MB.
-outputs/raw_calib.csv
+# Data, external backends and historical bundles
+/data/
+/external/
+/outputs/
+*.pt
+*.pth
+*.pkl
+*.parquet
 
 # Generated experiment artifacts
 out/

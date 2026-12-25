@@ -8,9 +8,8 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from nuscenes.nuscenes import NuScenes
-
 from paths import NUSCENES_ROOT
+from scenes import SceneIndex
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out" / "labels"
@@ -66,21 +65,8 @@ def counts_and_rates(labels: pd.Series) -> dict[str, Any]:
     return {"counts": counts, "rates": {k: v / n for k, v in counts.items()}}
 
 
-def sample_order() -> dict[str, tuple[str, int]]:
-    nusc = NuScenes(version="v1.0-trainval", dataroot=str(NUSCENES_ROOT), verbose=False)
-    out = {}
-    for scene in nusc.scene:
-        token = scene["first_sample_token"]
-        idx = 0
-        while token:
-            out[token] = (scene["token"], idx)
-            token = nusc.get("sample", token)["next"]
-            idx += 1
-    return out
-
-
 def transition_matrix(df: pd.DataFrame) -> dict[str, Any]:
-    order = sample_order()
+    order = SceneIndex(NUSCENES_ROOT).order
     rows = []
     for _, row in df.iterrows():
         token = row["sample_token"]

@@ -10,6 +10,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from paths import resolve_path
 from sklearn.ensemble import ExtraTreesClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
@@ -19,8 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out" / "analysis"
 OUT.mkdir(parents=True, exist_ok=True)
 
-FEATURES = Path(os.environ.get("CALIBNEED_FEATURES", ROOT / "out" / "evidence" / "features.csv"))
-LABELS = Path(os.environ.get("CALIBNEED_LABEL_FILE", ROOT / "out" / "labels" / "labels.csv"))
+FEATURES = resolve_path(os.environ.get("CALIBNEED_FEATURES", ROOT / "out" / "evidence" / "features.csv"))
+LABELS = resolve_path(os.environ.get("CALIBNEED_LABEL_FILE", ROOT / "out" / "labels" / "labels.csv"))
 LABEL_REPORT = ROOT / "out" / "labels" / "report.json"
 
 
@@ -79,6 +80,23 @@ def evaluate_group(
     }
 
 
+def feature_groups(frame: pd.DataFrame) -> dict[str, list[str]]:
+    """Keep scene descriptions and offline outcome columns out of every model."""
+    return {
+        "calibration": [column for column in frame if column.startswith("calib_")],
+        "geometry": [column for column in frame if column.startswith("geo_")],
+        "detection": [column for column in frame if column.startswith("det_")],
+        "geometry_detection": [
+            column for column in frame if column.startswith(("geo_", "det_"))
+        ],
+        "all": [
+            column
+            for column in frame
+            if column.startswith(("calib_", "geo_", "det_", "img_", "lidar_", "ego_", "tmp_", "cross_"))
+        ],
+    }
+
+
 def main() -> None:
     features = pd.read_csv(FEATURES)
     labels = pd.read_csv(LABELS, usecols=["sample_token", "label"])
@@ -95,19 +113,7 @@ def main() -> None:
     dev_mask_all = (frame["split"] == "dev").to_numpy()
     label_counts = {str(key): int(value) for key, value in frame["label"].value_counts().to_dict().items()}
 
-    groups = {
-        "calibration": [column for column in frame if column.startswith("calib_")],
-        "geometry": [column for column in frame if column.startswith("geo_")],
-        "detection": [column for column in frame if column.startswith("det_")],
-        "geometry_detection": [
-            column for column in frame if column.startswith(("geo_", "det_"))
-        ],
-        "all": [
-            column
-            for column in frame
-            if column not in {"sample_token", "scene_id", "scene_idx", "split", "label"}
-        ],
-    }
+    groups = feature_groups(frame)
     valid_decisive = frame["label"].isin(["+", "-", "0"])
     targets = {
         "benefit": ((frame["label"] == "+") & valid_decisive).astype(int),

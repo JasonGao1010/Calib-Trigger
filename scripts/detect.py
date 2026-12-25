@@ -15,10 +15,10 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import torch
-
-from geometry import patch_cam_front_with_t0, sha256_file
 from detection import batch_tokens, forbidden_label_keys, pair_predictions, strip_labels
+from geometry import patch_cam_front_with_t0, sha256_file
 from paths import DATA_ROOT, NUSCENES_ROOT, OPENPCDET_ROOT
+from scenes import SceneIndex
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "detection"
@@ -122,19 +122,7 @@ def main() -> None:
     all_infos = load_all_infos()
     print(f"  Loaded {len(all_infos)} sample infos")
 
-    # Match sample_ids from manifest to nuScenes tokens
-    # The perturb manifest has scene_id but not sample_tokens. We need to match via nuScenes.
-    from nuscenes.nuscenes import NuScenes
-    nusc = NuScenes(version="v1.0-trainval", dataroot=str(NUSCENES_ROOT), verbose=False)
-
-    # Build sample_token → scene_id map
-    sample_to_scene: dict[str, str] = {}
-    for scene in nusc.scene:
-        token = scene["first_sample_token"]
-        while token:
-            sample_to_scene[token] = scene["token"]
-            sample = nusc.get("sample", token)
-            token = sample["next"]
+    sample_to_scene = SceneIndex(NUSCENES_ROOT).sample_scenes()
 
     selected = select_samples(manifest, sample_to_scene, set(all_infos), SAMPLE_COUNT)
     selected_by_token = {row["sample_token"]: row for row in selected}
@@ -184,9 +172,10 @@ def main() -> None:
         cfg.MODEL.IMAGE_BACKBONE.INIT_CFG.checkpoint = str(SWINT)
 
     # Build model and loader
+    import logging
+
     from pcdet.datasets import build_dataloader
     from pcdet.models import build_network, load_data_to_gpu
-    import logging
     logger = logging.getLogger("detection")
     logging.basicConfig(level=logging.WARNING)
 

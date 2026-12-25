@@ -11,23 +11,21 @@ import json
 import random
 from pathlib import Path
 
-from nuscenes.nuscenes import NuScenes
-
 from paths import NUSCENES_ROOT
+from scenes import SceneIndex
 from splits import SPLIT_SEED, scene_split
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "perturb"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 RANDOM_SEED = SPLIT_SEED
 
 # Perturbation level definitions (per protocol §3.4)
 LEVELS = {
     "nominal": {"rot_deg": (0.0, 0.05), "trans_cm": (0.0, 1.0)},
-    "mild":    {"rot_deg": (0.05, 0.2), "trans_cm": (1.0, 5.0)},
-    "medium":  {"rot_deg": (0.2, 0.5),  "trans_cm": (5.0, 10.0)},
-    "severe":  {"rot_deg": (0.5, 1.0),  "trans_cm": (10.0, 20.0)},
+    "mild": {"rot_deg": (0.05, 0.2), "trans_cm": (1.0, 5.0)},
+    "medium": {"rot_deg": (0.2, 0.5), "trans_cm": (5.0, 10.0)},
+    "severe": {"rot_deg": (0.5, 1.0), "trans_cm": (10.0, 20.0)},
 }
 
 # Composition rule (per protocol §3.4.3)
@@ -60,25 +58,11 @@ def sample_delta(rng: random.Random, level: str) -> dict:
 
 def main() -> None:
     rng = random.Random(RANDOM_SEED)
-    nusc = NuScenes(
-        version="v1.0-trainval", dataroot=str(NUSCENES_ROOT), verbose=False
-    )
-
-    # Collect scenes and samples
-    scenes = []
-    for scene in nusc.scene:
-        samples = []
-        token = scene["first_sample_token"]
-        while token:
-            sample = nusc.get("sample", token)
-            samples.append(sample["token"])
-            token = sample["next"]
-        scenes.append({
-            "scene_id": scene["token"],
-            "scene_name": scene["name"],
-            "n_samples": len(samples),
-            "samples": samples,
-        })
+    index = SceneIndex(NUSCENES_ROOT)
+    scenes = [
+        {"scene_id": row["token"], "scene_name": row["name"], "n_samples": row["nbr_samples"]}
+        for row in index.scenes
+    ]
 
     # Sort scenes deterministically
     scenes.sort(key=lambda s: s["scene_id"])
@@ -101,12 +85,24 @@ def main() -> None:
         scene["seed"] = rng.randint(0, 2**31 - 1)
 
     # Write manifest
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     manifest_path = OUT_DIR / "manifest.csv"
     fieldnames = [
-        "scene_id", "scene_name", "split", "regime", "level",
-        "camera", "roll_deg", "pitch_deg", "yaw_deg",
-        "tx_cm", "ty_cm", "tz_cm",
-        "seed", "composition_rule", "n_samples",
+        "scene_id",
+        "scene_name",
+        "split",
+        "regime",
+        "level",
+        "camera",
+        "roll_deg",
+        "pitch_deg",
+        "yaw_deg",
+        "tx_cm",
+        "ty_cm",
+        "tz_cm",
+        "seed",
+        "composition_rule",
+        "n_samples",
     ]
     with manifest_path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)

@@ -12,13 +12,12 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from detection import batch_tokens, forbidden_label_keys, pair_predictions, strip_labels
+from geometry import patch_cam_front_from_lidar2cam
+from paths import DATA_ROOT, NUSCENES_ROOT, OPENPCDET_ROOT, resolve_path
 from scipy.optimize import linear_sum_assignment
 from scipy.stats import binomtest, rankdata, wilcoxon
 from shapely.geometry import Polygon
-
-from detection import batch_tokens, forbidden_label_keys, pair_predictions, strip_labels
-from geometry import patch_cam_front_from_lidar2cam
-from paths import DATA_ROOT, NUSCENES_ROOT, OPENPCDET_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out" / "labels"
@@ -32,8 +31,8 @@ CKPT = DATA / "checkpoints" / "openpcdet_bevfusion" / "openpcdet-bevfusion.pth"
 SWINT = DATA / "checkpoints" / "openpcdet_bevfusion" / "swint-nuimages-pretrained.pth"
 TRAIN_PKL = NUSCENES_ROOT / "nuscenes_infos_10sweeps_train.pkl"
 VAL_PKL = NUSCENES_ROOT / "nuscenes_infos_10sweeps_val.pkl"
-CALIBRATIONS = Path(os.environ.get("CALIBNEED_CALIBRATION_OUT", str(ROOT / "out" / "calibration" / "predictions.jsonl")))
-DETECTIONS = Path(os.environ.get("CALIBNEED_DET_PRED", str(ROOT / "out" / "detection" / "predictions.parquet")))
+CALIBRATIONS = resolve_path(os.environ.get("CALIBNEED_CALIBRATION_OUT", str(ROOT / "out" / "calibration" / "predictions.jsonl")))
+DETECTIONS = resolve_path(os.environ.get("CALIBNEED_DET_PRED", str(ROOT / "out" / "detection" / "predictions.parquet")))
 N_SAMPLES = int(os.environ.get("CALIBNEED_SAMPLE_COUNT", "500"))
 TB_INFO_NAME = "calibneed_perbox_Tb.pkl"
 IOU_THRESH = 0.3
@@ -251,8 +250,9 @@ def run_bevfusion_tb(tb_infos: list[dict[str, Any]]) -> dict[str, dict[str, Any]
 
     sys.path.insert(0, str(OPENPCDET))
     sys.path.insert(0, str(OPENPCDET_TOOLS))
-    import _init_path  # noqa: F401
     import logging
+
+    import _init_path  # noqa: F401
     import torch
     from pcdet.config import cfg, cfg_from_yaml_file
     from pcdet.datasets import build_dataloader
@@ -352,7 +352,7 @@ def main() -> None:
         labels.append(label)
 
     ldf = pd.DataFrame(labels)
-    labels_out = Path(os.environ.get("CALIBNEED_LABELS_OUT", str(OUT_DIR / "labels.csv")))
+    labels_out = resolve_path(os.environ.get("CALIBNEED_LABELS_OUT", str(OUT_DIR / "labels.csv")))
     labels_out.parent.mkdir(parents=True, exist_ok=True)
     ldf.to_csv(labels_out, index=False)
 
@@ -379,7 +379,7 @@ def main() -> None:
         "calibration_file": str(CALIBRATIONS),
         "output": str(labels_out),
     }
-    report_path = Path(os.environ.get("CALIBNEED_LABELS_REPORT", str(OUT_DIR / "report.json")))
+    report_path = resolve_path(os.environ.get("CALIBNEED_LABELS_REPORT", str(OUT_DIR / "report.json")))
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Done. Labels -> {labels_out}; dist={report['dist']}")
 

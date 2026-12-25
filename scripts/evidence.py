@@ -13,10 +13,14 @@ from typing import Any
 import cv2
 import numpy as np
 import pandas as pd
-from nuscenes.nuscenes import NuScenes
-
-from geometry import cam2lidar_to_lidar2cam, patch_cam_front_with_t0, sensor2lidar_to_cam2lidar
+from detection import strip_labels
+from geometry import (
+    cam2lidar_to_lidar2cam,
+    patch_cam_front_with_t0,
+    sensor2lidar_to_cam2lidar,
+)
 from paths import DATA_ROOT, NUSCENES_ROOT
+from scenes import SceneIndex
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out" / "evidence"
@@ -28,7 +32,6 @@ TRAIN_INFO = NUSCENES / "nuscenes_infos_10sweeps_train.pkl"
 VAL_INFO = NUSCENES / "nuscenes_infos_10sweeps_val.pkl"
 PERTURB_MANIFEST = ROOT / "out" / "perturb" / "manifest.csv"
 DET_PRED = ROOT / "out" / "detection" / "predictions.parquet"
-LABELS = ROOT / "out" / "labels" / "labels.csv"
 WINDOW = 5
 
 
@@ -37,7 +40,10 @@ def load_infos() -> dict[str, dict[str, Any]]:
     for pkl_path in (TRAIN_INFO, VAL_INFO):
         for row in pickle.loads(pkl_path.read_bytes()):
             if isinstance(row, dict) and "token" in row:
-                rows[str(row["token"])] = row
+                token = str(row["token"])
+                if token in rows:
+                    raise ValueError(f"duplicate OpenPCDet sample {token}")
+                rows[token] = row
     return rows
 
 
@@ -47,18 +53,9 @@ def load_manifest() -> dict[str, dict[str, str]]:
 
 
 def sample_order_and_desc() -> tuple[dict[str, tuple[str, int]], dict[str, str]]:
-    nusc = NuScenes(version="v1.0-trainval", dataroot=str(NUSCENES), verbose=False)
-    order: dict[str, tuple[str, int]] = {}
-    desc: dict[str, str] = {}
-    for scene in nusc.scene:
-        desc[scene["token"]] = str(scene.get("description", "")).lower()
-        token = scene["first_sample_token"]
-        idx = 0
-        while token:
-            order[token] = (scene["token"], idx)
-            token = nusc.get("sample", token)["next"]
-            idx += 1
-    return order, desc
+    index = SceneIndex(NUSCENES)
+    descriptions = {r["token"]: str(r.get("description", "")).lower() for r in index.scenes}
+    return index.order, descriptions
 
 
 def safe_array(value: Any) -> np.ndarray:
@@ -269,6 +266,8 @@ def build_registry(feature_columns: list[str]) -> pd.DataFrame:
             group = "tmp"
         elif feature.startswith("cross_"):
             group = "cross"
+        if source_for_feature(feature) == "unknown" or feature.startswith("ctx_"):
+            raise ValueError(f"unexpected evidence field {feature}")
         rows.append(
             {
                 "feature": feature,
@@ -277,7 +276,6 @@ def build_registry(feature_columns: list[str]) -> pd.DataFrame:
                 "time_boundary": "current_or_past_only" if feature.startswith(("tmp_", "ego_")) else "current_sample_only",
                 "gt_free": True,
                 "executable": True,
-                "stratification_only": feature.startswith("ctx_"),
                 "cost_layer": cost_layer(feature),
                 "leakage_risk": "low",
             }
@@ -298,8 +296,6 @@ def source_for_feature(feature: str) -> str:
         return "current LiDAR point cloud"
     if feature.startswith("ego_"):
         return "current and previous ego pose"
-    if feature.startswith("ctx_"):
-        return "scene description metadata"
     if feature.startswith("tmp_"):
         return "past-only rolling online feature window"
     if feature.startswith("cross_"):
@@ -308,7 +304,7 @@ def source_for_feature(feature: str) -> str:
 
 
 def cost_layer(feature: str) -> str:
-    if feature.startswith(("calib_", "ego_", "ctx_")):
+    if feature.startswith(("calib_", "ego_")):
         return "metadata"
     if feature.startswith("det_"):
         return "normal_perception_stack"
@@ -322,8 +318,10 @@ def main() -> None:
     manifest = load_manifest()
     order, desc_by_scene = sample_order_and_desc()
     det = pd.read_parquet(DET_PRED)
-    labels = pd.read_csv(LABELS)
-    tokens = labels["sample_token"].tolist()
+    # Detection membership is known before calibration. Label availability is not.
+    tokens = det["sample_token"].tolist()
+    if not tokens or det["sample_token"].isna().any() or not det["sample_token"].is_unique:
+        raise ValueError("expected one current detection record per sample")
     det_by_token = det.set_index("sample_token", drop=False)
 
     order_rows = []
@@ -340,13 +338,13 @@ def main() -> None:
     rows: list[dict[str, Any]] = []
     q_rows: list[dict[str, Any]] = []
     for token in tokens:
-        if token not in infos or token not in det_by_token.index or token not in order:
-            continue
+        if token not in infos or token not in order:
+            raise ValueError(f"unmatched detection sample {token}")
         scene_id, scene_idx = order[token]
         pert = manifest.get(scene_id)
         if pert is None:
-            continue
-        base_info = infos[token]
+            raise ValueError(f"missing controlled transform for scene {scene_id}")
+        base_info = strip_labels(infos[token])
         t0_info = patch_cam_front_with_t0(
             base_info,
             (float(pert["roll_deg"]), float(pert["pitch_deg"]), float(pert["yaw_deg"])),
@@ -365,7 +363,6 @@ def main() -> None:
             **image_stats(t0_info),
             **lidar_stats(points),
             **ego_features(base_info, prev_by_token.get(token)),
-            **ctx_features(desc_by_scene.get(scene_id, "")),
         }
         row["cross_overlap_consistency_proxy"] = row["geo_in_image_ratio"] * (1.0 - row["geo_oob_ratio"])
         row["cross_calib_param_projection_proxy"] = row["calib_t0_trans_norm"] * row["geo_front_ratio"]
@@ -399,7 +396,7 @@ def main() -> None:
         uses_Tb=False,
         uses_delta_truth=False,
         uses_post_calibration_outcome=False,
-        passes=True,
+        passes=reg["source"].ne("unknown"),
     )
     leak_temporal = pd.DataFrame(
         [
@@ -417,13 +414,19 @@ def main() -> None:
     split = x[["sample_token", "scene_id", "scene_idx", "split"]].copy()
     q = pd.DataFrame(q_rows).sort_values("sample_token")
 
+    # Scene descriptions cover entire drives. They are only for offline strata.
+    strata = pd.DataFrame([
+        {"scene_id": scene, **ctx_features(desc_by_scene[scene])}
+        for scene in sorted(x["scene_id"].unique())
+    ])
+    strata.to_csv(OUT / "strata.csv", index=False)
     x.to_csv(OUT / "features.csv", index=False)
     q.to_csv(OUT / "quality.csv", index=False)
     leak.to_csv(OUT / "registry.csv", index=False)
     split.to_csv(OUT / "splits.csv", index=False)
 
     group_counts = {str(k): int(v) for k, v in reg.groupby("group")["feature"].count().to_dict().items()}
-    static_groups = ["calib", "geo", "det", "img", "lidar", "ego", "ctx", "cross"]
+    static_groups = ["calib", "geo", "det", "img", "lidar", "ego", "cross"]
     static_pass = {group: group_counts.get(group, 0) >= 3 for group in static_groups}
     tmp_pass = {
         "drift": len([c for c in tmp_cols if c.endswith("_drift")]) >= 2,
@@ -443,12 +446,9 @@ def main() -> None:
         and bool(leak["passes"].all())
         and bool(leak_temporal["passes"].all())
     )
-    label_distribution_report = json.loads((ROOT / "out" / "labels" / "report.json").read_text(encoding="utf-8"))
     report = {
         "schema_version": "calibneed.evid_b.v1",
-        "status": "materialized_artifact_gate_passed_label_distribution_blocked"
-        if passes_evid_b_artifact_gate and not label_distribution_report.get("distribution_pass")
-        else ("passed" if passes_evid_b_artifact_gate else "partial"),
+        "status": "passed" if passes_evid_b_artifact_gate else "partial",
         "n_samples": int(len(x)),
         "n_features": int(len(feature_cols)),
         "x_csv_nonempty": bool(len(x)),
@@ -466,14 +466,10 @@ def main() -> None:
         "ego_motion_features": ["ego_speed_past", "ego_yaw_rate_past", "ego_pose_z"],
         "temporal_leak_pass": bool(leak_temporal["passes"].all()),
         "feature_leak_pass": bool(leak["passes"].all()),
-        "does_not_train_model": True,
-        "does_not_select_threshold": True,
-        "does_not_report_method_success": True,
-        "label_distribution_pass": bool(label_distribution_report.get("distribution_pass")),
-        "blockers": [] if label_distribution_report.get("distribution_pass") else label_distribution_report.get("blockers", []),
         "cost_layers": {str(k): int(v) for k, v in reg["cost_layer"].value_counts().to_dict().items()},
         "outputs": [
             "out/evidence/features.csv",
+            "out/evidence/strata.csv",
             "out/evidence/quality.csv",
             "out/evidence/registry.csv",
             "out/evidence/splits.csv",
@@ -481,7 +477,7 @@ def main() -> None:
         ],
     }
     (OUT / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(json.dumps({"status": report["status"], "n_samples": report["n_samples"], "n_features": report["n_features"], "blockers": report["blockers"]}, indent=2))
+    print(json.dumps({"status": report["status"], "n_samples": report["n_samples"], "n_features": report["n_features"]}, indent=2))
 
 
 if __name__ == "__main__":

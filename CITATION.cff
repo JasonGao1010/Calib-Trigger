@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+type: software
+title: "Calib-Trigger: Deciding when to run camera–LiDAR calibration"
+message: "Please cite the software revision used in your experiments."
+authors:
+  - given-names: Jinze
+    family-names: Gao
+repository-code: "https://github.com/JasonGao1010/Calib-Trigger"

@@ -141,3 +141,16 @@ def test_online_info_strips_annotation_fields_without_mutating_source() -> None:
     assert forbidden_label_keys(clean) == []
     assert clean["token"] == "sample"
     assert "gt_boxes" in source
+
+
+def test_scene_strata_and_offline_labels_are_never_model_inputs():
+    from observe import feature_groups
+
+    frame = pd.DataFrame(columns=[
+        "sample_token", "scene_id", "split", "label", "ctx_is_parking", "roll_deg",
+        "Tb_lidar_to_camera", "calib_t0_trans_norm", "det_score_mean", "tmp_det_score_mean_drift",
+    ])
+    groups = feature_groups(frame)
+    expected = {"calib_t0_trans_norm", "det_score_mean", "tmp_det_score_mean_drift"}
+    assert set(groups["all"]) == expected
+    assert all(set(columns) <= expected for columns in groups.values())
