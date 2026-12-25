@@ -262,17 +262,14 @@ def build_registry(feature_columns: list[str]) -> pd.DataFrame:
     rows = []
     for feature in feature_columns:
         group = feature.split("_", 1)[0]
-        if feature.startswith("tmp_"):
-            group = "tmp"
-        elif feature.startswith("cross_"):
-            group = "cross"
-        if source_for_feature(feature) == "unknown" or feature.startswith("ctx_"):
+        source = source_for_feature(feature)
+        if source == "unknown" or group == "ctx":
             raise ValueError(f"unexpected evidence field {feature}")
         rows.append(
             {
                 "feature": feature,
                 "group": group,
-                "source": source_for_feature(feature),
+                "source": source,
                 "time_boundary": "current_or_past_only" if feature.startswith(("tmp_", "ego_")) else "current_sample_only",
                 "gt_free": True,
                 "executable": True,
@@ -382,9 +379,15 @@ def main() -> None:
     x = pd.DataFrame(rows).sort_values(["scene_id", "scene_idx"]).reset_index(drop=True)
     tmp_geo = temporal_features(x, "geo_in_image_ratio")
     tmp_det = temporal_features(x, "det_score_mean")
-    tmp = tmp_geo.merge(tmp_det, on=["sample_token", "scene_idx"], how="inner", suffixes=("_geo", "_det"))
+    window_keys = ["sample_token", "scene_idx", "window_start_scene_idx", "window_end_scene_idx", "window_k"]
+    tmp = tmp_geo.merge(tmp_det, on=window_keys, how="inner", validate="one_to_one")
+    past_only = (tmp["window_start_scene_idx"] <= tmp["window_end_scene_idx"]) & (
+        tmp["window_end_scene_idx"] == tmp["scene_idx"]
+    )
+    if len(tmp) != len(x) or not past_only.all():
+        raise ValueError("inconsistent temporal windows across evidence sources")
     tmp_cols = [c for c in tmp.columns if c.startswith("tmp_")]
-    x = x.merge(tmp[["sample_token", *tmp_cols]], on="sample_token", how="left")
+    x = x.merge(tmp[["sample_token", *tmp_cols]], on="sample_token", how="left", validate="one_to_one")
     x[tmp_cols] = x[tmp_cols].fillna(0.0)
 
     id_cols = ["sample_token", "scene_id", "scene_idx", "split"]
@@ -406,7 +409,7 @@ def main() -> None:
                 "window_past_only": True,
                 "window_end_relation": "<= current sample",
                 "uses_future": False,
-                "passes": True,
+                "passes": bool(past_only.all()),
             }
             for col in tmp_cols
         ]

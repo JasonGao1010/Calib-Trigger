@@ -154,3 +154,19 @@ def test_scene_strata_and_offline_labels_are_never_model_inputs():
     expected = {"calib_t0_trans_norm", "det_score_mean", "tmp_det_score_mean_drift"}
     assert set(groups["all"]) == expected
     assert all(set(columns) <= expected for columns in groups.values())
+
+
+def test_temporal_evidence_uses_only_the_current_scene_prefix():
+    from evidence import temporal_features
+
+    sample = pd.DataFrame({
+        "sample_token": ["b", "c", "a", "d"],
+        "scene_id": ["first", "first", "first", "second"],
+        "scene_idx": [1, 2, 0, 0],
+        "value": [3.0, 100., 1.0, 20.0],
+    })
+    windows = temporal_features(sample, "value").set_index("sample_token")
+    assert windows.loc["b", "tmp_value_drift"] == 2
+    assert windows.loc["b", "tmp_value_trend"] == 1
+    assert windows.loc["d", "tmp_value_drift"] == 0
+    assert (windows.window_end_scene_idx == windows.scene_idx).all()
