@@ -2,6 +2,8 @@
 
 Should a vehicle run camera–LiDAR calibration on the current frame or wait? Calib-Trigger studies this decision using the deployed extrinsic, current sensor observations and recent detection history. Paired detector replays then measure whether running a calibration backend would have helped.
 
+**Partial implementation.** The code builds controlled camera shifts on nuScenes, extracts evidence and compares paired detector runs. The [experiment guide](docs/experiments.md) lists the external models and data.
+
 [Decision model](theory.md) · [Scene split](results.md) · [Experiments](docs/experiments.md) · [Citation](CITATION.cff)
 
 ## Reproduce the scene manifest
@@ -36,3 +38,7 @@ ruff check scripts tests
 | Development analysis | [observe.py](scripts/observe.py) | Which pre-calibration signals predict the paired outcome? |
 
 The [experiment guide](docs/experiments.md) covers external backends, checkpoints, controls and evaluation. [Calib-Guard](https://github.com/JasonGao1010/Calib-Guard) studies the later choice of accepting or rejecting a proposed correction.
+
+## License and citation
+
+[MIT](LICENSE) covers the original code in this release. The [nuScenes dataset](https://www.nuscenes.org/terms-of-use), third-party models, checkpoints and partner materials retain their own terms. See [CITATION.cff](CITATION.cff) to cite the software.
